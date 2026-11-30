@@ -169,7 +169,7 @@
       ${q.passage?`<div class="exam-passage">${esc(q.passage)}</div>`:''}
       <h2 class="exam-question">${esc(q.questionText)}</h2>
       <div class="exam-choices">${q.choices.map((choice,i)=>`<label class="exam-choice ${selected===i?'selected':''}"><input type="radio" name="exam-answer" value="${i}" ${selected===i?'checked':''} ${isPaused?'disabled':''}><span class="choice-key">${String.fromCharCode(65+i)}</span><span>${esc(choice)}</span></label>`).join('')}</div>
-      <div class="exam-actions"><button class="btn soft" id="prev-question" ${currentQuestionIndex===0?'disabled':''}>ข้อก่อนหน้า</button><span class="hint">ตอบแล้ว ${Object.keys(attemptAnswers).length} / ${activeAttempt.questions.length} ข้อ</span>${currentQuestionIndex<activeAttempt.questions.length-1?'<button class="btn" id="next-question">ข้อต่อไป</button>':'<button class="btn" id="review-submit">ตรวจทานและส่งข้อสอบ</button>'}</div></section>
+      <div class="exam-actions"><button class="btn soft" id="prev-question" ${currentQuestionIndex===0?'disabled':''}>ข้อก่อนหน้า</button><span class="hint">ตอบแล้ว ${Object.keys(attemptAnswers).length} / ${activeAttempt.questions.length} ข้อ</span>${currentQuestionIndex<activeAttempt.questions.length-1?'<button class="btn" id="next-question">ข้อต่อไป</button>':'<button class="btn" id="review-submit" ${isPaused?'disabled':''}>ตรวจทานและส่งข้อสอบ</button>'}</div></section>
       <div class="exam-number-grid">${activeAttempt.questions.map((item,i)=>`<button class="question-number ${i===currentQuestionIndex?'current':''} ${attemptAnswers[String(item.id)]!==undefined?'answered':''}" data-question-index="${i}" aria-label="ไปข้อที่ ${i+1}">${i+1}</button>`).join('')}</div>
       <p class="hint">สถานะคำตอบ: <strong id="autosave-status">${saveLabel}</strong> • ระบบบันทึกคำตอบไปยัง Server อัตโนมัติ</p>`;
   }
@@ -318,8 +318,9 @@
       const button=e.target;
       button.disabled=true;
       try{
-        clearTimeout(autosaveTimer);
+        clearTimeout(autosaveTimer);autosaveQueued=false;autosaveSequence++;
         while(autosaveInFlight)await new Promise(resolve=>setTimeout(resolve,25));
+        clearTimeout(autosaveTimer);autosaveQueued=false;
         if(activeAttempt.status==='paused'){
           activeAttempt=await window.KP_EXAM_ENGINE.continueAttempt(activeAttempt.id);
           attemptAnswers={};
