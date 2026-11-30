@@ -89,9 +89,18 @@
   }
   function bank(){
     const groups=catalog.subject_groups||[];
-    return intro('จำลองสนามจริง','ฝึกทำข้อสอบในสภาพแวดล้อมใกล้เคียงการสอบจริง พร้อมจับเวลาและบันทึกคำตอบอัตโนมัติ')+
-      '<div class="subject-grid">'+groups.map(group=>`<article class="panel subject"><div class="feature-icon">▣</div><span class="badge gray">หมวดวิชา</span><h3>${esc(group.name)}</h3><p>มีข้อสอบในฐานข้อมูล ${Number(group.question_count||0)} ข้อ</p></article>`).join('')+'</div>'+
-      '<section class="panel form-panel"><div class="panel-head"><div><h3>ระบบจำลองสนามสอบ</h3><p>ใช้เวลาสอบจาก Server และบันทึกคำตอบระหว่างทำข้อสอบ</p></div><span class="badge">60 นาที</span></div><div class="form-actions"><button class="btn" data-go="mock">เลือกชุดข้อสอบเพื่อเริ่ม</button></div></section>';
+    const counts=Object.fromEntries(groups.map(group=>[group.id,Number(group.question_count||0)]));
+    const blueprint=[
+      {id:'verbal',name:'ความสามารถด้านภาษาไทย',count:25},
+      {id:'numerical',name:'ความสามารถด้านการคิดคำนวณ',count:25},
+      {id:'english',name:'ความสามารถด้านภาษาอังกฤษ',count:25},
+      {id:'civil-service',name:'กฎหมายและความรู้การเป็นข้าราชการที่ดี',count:25}
+    ];
+    const ready=blueprint.every(section=>(counts[section.id]||0)>=section.count);
+    return intro('จำลองสนามจริง','ข้อสอบ 100 ข้อจากคลังหลายปี จัดสัดส่วนตาม Blueprint พร้อมจับเวลา 180 นาทีและพักสอบได้')+
+      '<div class="subject-grid">'+blueprint.map(section=>`<article class="panel subject"><span class="badge gray">${section.count} ข้อ</span><h3>${esc(section.name)}</h3><p>มีข้อสอบในคลัง ${counts[section.id]||0} ข้อ</p><div class="subject-meta"><span>${(counts[section.id]||0)>=section.count?'พร้อมใช้งาน':'ข้อสอบยังไม่ครบ'}</span><strong>ต้องใช้ ${section.count}</strong></div></article>`).join('')+'</div>'+
+      '<section class="panel form-panel"><div class="panel-head"><div><h3>สนามสอบจำลอง ก.พ.</h3><p>วิเคราะห์ 50 ข้อ • ภาษาอังกฤษ 25 ข้อ • กฎหมาย 25 ข้อ</p><p class="hint">แบ่งเป็นภาษาไทย 25 + คิดคำนวณ 25 • ระบบบันทึกคำตอบอัตโนมัติ</p></div><span class="badge">180 นาที</span></div><div class="form-actions"><button class="btn" id="start-full-simulation" '+(ready?'':'disabled')+'>'+(ready?'เริ่มจำลองสนามจริง 100 ข้อ':'คลังข้อสอบยังไม่ครบตาม Blueprint')+'</button></div></section>'+
+      '<div class="alert info">ระบบจะเลือกข้อสอบจากทุกปีที่เปิดใช้งาน โดยไม่ใช้ข้อซ้ำภายในชุดเดียวกัน และบันทึกลำดับข้อไว้กับประวัติการสอบ</div>';
   }
   function results(){return intro('ผลการสอบ','ดูคะแนนย้อนหลัง วิเคราะห์ผลรายวิชา และวางแผนทบทวน')+
     '<div id="results-summary" class="stats"><div class="panel">กำลังโหลดสรุปผลการสอบ…</div></div>'+
@@ -149,16 +158,18 @@
     if(!activeAttempt)return;
     const q=activeAttempt.questions[currentQuestionIndex];
     const selected=attemptAnswers[String(q.id)];
-    const remaining=activeAttempt.deadlineAt?Math.max(0,Math.ceil((Date.parse(activeAttempt.deadlineAt)-Date.now())/1000)):null;
-    const clock=remaining===null?'ไม่จำกัดเวลา':String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+    const isPaused=activeAttempt.status==='paused';
+    const remaining=isPaused?Number(activeAttempt.remainingSeconds||0):activeAttempt.deadlineAt?Math.max(0,Math.ceil((Date.parse(activeAttempt.deadlineAt)-Date.now())/1000)):null;
+    const clock=remaining===null?'ไม่จำกัดเวลา':(isPaused?'พักสอบ • ':'')+String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+    const modeLabel=activeAttempt.mode==='full_simulation'?'จำลองสนามจริง 100 ข้อ':activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ';
     const saveLabel=autosaveState==='saving'?'กำลังบันทึก…':autosaveState==='pending'?'รอบันทึก…':autosaveState==='error'?'บันทึกไม่สำเร็จ':'บันทึกแล้ว';
-    root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ'}</span><span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
+    root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${modeLabel}</span>${activeAttempt.mode==='full_simulation'?'<button class="btn soft small" id="toggle-pause-attempt">'+(isPaused?'ทำข้อสอบต่อ':'พักสอบ')+'</button>':''}<span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
       <div class="exam-progress-track"><span style="width:${((currentQuestionIndex+1)/activeAttempt.questions.length)*100}%"></span></div>
-      <section class="panel exam-panel"><div class="exam-question-meta"><span>${q.subject?esc(q.subject):'ข้อสอบ ก.พ.'}</span><span>ข้อที่ ${currentQuestionIndex+1}</span></div>
+      <section class="panel exam-panel"><div class="exam-question-meta"><span>${q.subjectGroup?esc(q.subjectGroup):q.subject?esc(q.subject):'ข้อสอบ ก.พ.'}</span><span>ข้อที่ ${currentQuestionIndex+1}</span></div>
       ${q.passage?`<div class="exam-passage">${esc(q.passage)}</div>`:''}
       <h2 class="exam-question">${esc(q.questionText)}</h2>
-      <div class="exam-choices">${q.choices.map((choice,i)=>`<label class="exam-choice ${selected===i?'selected':''}"><input type="radio" name="exam-answer" value="${i}" ${selected===i?'checked':''}><span class="choice-key">${String.fromCharCode(65+i)}</span><span>${esc(choice)}</span></label>`).join('')}</div>
-      <div class="exam-actions"><button class="btn soft" id="prev-question" ${currentQuestionIndex===0?'disabled':''}>ข้อก่อนหน้า</button><span class="hint">ตอบแล้ว ${Object.keys(attemptAnswers).length} / ${activeAttempt.questions.length} ข้อ</span>${currentQuestionIndex<activeAttempt.questions.length-1?'<button class="btn" id="next-question">ข้อต่อไป</button>':'<button class="btn" id="review-submit">ตรวจทานและส่งข้อสอบ</button>'}</div></section>
+      <div class="exam-choices">${q.choices.map((choice,i)=>`<label class="exam-choice ${selected===i?'selected':''}"><input type="radio" name="exam-answer" value="${i}" ${selected===i?'checked':''} ${isPaused?'disabled':''}><span class="choice-key">${String.fromCharCode(65+i)}</span><span>${esc(choice)}</span></label>`).join('')}</div>
+      <div class="exam-actions"><button class="btn soft" id="prev-question" ${currentQuestionIndex===0?'disabled':''}>ข้อก่อนหน้า</button><span class="hint">ตอบแล้ว ${Object.keys(attemptAnswers).length} / ${activeAttempt.questions.length} ข้อ</span>${currentQuestionIndex<activeAttempt.questions.length-1?'<button class="btn" id="next-question">ข้อต่อไป</button>':'<button class="btn" id="review-submit"'+(isPaused?' disabled':'')+'>ตรวจทานและส่งข้อสอบ</button>'}</div></section>
       <div class="exam-number-grid">${activeAttempt.questions.map((item,i)=>`<button class="question-number ${i===currentQuestionIndex?'current':''} ${attemptAnswers[String(item.id)]!==undefined?'answered':''}" data-question-index="${i}" aria-label="ไปข้อที่ ${i+1}">${i+1}</button>`).join('')}</div>
       <p class="hint">สถานะคำตอบ: <strong id="autosave-status">${saveLabel}</strong> • ระบบบันทึกคำตอบไปยัง Server อัตโนมัติ</p>`;
   }
@@ -167,7 +178,7 @@
       .map(q=>({questionId:q.id,selectedIndex:attemptAnswers[String(q.id)]}));
   }
   function queueAutosave(){
-    if(!activeAttempt)return;
+    if(!activeAttempt||activeAttempt.status==='paused')return;
     clearTimeout(autosaveTimer);
     autosaveState='pending';
     renderAttempt();
@@ -193,12 +204,13 @@
   }
   function startCountdown(){
     clearInterval(countdownTimer);
-    if(!activeAttempt?.deadlineAt)return;
+    if(!activeAttempt?.deadlineAt||activeAttempt.status==='paused')return;
     countdownTimer=setInterval(()=>{
       if(!activeAttempt)return clearInterval(countdownTimer);
       const remaining=Math.max(0,Math.ceil((Date.parse(activeAttempt.deadlineAt)-Date.now())/1000));
       const clock=document.getElementById('exam-clock');
       if(clock)clock.textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+      if(remaining<=300&&remaining>0&&!activeAttempt.warningShown){activeAttempt.warningShown=true;notify('เหลือเวลาอีก 5 นาที กรุณาตรวจทานคำตอบ');}
       if(remaining<=0){clearInterval(countdownTimer);submitAttempt(true);}
     },1000);
   }
@@ -217,11 +229,11 @@
       ['สอบเสร็จแล้ว',stats.completed_count||0]
     ].map(([label,value])=>'<article class="stat"><div class="stat-top">'+label+'</div><div class="stat-value">'+esc(value)+'</div></article>').join('');
     const rows=(data.attempts||[]).map(item=>{
-      const status=item.status==='submitted'?'ส่งแล้ว':item.status==='expired'?'หมดเวลา': 'กำลังทำ';
-      const mode=item.mode==='simulation'?'Mock Exam':'ฝึกทั่วไป';
+      const status=item.status==='submitted'?'ส่งแล้ว':item.status==='expired'?'หมดเวลา':item.status==='paused'?'พักสอบ':'กำลังทำ';
+      const mode=item.mode==='full_simulation'?'จำลองสนามจริง 100 ข้อ':item.mode==='simulation'?'Mock Exam':'ฝึกทั่วไป';
       const score=item.score==null?'—':item.score+' / '+item.question_count;
       const percent=item.percentage==null?'—':Number(item.percentage).toFixed(1)+'%';
-      const action=item.status==='in_progress'?'<button class="btn soft small" data-resume-attempt="'+esc(item.id)+'">ทำต่อ</button>':'—';
+      const action=item.status==='in_progress'||item.status==='paused'?'<button class="btn soft small" data-resume-attempt="'+esc(item.id)+'">ทำต่อ</button>':'—';
       return '<tr><td>'+esc(item.exam_year_label||('ปีสอบ #'+item.exam_year_id))+'</td><td>'+esc(mode)+'</td><td>'+esc(score)+'</td><td>'+esc(percent)+'</td><td>'+esc(status)+'</td><td>'+esc(item.started_at||'')+'</td><td>'+action+'</td></tr>';
     }).join('');
     panel.innerHTML=rows?'<div class="table-wrap"><table><thead><tr><th>ปีสอบ</th><th>รูปแบบ</th><th>คะแนน</th><th>เปอร์เซ็นต์</th><th>สถานะ</th><th>เริ่มสอบ</th><th>การทำรายการ</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="form-actions"><button class="btn soft small" data-history-page="'+(page-1)+'" '+(page<=1?'disabled':'')+'>ก่อนหน้า</button><span class="hint">หน้า '+page+' / '+(data.pagination?.total_pages||1)+'</span><button class="btn soft small" data-history-page="'+(page+1)+'" '+(page>=(data.pagination?.total_pages||1)?'disabled':'')+'>ถัดไป</button></div>':'<div class="empty"><strong>ไม่พบประวัติการสอบ</strong>เริ่มฝึกข้อสอบเพื่อสร้างประวัติของคุณ</div>';
@@ -231,18 +243,21 @@
       activeAttempt=await window.KP_EXAM_ENGINE.resumeAttempt(attemptId);
       attemptAnswers={};
       activeAttempt.questions.forEach(q=>{if(q.selectedIndex!==null)attemptAnswers[String(q.id)]=q.selectedIndex;});
-      currentQuestionIndex=Math.max(0,activeAttempt.questions.findIndex(q=>q.selectedIndex===null));
+      const firstUnanswered=activeAttempt.questions.findIndex(q=>q.selectedIndex===null);
+      currentQuestionIndex=firstUnanswered>=0?firstUnanswered:0;
       autosaveState="saved";
-      renderAttempt();startCountdown();
+      renderAttempt();
+      if(activeAttempt.status!=="paused")startCountdown();
     }catch(error){notify(error.message||"ไม่สามารถกลับมาทำข้อสอบต่อได้");show("results");}
   }
 
   async function beginAttempt(mode="practice",options={}){
     const simulation=mode==="simulation";
-    const year=options.examYearId??document.getElementById(simulation?"mock-year":"exam-year")?.value;
-    const count=Number(options.questionCount??document.getElementById(simulation?"mock-count":"question-count")?.value??(simulation?50:10));
-    if(!year&&!options.examSetId){notify("ไม่พบปีข้อสอบของชุดที่เลือก");return;}
-    const button=options.button||document.getElementById(simulation?"start-mock":"start-practice");
+    const fullSimulation=mode==="full_simulation";
+    const year=fullSimulation?null:(options.examYearId??document.getElementById(simulation?"mock-year":"exam-year")?.value);
+    const count=Number(options.questionCount??(fullSimulation?100:document.getElementById(simulation?"mock-count":"question-count")?.value??(simulation?50:10)));
+    if(!fullSimulation&&!year&&!options.examSetId){notify("ไม่พบปีข้อสอบของชุดที่เลือก");return;}
+    const button=options.button||document.getElementById(fullSimulation?"start-full-simulation":simulation?"start-mock":"start-practice");
     const originalLabel=button?.textContent;
     if(button){button.disabled=true;button.textContent="กำลังเตรียมข้อสอบ…";}
     try{
@@ -298,6 +313,32 @@
     if(subjectButton){beginAttempt('practice',{subcategoryId:subjectButton.dataset.practiceSubject,examYearId:Number(subjectButton.dataset.practiceYear),questionCount:10,button:subjectButton});return;}
     if(e.target.id==='start-practice'){beginAttempt('practice');return;}
     if(e.target.id==='start-mock'){beginAttempt('simulation');return;}
+    if(e.target.id==='start-full-simulation'){beginAttempt('full_simulation',{questionCount:100,button:e.target});return;}
+    if(e.target.id==='toggle-pause-attempt'&&activeAttempt){
+      const button=e.target;
+      button.disabled=true;
+      try{
+        clearTimeout(autosaveTimer);autosaveQueued=false;autosaveSequence++;
+        while(autosaveInFlight)await new Promise(resolve=>setTimeout(resolve,25));
+        clearTimeout(autosaveTimer);autosaveQueued=false;
+        if(activeAttempt.status==='paused'){
+          activeAttempt=await window.KP_EXAM_ENGINE.continueAttempt(activeAttempt.id);
+          attemptAnswers={};
+          activeAttempt.questions.forEach(q=>{if(q.selectedIndex!==null)attemptAnswers[String(q.id)]=q.selectedIndex;});
+          notify('กลับเข้าสู่สนามสอบแล้ว');
+          renderAttempt();startCountdown();
+        }else{
+          await window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers());
+          const paused=await window.KP_EXAM_ENGINE.pauseAttempt(activeAttempt.id);
+          activeAttempt.status='paused';
+          activeAttempt.remainingSeconds=paused.remaining_seconds;
+          activeAttempt.deadlineAt=null;
+          notify('พักสนามสอบแล้ว เวลาที่เหลือถูกบันทึกไว้');
+          clearInterval(countdownTimer);renderAttempt();
+        }
+      }catch(error){notify(error.message||'ไม่สามารถเปลี่ยนสถานะสนามสอบได้');renderAttempt();}
+      return;
+    }
     const resumeButton=e.target.closest('[data-resume-attempt]');
     if(resumeButton){resumeSavedAttempt(resumeButton.dataset.resumeAttempt);return;}
     const historyPage=e.target.closest('[data-history-page]');
@@ -310,7 +351,7 @@
         clearTimeout(autosaveTimer);autosaveQueued=false;autosaveSequence++;
         try{
           while(autosaveInFlight)await new Promise(resolve=>setTimeout(resolve,25));
-          await window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers());
+          if(activeAttempt.status!=='paused')await window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers());
           clearInterval(countdownTimer);activeAttempt=null;attemptAnswers={};show('results');
         }catch(error){
           if(String(error.message||'').includes('หมดเวลา')){await submitAttempt(true);}
