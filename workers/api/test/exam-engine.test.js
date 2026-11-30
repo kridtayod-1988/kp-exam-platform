@@ -80,6 +80,11 @@ function makeDb({ questionRows = questions(), attempt = null, examSet = null, su
         },
         async all() {
           state.queryLog.push(sql);
+          if (sql.includes("sg.id = ?") && sql.includes("ORDER BY q.exam_year_id DESC, q.id")) {
+            const groupId = values[0];
+            const limit = values[values.length - 1];
+            return { results: state.questionRows.filter(row => row.subject_group_id === groupId).slice(0, limit) };
+          }
           if (sql.includes("ORDER BY RANDOM()")) return { results: state.questionRows };
           if (sql.includes("SELECT id, choices FROM questions")) {
             return { results: state.questionRows.filter(row => values.includes(row.id)).map(({ id, choices }) => ({ id, choices })) };
@@ -101,6 +106,18 @@ function makeDb({ questionRows = questions(), attempt = null, examSet = null, su
           return { results: [] };
         },
         async run() {
+          if (sql.includes("UPDATE user_attempts SET status = 'paused'")) {
+            state.attempt.status = "paused";
+            state.attempt.paused_at = "2026-11-22T12:30:00.000Z";
+            state.attempt.remaining_seconds = 7200;
+            state.attempt.deadline_at = null;
+          }
+          if (sql.includes("UPDATE user_attempts SET status = 'in_progress'")) {
+            state.attempt.status = "in_progress";
+            state.attempt.paused_at = null;
+            state.attempt.deadline_at = "2026-11-22T14:30:00.000Z";
+            state.attempt.remaining_seconds = null;
+          }
           if (sql.includes("INSERT INTO user_attempts")) {
             state.insertedAttempt = {
               id: values[0],
@@ -115,7 +132,9 @@ function makeDb({ questionRows = questions(), attempt = null, examSet = null, su
               deadline_at: values[7] ? "2026-11-22T13:00:00.000Z" : null,
               started_at: "2026-11-22T12:00:00.000Z",
               submitted_at: null,
-              score: null
+              score: null,
+              paused_at: null,
+              remaining_seconds: null
             };
             state.attempt = state.insertedAttempt;
           }
@@ -217,6 +236,51 @@ test("attempt creation rejects unsupported question counts", async () => {
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, "INVALID_QUESTION_COUNT");
 });
+test("full simulation creates a fixed 100-question multi-year blueprint with a 180-minute server timer", async () => {
+  const groupIds = ["verbal", "numerical", "english", "civil-service"];
+  const questionRows = groupIds.flatMap((groupId, groupIndex) =>
+    Array.from({ length: 25 }, (_, index) => ({
+      ...questions(1)[0],
+      id: groupIndex * 25 + index + 1,
+      subject_group_id: groupId,
+      subject_group_name: groupId,
+      subject_name: groupId + " subject",
+      subcategory_id: groupId + "-category",
+      exam_year_id: groupIndex % 2 ? 2 : 1
+    }))
+  );
+  const DB = makeDb({ questionRows });
+  const env = await makeEnv(DB);
+  const request = makeRequest("/api/attempts", {
+    method: "POST",
+    body: { exam_year_id: null, question_count: 100, mode: "full_simulation" }
+  });
+  const response = await handleExamEngine(request, env, new URL(request.url));
+  const payload = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(payload.data.attempt.mode, "full_simulation");
+  assert.equal(payload.data.attempt.question_count, 100);
+  assert.equal(payload.data.attempt.time_limit_seconds, 10800);
+  assert.equal(payload.data.questions.length, 100);
+  assert.deepEqual(
+    groupIds.map(groupId => payload.data.questions.filter(question => question.subject_group_name === groupId).length),
+    [25, 25, 25, 25]
+  );
+  assert.equal(new Set(payload.data.questions.map(question => question.id)).size, 100);
+});
+
+test("100 questions are rejected unless the full simulation mode is selected", async () => {
+  const DB = makeDb();
+  const env = await makeEnv(DB);
+  const request = makeRequest("/api/attempts", {
+    method: "POST",
+    body: { exam_year_id: 1, question_count: 100, mode: "practice" }
+  });
+  const response = await handleExamEngine(request, env, new URL(request.url));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "INVALID_BLUEPRINT");
+});
+
 
 test("submission scores on the server and reveals explanations only after submit", async () => {
   const rows = questions(10);
