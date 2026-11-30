@@ -281,6 +281,53 @@ test("100 questions are rejected unless the full simulation mode is selected", a
   assert.equal((await response.json()).error, "INVALID_BLUEPRINT");
 });
 
+test("full simulation can be paused and resumed with server-stored remaining time", async () => {
+  const rows = Array.from({ length: 100 }, (_, index) => ({
+    ...questions(1)[0],
+    id: index + 1,
+    subject_group_id: ["verbal", "numerical", "english", "civil-service"][Math.floor(index / 25)],
+    subject_group_name: ["ภาษาไทย", "คิดคำนวณ", "ภาษาอังกฤษ", "กฎหมาย"][Math.floor(index / 25)],
+    subcategory_id: "subject-" + index
+  }));
+  const DB = makeDb({
+    questionRows: rows,
+    attempt: {
+      id: ATTEMPT_ID,
+      user_id: "profile-1",
+      exam_year_id: 1,
+      question_count: 100,
+      mode: "full_simulation",
+      status: "in_progress",
+      question_ids_json: JSON.stringify(rows.map(row => row.id)),
+      started_at: "2026-11-22T12:00:00.000Z",
+      submitted_at: null,
+      score: null,
+      time_limit_seconds: 10800,
+      deadline_at: "2099-01-01T00:00:00.000Z",
+      paused_at: null,
+      remaining_seconds: null,
+      exam_set_id: null
+    }
+  });
+  const env = await makeEnv(DB);
+  const pauseRequest = makeRequest(`/api/attempts/${ATTEMPT_ID}/pause`, { method: "PATCH", body: {} });
+  const pauseResponse = await handleExamEngine(pauseRequest, env, new URL(pauseRequest.url));
+  const pausedPayload = await pauseResponse.json();
+  assert.equal(pauseResponse.status, 200);
+  assert.equal(pausedPayload.data.status, "paused");
+  assert.equal(pausedPayload.data.remaining_seconds, 7200);
+
+  const continueRequest = makeRequest(`/api/attempts/${ATTEMPT_ID}/resume`, { method: "POST", body: {} });
+  const continueResponse = await handleExamEngine(continueRequest, env, new URL(continueRequest.url));
+  const continuedPayload = await continueResponse.json();
+  assert.equal(continueResponse.status, 200);
+  assert.equal(continuedPayload.data.attempt.status, "in_progress");
+  assert.ok(continuedPayload.data.attempt.deadline_at);
+  assert.equal(continuedPayload.data.attempt.remaining_seconds, null);
+  assert.equal(continuedPayload.data.questions.length, 100);
+});
+
+
 
 test("submission scores on the server and reveals explanations only after submit", async () => {
   const rows = questions(10);
