@@ -10,6 +10,7 @@ on:
       - feat/auth-security-phase3
       - feat/admin-api-staging
       - feat/admin-api-mainline
+      - feat/full-exam-simulation-180m
     paths:
       - "workers/api/**"
       - "js/**"
