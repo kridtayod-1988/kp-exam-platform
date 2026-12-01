@@ -11,7 +11,9 @@ const files = [
   "js/app.js",
   "js/auth-ui.js",
   "js/config.js",
-  "js/exam-engine.js"
+  "js/exam-engine.js",
+  "js/account-api.js",
+  "js/admin-api.js"
 ];
 
 await rm(output, { recursive: true, force: true });
