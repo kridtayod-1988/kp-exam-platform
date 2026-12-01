@@ -1,6 +1,8 @@
 import { handleAuth } from "./auth.js";
 import { handleExamEngine } from "./exam-engine.js";
 import { handleAdmin } from "./admin.js";
+import { handlePayments } from "./payments.js";
+import { handleStats } from "./stats.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -270,6 +272,34 @@ export default {
         const responseHeaders = new Headers(examResponse.headers);
         for (const [key, value] of Object.entries(headers)) responseHeaders.set(key, value);
         return new Response(examResponse.body, { status: examResponse.status, headers: responseHeaders });
+      }
+    }
+
+    if (url.pathname === "/api/stats") {
+      if (!env.DB) return error("DATABASE_UNAVAILABLE", "D1 binding DB is unavailable", 503, headers);
+      try {
+        const statsResponse = await handleStats(request, env, url);
+        if (statsResponse) {
+          const responseHeaders = new Headers(statsResponse.headers);
+          for (const [key, value] of Object.entries(headers)) responseHeaders.set(key, value);
+          return new Response(statsResponse.body, { status: statsResponse.status, headers: responseHeaders });
+        }
+      } catch {
+        return error("INTERNAL_ERROR", "เกิดข้อผิดพลาดในการประมวลผลสถิติ", 500, headers);
+      }
+    }
+
+    if (url.pathname === "/api/membership" || url.pathname.startsWith("/api/payments")) {
+      if (!env.DB) return error("DATABASE_UNAVAILABLE", "D1 binding DB is unavailable", 503, headers);
+      try {
+        const paymentsResponse = await handlePayments(request, env, url);
+        if (paymentsResponse) {
+          const responseHeaders = new Headers(paymentsResponse.headers);
+          for (const [key, value] of Object.entries(headers)) responseHeaders.set(key, value);
+          return new Response(paymentsResponse.body, { status: paymentsResponse.status, headers: responseHeaders });
+        }
+      } catch {
+        return error("INTERNAL_ERROR", "เกิดข้อผิดพลาดในการประมวลผลระบบชำระเงิน", 500, headers);
       }
     }
 
