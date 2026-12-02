@@ -197,11 +197,13 @@ async function reviewQuestion(request, env, questionId, adminId) {
   const v = parsed.value;
   const status = v.review_status;
   if (!["approved", "rejected", "needs_revision", "pending"].includes(status)) return fail("INVALID_REVIEW_STATUS", "สถานะตรวจข้อสอบไม่ถูกต้อง", 400);
-  if (typeof v.question_text !== "string" || !v.question_text.trim() ||
+  if (typeof v.question_text !== "string" || !v.question_text.trim() || v.question_text.length > 10000 ||
+      (v.passage != null && (typeof v.passage !== "string" || v.passage.length > 20000)) ||
       !Array.isArray(v.choices) || v.choices.length < 2 || v.choices.length > 6 ||
-      v.choices.some(c => typeof c !== "string" || !c.trim()) ||
+      v.choices.some(choice => typeof choice !== "string" || !choice.trim() || choice.length > 500) ||
+      new Set(v.choices).size !== v.choices.length ||
       !Number.isSafeInteger(v.correct_index) || v.correct_index < 0 || v.correct_index >= v.choices.length ||
-      typeof v.explanation !== "string" || !v.explanation.trim() ||
+      typeof v.explanation !== "string" || !v.explanation.trim() || v.explanation.length > 10000 ||
       !["easy", "medium", "hard"].includes(v.difficulty)) {
     return fail("INVALID_QUESTION", "กรุณาตรวจโจทย์ ตัวเลือก เฉลย และระดับความยาก", 422);
   }
