@@ -94,7 +94,7 @@ async function startAttempt(request, env, userId) {
              datetime('now', '+10800 seconds'))`
   ).bind(attemptId, userId, JSON.stringify(blueprint), JSON.stringify(ids)).run();
 
-  return loadAttempt(env, attemptId, userId, true, 201);
+  return loadAttempt(env, attemptId, userId, false, 201);
 }
 
 async function loadAttempt(env, attemptId, userId, includeResult = false, statusCode = 200) {
