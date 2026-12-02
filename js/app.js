@@ -280,7 +280,7 @@
     const originalLabel=button?.textContent;
     if(button){button.disabled=true;button.textContent="กำลังเตรียมข้อสอบ…";}
     try{
-      activeAttempt=await window.KP_EXAM_ENGINE.startAttempt({
+      activeAttempt=fullSimulation?await window.KP_AI_SIMULATION.startAttempt():await window.KP_EXAM_ENGINE.startAttempt({
         examYearId:year,examSetId:options.examSetId??null,subcategoryId:options.subcategoryId??null,
         questionCount:count,mode
       });
@@ -347,8 +347,8 @@
           notify('กลับเข้าสู่สนามสอบแล้ว');
           renderAttempt();startCountdown();
         }else{
-          await window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers());
-          const paused=await window.KP_EXAM_ENGINE.pauseAttempt(activeAttempt.id);
+          await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.saveAnswers(activeAttempt.id,currentAnswers()):window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers()));
+          const paused=await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.pauseAttempt(activeAttempt.id):window.KP_EXAM_ENGINE.pauseAttempt(activeAttempt.id));
           activeAttempt.status='paused';
           activeAttempt.remainingSeconds=paused.remaining_seconds;
           activeAttempt.deadlineAt=null;
