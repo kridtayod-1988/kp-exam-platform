@@ -100,7 +100,8 @@
   }
 
   async function submitAttempt(id, answers) {
-    // Answers have already been autosaved; submit is authoritative on the server.
+    // Flush the final answer set before the server closes the attempt.
+    await saveAnswers(id, answers);
     const data = await request("/api/ai-simulations/" + encodeURIComponent(id) + "/submit", {
       method: "POST", body: {}
     });
