@@ -144,10 +144,16 @@ END;
 
 CREATE TRIGGER IF NOT EXISTS trg_ai_question_taxonomy_guard
 BEFORE INSERT ON ai_simulation_questions
-WHEN NEW.subcategory_id IS NOT NULL
 BEGIN
   SELECT CASE
     WHEN NOT EXISTS (
+      SELECT 1 FROM ai_simulation_batches b
+       WHERE b.id = NEW.batch_id
+         AND b.subject_group_id = NEW.subject_group_id
+         AND (b.subcategory_id IS NULL OR b.subcategory_id = NEW.subcategory_id)
+    )
+      THEN RAISE(ABORT, 'AI question taxonomy must match its generation batch')
+    WHEN NEW.subcategory_id IS NOT NULL AND NOT EXISTS (
       SELECT 1 FROM subcategories sc
        WHERE sc.id = NEW.subcategory_id
          AND sc.subject_group_id = NEW.subject_group_id
@@ -233,6 +239,26 @@ BEGIN
     )
       THEN RAISE(ABORT, 'AI answer selected_index is outside question choices')
   END;
+END;
+
+
+
+-- Preserve the scored result and submitted answers as an immutable record.
+CREATE TRIGGER IF NOT EXISTS trg_ai_attempt_result_immutable
+BEFORE UPDATE OF score, submitted_at ON ai_simulation_attempts
+WHEN OLD.status IN ('submitted', 'expired')
+BEGIN
+  SELECT CASE
+    WHEN NEW.score IS NOT OLD.score OR NEW.submitted_at IS NOT OLD.submitted_at
+      THEN RAISE(ABORT, 'completed AI simulation result is immutable')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_ai_answer_delete_guard
+BEFORE DELETE ON ai_simulation_answers
+WHEN (SELECT status FROM ai_simulation_attempts WHERE id = OLD.attempt_id) <> 'in_progress'
+BEGIN
+  SELECT RAISE(ABORT, 'answers of a non-active AI simulation cannot be deleted');
 END;
 
 INSERT OR IGNORE INTO kp_schema_migrations (id)
