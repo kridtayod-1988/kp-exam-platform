@@ -176,7 +176,7 @@
     const isPaused=activeAttempt.status==='paused';
     const remaining=isPaused?Number(activeAttempt.remainingSeconds||0):activeAttempt.deadlineAt?Math.max(0,Math.ceil((Date.parse(activeAttempt.deadlineAt)-Date.now())/1000)):null;
     const clock=remaining===null?'ไม่จำกัดเวลา':(isPaused?'พักสอบ • ':'')+String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
-    const modeLabel=(activeAttempt.mode==='full_simulation'||activeAttempt.mode==='ai_full_simulation')?'จำลองสนามจริง AI 100 ข้อ':activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ';
+    const modeLabel=activeAttempt.mode==='ai_full_simulation'?'จำลองสนามจริง AI 100 ข้อ':activeAttempt.mode==='full_simulation'?'สนามจำลองเดิม 100 ข้อ':activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ';
     const saveLabel=autosaveState==='saving'?'กำลังบันทึก…':autosaveState==='pending'?'รอบันทึก…':autosaveState==='error'?'บันทึกไม่สำเร็จ':'บันทึกแล้ว';
     root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${modeLabel}</span>${(activeAttempt.mode==='full_simulation'||activeAttempt.mode==='ai_full_simulation')?'<button class="btn soft small" id="toggle-pause-attempt">'+(isPaused?'ทำข้อสอบต่อ':'พักสอบ')+'</button>':''}<span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
       <div class="exam-progress-track"><span style="width:${((currentQuestionIndex+1)/activeAttempt.questions.length)*100}%"></span></div>
