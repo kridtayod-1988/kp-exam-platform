@@ -147,7 +147,16 @@
     if(key==='results')loadResults(1).catch(err=>{const panel=document.getElementById('history-panel');if(panel)panel.textContent='โหลดประวัติไม่สำเร็จ: '+err.message;});
   }
   document.getElementById('main-nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view);});
-  window.addEventListener('kp-auth-state',event=>{const badge=document.getElementById('member-role-badge');if(!badge)return;const profile=event.detail?.profile;const role=profile?.role;if(!event.detail?.authenticated){badge.textContent='Guest';badge.className='badge gray';return;}badge.textContent=role==='admin'?'Admin':'User';badge.className=role==='admin'?'badge':'badge gray';});
+  window.addEventListener('kp-auth-state',event=>{
+    const badge=document.getElementById('member-role-badge');
+    const profile=event.detail?.profile;
+    const role=profile?.role;
+    const adminNav=document.getElementById('admin-ai-nav');
+    if(adminNav)adminNav.style.display=event.detail?.authenticated&&role==='admin'?'flex':'none';
+    if(!badge)return;
+    if(!event.detail?.authenticated){badge.textContent='Guest';badge.className='badge gray';return;}
+    badge.textContent=role==='admin'?'Admin':'User';badge.className=role==='admin'?'badge':'badge gray';
+  });
 
   let activeAttempt=null;
   let attemptAnswers={};
