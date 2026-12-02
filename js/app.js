@@ -106,7 +106,9 @@
   function results(){return intro('ผลการสอบ','ดูคะแนนย้อนหลัง วิเคราะห์ผลรายวิชา และวางแผนทบทวน')+
     '<div id="results-summary" class="stats"><div class="panel">กำลังโหลดสรุปผลการสอบ…</div></div>'+
     '<div class="section-head"><div><h3>ประวัติการสอบ</h3><p>แสดงเฉพาะประวัติของบัญชีที่เข้าสู่ระบบ</p></div></div>'+
-    '<div id="history-panel" class="panel"><div class="empty">กำลังโหลดประวัติการสอบ…</div></div>';}
+    '<div id="history-panel" class="panel"><div class="empty">กำลังโหลดประวัติการสอบ…</div></div>'+
+    '<div class="section-head"><div><h3>ประวัติจำลองสนามจริง (AI)</h3><p>แสดงแยกจากประวัติคลังฝึกทั่วไป</p></div></div>'+
+    '<div id="ai-history-panel" class="panel"><div class="empty">กำลังโหลดประวัติสนามจำลอง AI…</div></div>';}
   function memberRoleMarkup(){const profile=window.KP_AUTH?.profile;const role=profile?.role;if(role==='admin')return '<span id="member-role-badge" class="badge">Admin</span>';if(window.KP_AUTH?.authenticated&&role==='user')return '<span id="member-role-badge" class="badge gray">User</span>';return '<span id="member-role-badge" class="badge gray">Guest</span>';}
   function member(){return intro('สมาชิกและแพ็กเกจ','จัดการบัญชี ตรวจสอบสิทธิ์ และดูแพ็กเกจการใช้งาน')+`
     <section class="panel"><div class="panel-head"><div><h3>ข้อมูลบัญชี</h3><p>สถานะการเข้าสู่ระบบปัจจุบัน</p></div>${memberRoleMarkup()}</div><div class="alert">เข้าสู่ระบบด้วย Google ได้จากปุ่มด้านบนของหน้าเว็บ เมื่อเข้าสู่ระบบสำเร็จ ชื่อและบทบาทของบัญชีจะแสดงบริเวณมุมขวาบน</div></section>
@@ -233,7 +235,12 @@
     const panel=document.getElementById('history-panel');
     const summary=document.getElementById('results-summary');
     if(!panel||!summary)return;
-    if(!window.KP_AUTH?.authenticated){panel.innerHTML='<div class="empty"><strong>กรุณาเข้าสู่ระบบ</strong>ประวัติการสอบจะแสดงเฉพาะบัญชีที่เข้าสู่ระบบ</div>';return;}
+    if(!window.KP_AUTH?.authenticated){
+      panel.innerHTML='<div class="empty"><strong>กรุณาเข้าสู่ระบบ</strong>ประวัติการสอบจะแสดงเฉพาะบัญชีที่เข้าสู่ระบบ</div>';
+      const aiPanel=document.getElementById('ai-history-panel');
+      if(aiPanel)aiPanel.innerHTML='<div class="empty">กรุณาเข้าสู่ระบบเพื่อดูประวัติจำลองสนามจริง AI</div>';
+      return;
+    }
     panel.innerHTML='<div class="empty">กำลังโหลดประวัติการสอบ…</div>';
     const data=await window.KP_EXAM_ENGINE.getHistory({page,limit:20});
     const stats=data.summary||{};
@@ -252,6 +259,19 @@
       return '<tr><td>'+esc(item.exam_year_label||('ปีสอบ #'+item.exam_year_id))+'</td><td>'+esc(mode)+'</td><td>'+esc(score)+'</td><td>'+esc(percent)+'</td><td>'+esc(status)+'</td><td>'+esc(item.started_at||'')+'</td><td>'+action+'</td></tr>';
     }).join('');
     panel.innerHTML=rows?'<div class="table-wrap"><table><thead><tr><th>ปีสอบ</th><th>รูปแบบ</th><th>คะแนน</th><th>เปอร์เซ็นต์</th><th>สถานะ</th><th>เริ่มสอบ</th><th>การทำรายการ</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="form-actions"><button class="btn soft small" data-history-page="'+(page-1)+'" '+(page<=1?'disabled':'')+'>ก่อนหน้า</button><span class="hint">หน้า '+page+' / '+(data.pagination?.total_pages||1)+'</span><button class="btn soft small" data-history-page="'+(page+1)+'" '+(page>=(data.pagination?.total_pages||1)?'disabled':'')+'>ถัดไป</button></div>':'<div class="empty"><strong>ไม่พบประวัติการสอบ</strong>เริ่มฝึกข้อสอบเพื่อสร้างประวัติของคุณ</div>';
+    const aiPanel=document.getElementById('ai-history-panel');
+    if(aiPanel){
+      const aiData=await window.KP_AI_SIMULATION.getHistory({page,limit:20});
+      const aiRows=(aiData.attempts||[]).map(item=>{
+        const status=item.status==='submitted'?'ส่งแล้ว':item.status==='expired'?'หมดเวลา':item.status==='paused'?'พักสอบ':'กำลังทำ';
+        const score=item.score==null?'—':item.score+' / 100';
+        const percent=item.percentage==null?'—':Number(item.percentage).toFixed(1)+'%';
+        const action=item.status==='in_progress'||item.status==='paused'?'<button class="btn soft small" data-resume-ai="'+esc(item.id)+'">ทำต่อ</button>':'—';
+        return '<tr><td>AI • 100 ข้อ</td><td>'+esc(score)+'</td><td>'+esc(percent)+'</td><td>'+esc(status)+'</td><td>'+esc(item.started_at||'')+'</td><td>'+action+'</td></tr>';
+      }).join('');
+      aiPanel.innerHTML=aiRows?'<div class="table-wrap"><table><thead><tr><th>รูปแบบ</th><th>คะแนน</th><th>เปอร์เซ็นต์</th><th>สถานะ</th><th>เริ่มสอบ</th><th>การทำรายการ</th></tr></thead><tbody>'+aiRows+'</tbody></table></div>':'<div class="empty"><strong>ยังไม่มีประวัติสนามจำลอง AI</strong>ผลการสอบ AI จะถูกบันทึกแยกจากคลังฝึกทั่วไป</div>';
+    }
+
   }
   async function resumeSavedAttempt(attemptId){
     try{
