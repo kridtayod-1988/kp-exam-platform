@@ -112,5 +112,5 @@ test("AI generation fails closed when the Worker Gemini secret is absent", async
   assert.equal(response.status, 503);
   const payload = await response.json();
   assert.equal(payload.error, "AI_PROVIDER_NOT_CONFIGURED");
-  assert.equal(JSON.stringify(payload).includes("GEMINI_API_KEY"), false);
+  assert.match(payload.message, /ตั้งค่า GEMINI_API_KEY/);
 });
