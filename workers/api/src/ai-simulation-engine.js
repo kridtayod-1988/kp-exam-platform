@@ -49,6 +49,43 @@ async function ownedAttempt(env, id, userId) {
   ).bind(id, userId).first();
 }
 
+async function getHistory(env, userId, url) {
+  const page = Number(url.searchParams.get("page") || 1);
+  const limit = Number(url.searchParams.get("limit") || 20);
+  if (!Number.isSafeInteger(page) || page < 1 || page > 10000 ||
+      !Number.isSafeInteger(limit) || limit < 1 || limit > 50) {
+    return fail("INVALID_PAGINATION", "page ต้องเป็นจำนวนเต็มบวก และ limit ต้องอยู่ระหว่าง 1–50", 400);
+  }
+  const offset = (page - 1) * limit;
+  const [countRow, summary, rows] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS total FROM ai_simulation_attempts WHERE user_id = ?").bind(userId).first(),
+    env.DB.prepare(
+      `SELECT COUNT(CASE WHEN status IN ('submitted','expired') THEN 1 END) AS completed_count,
+              ROUND(AVG(CASE WHEN status IN ('submitted','expired') THEN score END), 2) AS average_score,
+              MAX(CASE WHEN status IN ('submitted','expired') THEN score END) AS best_score
+         FROM ai_simulation_attempts WHERE user_id = ?`
+    ).bind(userId).first(),
+    env.DB.prepare(
+      `SELECT id, question_count, duration_seconds, status, score, started_at,
+              deadline_at, paused_at, remaining_seconds, submitted_at,
+              CASE WHEN score IS NOT NULL THEN ROUND(score * 100.0 / question_count, 2) END AS percentage
+         FROM ai_simulation_attempts
+        WHERE user_id = ? ORDER BY started_at DESC, id DESC LIMIT ? OFFSET ?`
+    ).bind(userId, limit, offset).all()
+  ]);
+  const total = Number(countRow?.total || 0);
+  return json({ data: {
+    summary: {
+      total_attempts: total,
+      completed_count: Number(summary?.completed_count || 0),
+      average_score: summary?.average_score == null ? null : Number(summary.average_score),
+      best_score: summary?.best_score == null ? null : Number(summary.best_score)
+    },
+    pagination: { page, limit, total, total_pages: Math.ceil(total / limit) },
+    attempts: rows.results || []
+  } });
+}
+
 async function getAvailability(env) {
   const rows = await env.DB.prepare(
     `SELECT q.subject_group_id, sg.name AS subject_group_name, COUNT(DISTINCT q.id) AS question_count
@@ -290,6 +327,11 @@ export async function handleAiSimulationEngine(request, env, url) {
   try {
     if (request.method === "GET" && url.pathname === "/api/ai-simulations/availability") {
       return getAvailability(env);
+    }
+    if (request.method === "GET" && url.pathname === "/api/ai-simulations/history") {
+      const access = await auth(request, env);
+      if (access.error) return access.error;
+      return getHistory(env, access.session.profile_id, url);
     }
     if (request.method === "GET" && url.pathname === "/api/ai-simulations/active") {
       const access = await auth(request, env);
