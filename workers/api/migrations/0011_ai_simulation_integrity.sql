@@ -103,6 +103,92 @@ BEGIN
   END;
 END;
 
+-- Prevent concurrent active simulations for the same user, including races
+-- between two start requests.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_ai_sim_one_active_attempt_per_user
+  ON ai_simulation_attempts(user_id)
+  WHERE status IN ('in_progress', 'paused');
+
+-- Enforce the agreed 50-25-25 blueprint at the database boundary:
+-- 25 Thai/verbal + 25 numerical = 50 analytical, 25 English, 25 civil-service.
+CREATE TRIGGER IF NOT EXISTS trg_ai_attempt_blueprint_guard
+BEFORE INSERT ON ai_simulation_attempts
+BEGIN
+  SELECT CASE
+    WHEN (
+      SELECT COUNT(*) FROM json_each(NEW.question_ids_json) selected
+      JOIN ai_simulation_questions q ON q.id = CAST(selected.value AS INTEGER)
+      WHERE q.subject_group_id = 'verbal'
+    ) <> 25
+      THEN RAISE(ABORT, 'AI simulation requires exactly 25 verbal questions')
+    WHEN (
+      SELECT COUNT(*) FROM json_each(NEW.question_ids_json) selected
+      JOIN ai_simulation_questions q ON q.id = CAST(selected.value AS INTEGER)
+      WHERE q.subject_group_id = 'numerical'
+    ) <> 25
+      THEN RAISE(ABORT, 'AI simulation requires exactly 25 numerical questions')
+    WHEN (
+      SELECT COUNT(*) FROM json_each(NEW.question_ids_json) selected
+      JOIN ai_simulation_questions q ON q.id = CAST(selected.value AS INTEGER)
+      WHERE q.subject_group_id = 'english'
+    ) <> 25
+      THEN RAISE(ABORT, 'AI simulation requires exactly 25 English questions')
+    WHEN (
+      SELECT COUNT(*) FROM json_each(NEW.question_ids_json) selected
+      JOIN ai_simulation_questions q ON q.id = CAST(selected.value AS INTEGER)
+      WHERE q.subject_group_id = 'civil-service'
+    ) <> 25
+      THEN RAISE(ABORT, 'AI simulation requires exactly 25 civil-service questions')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_ai_question_taxonomy_guard
+BEFORE INSERT ON ai_simulation_questions
+WHEN NEW.subcategory_id IS NOT NULL
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM subcategories sc
+       WHERE sc.id = NEW.subcategory_id
+         AND sc.subject_group_id = NEW.subject_group_id
+         AND sc.is_active = 1
+    )
+      THEN RAISE(ABORT, 'AI question subcategory must belong to its subject group')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_ai_question_taxonomy_update_guard
+BEFORE UPDATE OF subject_group_id, subcategory_id ON ai_simulation_questions
+WHEN NEW.subcategory_id IS NOT NULL
+BEGIN
+  SELECT CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM subcategories sc
+       WHERE sc.id = NEW.subcategory_id
+         AND sc.subject_group_id = NEW.subject_group_id
+         AND sc.is_active = 1
+    )
+      THEN RAISE(ABORT, 'AI question subcategory must belong to its subject group')
+  END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_ai_attempt_status_guard
+BEFORE UPDATE OF status, paused_at, remaining_seconds ON ai_simulation_attempts
+BEGIN
+  SELECT CASE
+    WHEN OLD.status IN ('submitted', 'expired') AND NEW.status <> OLD.status
+      THEN RAISE(ABORT, 'completed AI simulation attempts are terminal')
+    WHEN OLD.status = 'paused' AND NEW.status NOT IN ('in_progress', 'expired')
+      THEN RAISE(ABORT, 'paused AI simulation can only resume or expire')
+    WHEN OLD.status = 'in_progress' AND NEW.status NOT IN ('paused', 'submitted', 'expired')
+      THEN RAISE(ABORT, 'in-progress AI simulation has an invalid status transition')
+    WHEN NEW.status = 'paused' AND (NEW.paused_at IS NULL OR NEW.remaining_seconds IS NULL)
+      THEN RAISE(ABORT, 'paused AI simulation requires pause time and remaining seconds')
+    WHEN NEW.status <> 'paused' AND (NEW.paused_at IS NOT NULL OR NEW.remaining_seconds IS NOT NULL)
+      THEN RAISE(ABORT, 'non-paused AI simulation cannot retain pause state')
+  END;
+END;
+
 -- Answer writes are accepted only while the owning attempt is in progress,
 -- for a question in its snapshot, and for an existing choice index.
 CREATE TRIGGER IF NOT EXISTS trg_ai_answer_insert_guard
