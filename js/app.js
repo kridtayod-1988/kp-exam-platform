@@ -308,6 +308,7 @@
     const button=document.getElementById("review-submit");
     if(button){button.disabled=true;button.textContent="กำลังส่งข้อสอบ…";}
     try{
+      while(autosaveInFlight)await new Promise(resolve=>setTimeout(resolve,25));
       const result=await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.submitAttempt(activeAttempt.id,currentAnswers()):window.KP_EXAM_ENGINE.submitAttempt(activeAttempt.id,currentAnswers()));
       const data=result.result||result;
       const score=Number(data.score??data.correct_count);
