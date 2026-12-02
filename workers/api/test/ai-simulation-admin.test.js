@@ -104,7 +104,7 @@ test("AI generation fails closed when the Worker Gemini secret is absent", async
   await DB.init();
   const req = makeRequest("/api/admin/ai-simulation/generate", {
     method: "POST",
-    body: { subject_group_id: "english", subcategory_id: "english-language", count: 2 }
+    body: { subject_group_id: "english", count: 2 }
   });
   const response = await handleAiSimulationAdmin(req, {
     DB, AI_SIMULATION_ADMIN_ENABLED: "true", CORS_ALLOWED_ORIGINS: ORIGIN
