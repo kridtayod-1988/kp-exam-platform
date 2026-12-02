@@ -151,11 +151,18 @@ async function getAttempt(env, id, userId) {
   const attempt = await ownedAttempt(env, id, userId);
   if (!attempt) return fail("SIMULATION_NOT_FOUND", "ไม่พบสนามจำลองนี้", 404);
   if (attempt.status === "in_progress" && attempt.deadline_at) {
+    const scoreRow = await env.DB.prepare(
+      `SELECT COUNT(*) AS score
+         FROM ai_simulation_answers a
+         JOIN ai_simulation_questions q ON q.id = a.question_id
+        WHERE a.attempt_id = ? AND a.selected_index = q.correct_index`
+    ).bind(id).first();
     const expired = await env.DB.prepare(
-      `UPDATE ai_simulation_attempts SET status = 'expired', submitted_at = CURRENT_TIMESTAMP
+      `UPDATE ai_simulation_attempts
+          SET status = 'expired', score = ?, submitted_at = CURRENT_TIMESTAMP
         WHERE id = ? AND user_id = ? AND status = 'in_progress'
           AND datetime(deadline_at) <= datetime('now') RETURNING id`
-    ).bind(id, userId).first();
+    ).bind(Number(scoreRow?.score || 0), id, userId).first();
     if (expired) return loadAttempt(env, id, userId);
   }
   return loadAttempt(env, id, userId);
