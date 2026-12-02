@@ -1,5 +1,6 @@
 import { handleAuth } from "./auth.js";
 import { handleExamEngine } from "./exam-engine.js";
+import { handleAiSimulationEngine } from "./ai-simulation-engine.js";
 import { handleAdmin } from "./admin.js";
 
 const JSON_HEADERS = {
