@@ -289,8 +289,6 @@ export async function handleAiSimulationEngine(request, env, url) {
   }
   try {
     if (request.method === "GET" && url.pathname === "/api/ai-simulations/availability") {
-      const access = await auth(request, env);
-      if (access.error) return access.error;
       return getAvailability(env);
     }
     if (request.method === "GET" && url.pathname === "/api/ai-simulations/active") {
