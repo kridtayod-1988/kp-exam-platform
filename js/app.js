@@ -7,6 +7,8 @@
   let years=[];
   let catalog={subject_groups:[],subcategories:[]};
   let examSets=[];
+  let aiAvailability={ready:false,sections:[]};
+  let aiActiveAttempt=null;
   let viewRequestId=0;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function notify(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),2600);}
@@ -88,19 +90,18 @@
       '<div class="alert info">จำนวนข้อสอบและวันที่แสดงจากฐานข้อมูลโดยตรง ไม่มีตัวเลือกแบบดอปดาวน์</div>';
   }
   function bank(){
-    const groups=catalog.subject_groups||[];
-    const counts=Object.fromEntries(groups.map(group=>[group.id,Number(group.question_count||0)]));
-    const blueprint=[
-      {id:'verbal',name:'ความสามารถด้านภาษาไทย',count:25},
-      {id:'numerical',name:'ความสามารถด้านการคิดคำนวณ',count:25},
-      {id:'english',name:'ความสามารถด้านภาษาอังกฤษ',count:25},
-      {id:'civil-service',name:'กฎหมายและความรู้การเป็นข้าราชการที่ดี',count:25}
-    ];
-    const ready=blueprint.every(section=>(counts[section.id]||0)>=section.count);
-    return intro('จำลองสนามจริง','ข้อสอบ 100 ข้อจากคลังหลายปี จัดสัดส่วนตาม Blueprint พร้อมจับเวลา 180 นาทีและพักสอบได้')+
-      '<div class="subject-grid">'+blueprint.map(section=>`<article class="panel subject"><span class="badge gray">${section.count} ข้อ</span><h3>${esc(section.name)}</h3><p>มีข้อสอบในคลัง ${counts[section.id]||0} ข้อ</p><div class="subject-meta"><span>${(counts[section.id]||0)>=section.count?'พร้อมใช้งาน':'ข้อสอบยังไม่ครบ'}</span><strong>ต้องใช้ ${section.count}</strong></div></article>`).join('')+'</div>'+
-      '<section class="panel form-panel"><div class="panel-head"><div><h3>สนามสอบจำลอง ก.พ.</h3><p>วิเคราะห์ 50 ข้อ • ภาษาอังกฤษ 25 ข้อ • กฎหมาย 25 ข้อ</p><p class="hint">แบ่งเป็นภาษาไทย 25 + คิดคำนวณ 25 • ระบบบันทึกคำตอบอัตโนมัติ</p></div><span class="badge">180 นาที</span></div><div class="form-actions"><button class="btn" id="start-full-simulation" '+(ready?'':'disabled')+'>'+(ready?'เริ่มจำลองสนามจริง 100 ข้อ':'คลังข้อสอบยังไม่ครบตาม Blueprint')+'</button></div></section>'+
-      '<div class="alert info">ระบบจะเลือกข้อสอบจากทุกปีที่เปิดใช้งาน โดยไม่ใช้ข้อซ้ำภายในชุดเดียวกัน และบันทึกลำดับข้อไว้กับประวัติการสอบ</div>';
+    const sections=aiAvailability.sections||[];
+    const ready=aiAvailability.ready===true;
+    const authenticated=window.KP_AUTH?.authenticated===true;
+    return intro('จำลองสนามจริง','ใช้เฉพาะข้อสอบที่ Admin AI สร้างและอนุมัติแล้ว แยกจากคลังฝึกทั่วไปโดยเด็ดขาด')+
+      (aiActiveAttempt?'<section class="panel form-panel"><div class="panel-head"><div><h3>คุณมีสนามจำลองที่ยังทำไม่เสร็จ</h3><p>สามารถกลับไปทำต่อได้ โดยเวลาที่เหลือจะอ้างอิงจาก Server</p></div><span class="badge amber">'+(aiActiveAttempt.attempt?.status==='paused'?'พักสอบ':'กำลังสอบ')+'</span></div><div class="form-actions"><button class="btn" data-resume-ai="'+esc(aiActiveAttempt.attempt.id)+'">กลับไปทำสนามจำลองต่อ</button></div></section>':'')+
+      '<div class="subject-grid">'+sections.map(section=>{
+        const readySection=section.available>=section.required;
+        const details=section.breakdown?section.breakdown.map(item=>esc(item.id==='verbal'?'ภาษาไทย':'คิดคำนวณ')+' '+item.available+'/'+item.required).join(' • '):'';
+        return '<article class="panel subject"><span class="badge '+(readySection?'':'gray')+'">'+section.available+'/'+section.required+' ข้อ</span><h3>'+esc(section.name)+'</h3><p>ข้อสอบ AI ที่ผ่านการอนุมัติและเผยแพร่แล้ว</p><div class="subject-meta"><span>'+(readySection?'จำนวนเพียงพอ':'ยังต้องสร้างเพิ่ม')+'</span><strong>'+esc(details)+'</strong></div></article>';
+      }).join('')+'</div>'+
+      '<section class="panel form-panel"><div class="panel-head"><div><h3>สนามจำลอง ก.พ. • AI Generated</h3><p>วิเคราะห์ 50 ข้อ • ภาษาอังกฤษ 25 ข้อ • ข้าราชการที่ดี 25 ข้อ</p><p class="hint">วิเคราะห์แบ่งเป็นภาษาไทย 25 + คิดคำนวณ 25 • เฉลยแสดงหลังส่งข้อสอบเท่านั้น</p></div><span class="badge">180 นาที</span></div><div class="form-actions"><button class="btn" id="start-full-simulation" '+(ready&&authenticated?'':'disabled')+'>'+(ready?(authenticated?'เริ่มจำลองสนามจริง 100 ข้อ':'กรุณาเข้าสู่ระบบก่อนเริ่มสอบ'):'ข้อสอบ AI ที่อนุมัติแล้วยังไม่ครบตาม Blueprint')+'</button></div></section>'+
+      '<div class="alert info">คลังข้อสอบทั่วไปจะไม่ถูกนำมาใช้ในสนามนี้ ระบบจะสุ่มจากข้อสอบ AI ที่มีสถานะเผยแพร่แล้วเท่านั้น</div>';
   }
   function results(){return intro('ผลการสอบ','ดูคะแนนย้อนหลัง วิเคราะห์ผลรายวิชา และวางแผนทบทวน')+
     '<div id="results-summary" class="stats"><div class="panel">กำลังโหลดสรุปผลการสอบ…</div></div>'+
@@ -127,7 +128,12 @@
         const [nextCatalog,nextYears]=await Promise.all([fetchCatalog(),fetchYears()]);
         catalog=nextCatalog;years=nextYears;
       }else if(key==='bank'){
-        catalog=await fetchCatalog();
+        aiAvailability=await window.KP_AI_SIMULATION.getAvailability();
+        aiActiveAttempt=null;
+        if(window.KP_AUTH?.authenticated){
+          try{aiActiveAttempt=await window.KP_AI_SIMULATION.getActiveAttempt();}
+          catch(error){if(!String(error.message||'').includes('ACTIVE_SIMULATION_NOT_FOUND'))throw error;}
+        }
       }else if(key==='mock'){
         examSets=await fetchExamSets();
       }
@@ -161,7 +167,7 @@
     const isPaused=activeAttempt.status==='paused';
     const remaining=isPaused?Number(activeAttempt.remainingSeconds||0):activeAttempt.deadlineAt?Math.max(0,Math.ceil((Date.parse(activeAttempt.deadlineAt)-Date.now())/1000)):null;
     const clock=remaining===null?'ไม่จำกัดเวลา':(isPaused?'พักสอบ • ':'')+String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
-    const modeLabel=activeAttempt.mode==='full_simulation'?'จำลองสนามจริง 100 ข้อ':activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ';
+    const modeLabel=(activeAttempt.mode==='full_simulation'||activeAttempt.mode==='ai_full_simulation')?'จำลองสนามจริง AI 100 ข้อ':activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ';
     const saveLabel=autosaveState==='saving'?'กำลังบันทึก…':autosaveState==='pending'?'รอบันทึก…':autosaveState==='error'?'บันทึกไม่สำเร็จ':'บันทึกแล้ว';
     root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${modeLabel}</span>${activeAttempt.mode==='full_simulation'?'<button class="btn soft small" id="toggle-pause-attempt">'+(isPaused?'ทำข้อสอบต่อ':'พักสอบ')+'</button>':''}<span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
       <div class="exam-progress-track"><span style="width:${((currentQuestionIndex+1)/activeAttempt.questions.length)*100}%"></span></div>
@@ -189,7 +195,7 @@
       autosaveInFlight=true;
       autosaveState='saving';renderAttempt();
       try{
-        await window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers());
+        await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.saveAnswers(activeAttempt.id,currentAnswers()):window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers()));
         if(sequence===autosaveSequence){autosaveState='saved';renderAttempt();}
       }catch(error){
         if(sequence===autosaveSequence){
@@ -251,6 +257,19 @@
     }catch(error){notify(error.message||"ไม่สามารถกลับมาทำข้อสอบต่อได้");show("results");}
   }
 
+  async function resumeAiAttempt(attemptId){
+    try{
+      activeAttempt=await window.KP_AI_SIMULATION.resumeAttempt(attemptId);
+      attemptAnswers={};
+      activeAttempt.questions.forEach(q=>{if(q.selectedIndex!==null)attemptAnswers[String(q.id)]=q.selectedIndex;});
+      const firstUnanswered=activeAttempt.questions.findIndex(q=>q.selectedIndex===null);
+      currentQuestionIndex=firstUnanswered>=0?firstUnanswered:0;
+      autosaveState="saved";
+      renderAttempt();
+      if(activeAttempt.status!=="paused")startCountdown();
+    }catch(error){notify(error.message||"ไม่สามารถกลับมาทำสนามจำลองต่อได้");show("bank");}
+  }
+
   async function beginAttempt(mode="practice",options={}){
     const simulation=mode==="simulation";
     const fullSimulation=mode==="full_simulation";
@@ -280,7 +299,7 @@
     const button=document.getElementById("review-submit");
     if(button){button.disabled=true;button.textContent="กำลังส่งข้อสอบ…";}
     try{
-      const result=await window.KP_EXAM_ENGINE.submitAttempt(activeAttempt.id,currentAnswers());
+      const result=await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.submitAttempt(activeAttempt.id,currentAnswers()):window.KP_EXAM_ENGINE.submitAttempt(activeAttempt.id,currentAnswers()));
       const data=result.result||result;
       const score=Number(data.score??data.correct_count);
       const total=Number(data.total??activeAttempt.questions.length);
@@ -322,7 +341,7 @@
         while(autosaveInFlight)await new Promise(resolve=>setTimeout(resolve,25));
         clearTimeout(autosaveTimer);autosaveQueued=false;
         if(activeAttempt.status==='paused'){
-          activeAttempt=await window.KP_EXAM_ENGINE.continueAttempt(activeAttempt.id);
+          activeAttempt=await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.continueAttempt(activeAttempt.id):window.KP_EXAM_ENGINE.continueAttempt(activeAttempt.id));
           attemptAnswers={};
           activeAttempt.questions.forEach(q=>{if(q.selectedIndex!==null)attemptAnswers[String(q.id)]=q.selectedIndex;});
           notify('กลับเข้าสู่สนามสอบแล้ว');
@@ -339,6 +358,8 @@
       }catch(error){notify(error.message||'ไม่สามารถเปลี่ยนสถานะสนามสอบได้');renderAttempt();}
       return;
     }
+    const resumeAiButton=e.target.closest('[data-resume-ai]');
+    if(resumeAiButton){resumeAiAttempt(resumeAiButton.dataset.resumeAi);return;}
     const resumeButton=e.target.closest('[data-resume-attempt]');
     if(resumeButton){resumeSavedAttempt(resumeButton.dataset.resumeAttempt);return;}
     const historyPage=e.target.closest('[data-history-page]');
@@ -351,7 +372,7 @@
         clearTimeout(autosaveTimer);autosaveQueued=false;autosaveSequence++;
         try{
           while(autosaveInFlight)await new Promise(resolve=>setTimeout(resolve,25));
-          if(activeAttempt.status!=='paused')await window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers());
+          if(activeAttempt.status!=='paused')await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.saveAnswers(activeAttempt.id,currentAnswers()):window.KP_EXAM_ENGINE.saveAnswers(activeAttempt.id,currentAnswers()));
           clearInterval(countdownTimer);activeAttempt=null;attemptAnswers={};show('results');
         }catch(error){
           if(String(error.message||'').includes('หมดเวลา')){await submitAttempt(true);}
