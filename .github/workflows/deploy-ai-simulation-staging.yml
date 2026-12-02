@@ -1,0 +1,68 @@
+name: Deploy AI Simulation to Staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: "ยืนยัน Deploy เฉพาะ Staging (ไม่แตะ Production)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kp-ai-simulation-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/feat/ai-generated-full-simulation' && inputs.confirm_staging == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Staging-only target and credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test "$GITHUB_REF" = "refs/heads/feat/ai-generated-full-simulation"
+          if [ -z "$CF_API_TOKEN" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install deployment tools
+        run: npm install
+
+      - name: Verify Gemini secret exists on the Staging Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: |
+          npx wrangler secret list --config workers/api/wrangler.staging.jsonc > /tmp/kp-staging-secrets.json
+          node --input-type=commonjs -e "const fs=require('fs');const items=JSON.parse(fs.readFileSync('/tmp/kp-staging-secrets.json','utf8'));if(!items.some(item=>item.name==='GEMINI_API_KEY')){console.error('GEMINI_API_KEY is not configured on kp-exam-api-staging. Add it as a Worker secret, then rerun.');process.exit(1)}"
+
+      - name: Deploy API Worker to Staging only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: npx wrangler deploy --config workers/api/wrangler.staging.jsonc
+
+      - name: Build isolated Staging frontend assets
+        run: npm run build:staging-assets
+
+      - name: Validate frontend JavaScript
+        run: node --check js/app.js && node --check js/ai-simulation.js && node --check js/admin-ai-simulation.js
+
+      - name: Deploy frontend to Staging only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: npx wrangler deploy --config wrangler.jsonc --env staging
