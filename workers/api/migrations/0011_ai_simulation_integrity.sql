@@ -165,10 +165,16 @@ END;
 
 CREATE TRIGGER IF NOT EXISTS trg_ai_question_taxonomy_update_guard
 BEFORE UPDATE OF subject_group_id, subcategory_id ON ai_simulation_questions
-WHEN NEW.subcategory_id IS NOT NULL
 BEGIN
   SELECT CASE
     WHEN NOT EXISTS (
+      SELECT 1 FROM ai_simulation_batches b
+       WHERE b.id = NEW.batch_id
+         AND b.subject_group_id = NEW.subject_group_id
+         AND (b.subcategory_id IS NULL OR b.subcategory_id = NEW.subcategory_id)
+    )
+      THEN RAISE(ABORT, 'AI question taxonomy must match its generation batch')
+    WHEN NEW.subcategory_id IS NOT NULL AND NOT EXISTS (
       SELECT 1 FROM subcategories sc
        WHERE sc.id = NEW.subcategory_id
          AND sc.subject_group_id = NEW.subject_group_id
