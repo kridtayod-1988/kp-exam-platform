@@ -200,6 +200,7 @@ BEGIN
         FROM ai_simulation_attempts a, json_each(a.question_ids_json) selected
        WHERE a.id = NEW.attempt_id
          AND a.status = 'in_progress'
+         AND a.deadline_at IS NOT NULL AND datetime(a.deadline_at) > datetime('now')
          AND selected.type = 'integer'
          AND selected.value = NEW.question_id
     )
@@ -221,6 +222,7 @@ BEGIN
         FROM ai_simulation_attempts a, json_each(a.question_ids_json) selected
        WHERE a.id = NEW.attempt_id
          AND a.status = 'in_progress'
+         AND a.deadline_at IS NOT NULL AND datetime(a.deadline_at) > datetime('now')
          AND selected.type = 'integer'
          AND selected.value = NEW.question_id
     )
