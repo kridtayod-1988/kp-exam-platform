@@ -17,7 +17,12 @@
       ...(options.body ? { body: JSON.stringify(options.body) } : {})
     });
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.message || payload.error || "API ตอบกลับ HTTP " + response.status);
+    if (!response.ok) {
+      const error = new Error(payload.message || payload.error || "API ตอบกลับ HTTP " + response.status);
+      error.code = payload.error || "API_ERROR";
+      error.status = response.status;
+      throw error;
+    }
     return payload.data ?? payload;
   }
 
@@ -60,7 +65,11 @@
   }
 
   async function getActiveAttempt() {
-    return normalize(await request("/api/ai-simulations/active"));
+    try { return normalize(await request("/api/ai-simulations/active")); }
+    catch (error) {
+      if (error.code === "ACTIVE_SIMULATION_NOT_FOUND") return null;
+      throw error;
+    }
   }
 
   function normalizeAnswers(answers) {
