@@ -49,6 +49,26 @@ async function ownedAttempt(env, id, userId) {
   ).bind(id, userId).first();
 }
 
+async function getAvailability(env) {
+  const rows = await env.DB.prepare(
+    `SELECT q.subject_group_id, sg.name AS subject_group_name, COUNT(DISTINCT q.id) AS question_count
+       FROM ai_simulation_questions q
+       JOIN ai_simulation_batches b ON b.id = q.batch_id AND b.status = 'published'
+       JOIN subject_groups sg ON sg.id = q.subject_group_id AND sg.is_active = 1
+      WHERE q.review_status = 'approved' AND q.published_at IS NOT NULL
+      GROUP BY q.subject_group_id, sg.name`
+  ).all();
+  const counts = Object.fromEntries((rows.results || []).map(row => [row.subject_group_id, Number(row.question_count || 0)]));
+  const sections = [
+    { id: "analytical", name: "ความสามารถในการคิดวิเคราะห์", required: 50, available: (counts.verbal || 0) + (counts.numerical || 0), breakdown: [{ id: "verbal", required: 25, available: counts.verbal || 0 }, { id: "numerical", required: 25, available: counts.numerical || 0 }] },
+    { id: "english", name: "ภาษาอังกฤษ", required: 25, available: counts.english || 0 },
+    { id: "civil-service", name: "ความรู้และลักษณะการเป็นข้าราชการที่ดี", required: 25, available: counts["civil-service"] || 0 }
+  ];
+  const ready = sections.every(section => section.available >= section.required) &&
+    sections[0].breakdown.every(section => section.available >= section.required);
+  return json({ data: { ready, question_count: 100, duration_seconds: DURATION_SECONDS, sections } });
+}
+
 async function startAttempt(request, env, userId) {
   const existing = await env.DB.prepare(
     "SELECT id FROM ai_simulation_attempts WHERE user_id = ? AND status IN ('in_progress','paused') LIMIT 1"
@@ -268,6 +288,20 @@ export async function handleAiSimulationEngine(request, env, url) {
     return fail("AI_SIMULATION_NOT_ENABLED", "สนามจำลอง AI ยังไม่เปิดใช้งาน", 404);
   }
   try {
+    if (request.method === "GET" && url.pathname === "/api/ai-simulations/availability") {
+      const access = await auth(request, env);
+      if (access.error) return access.error;
+      return getAvailability(env);
+    }
+    if (request.method === "GET" && url.pathname === "/api/ai-simulations/active") {
+      const access = await auth(request, env);
+      if (access.error) return access.error;
+      const active = await env.DB.prepare(
+        "SELECT id FROM ai_simulation_attempts WHERE user_id = ? AND status IN ('in_progress','paused') ORDER BY started_at DESC LIMIT 1"
+      ).bind(access.session.profile_id).first();
+      if (!active) return fail("ACTIVE_SIMULATION_NOT_FOUND", "ยังไม่มีสนามจำลองที่ทำค้างไว้", 404);
+      return getAttempt(env, active.id, access.session.profile_id);
+    }
     if (request.method === "POST" && url.pathname === "/api/ai-simulations") {
       const access = await auth(request, env, true);
       if (access.error) return access.error;
