@@ -42,7 +42,7 @@ async function generateWithGemini(env, { group, subcategory, count, difficulty }
 
   const prompt = [
     "คุณเป็นผู้ออกข้อสอบสำหรับการเตรียมสอบภาค ก. ของสำนักงาน ก.พ. ประเทศไทย",
-    "สร้างข้อสอบใหม่原创 ห้ามอ้างว่าเป็นข้อสอบจริงหรือข้อสอบทางการ และห้ามคัดลอกข้อสอบมีลิขสิทธิ์",
+    "สร้างข้อสอบใหม่ที่เป็นต้นฉบับ ห้ามอ้างว่าเป็นข้อสอบจริงหรือข้อสอบทางการ และห้ามคัดลอกข้อสอบมีลิขสิทธิ์",
     "ข้อสอบต้องตรงกับหมวดวิชาและหลักสูตรที่ระบุ มีโจทย์ชัดเจน ตัวเลือกไม่กำกวม และเฉลยอธิบายเหตุผล",
     "ตอบกลับเป็น JSON object เท่านั้น ไม่มี Markdown ไม่มีข้อความนำหน้า รูปแบบ { questions: [...] }",
     "แต่ละข้อมี question_text, passage (string หรือ null), choices (array 4 strings), correct_index (0-based integer), explanation, difficulty (easy|medium|hard)",
