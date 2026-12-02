@@ -119,9 +119,14 @@
     return request("/api/ai-simulations/availability");
   }
 
+  async function getHistory({ page = 1, limit = 20 } = {}) {
+    return request("/api/ai-simulations/history?page=" + encodeURIComponent(page) +
+      "&limit=" + encodeURIComponent(limit));
+  }
+
   window.KP_AI_SIMULATION = {
     startAttempt, resumeAttempt, getActiveAttempt,
     saveAnswers, pauseAttempt, continueAttempt, submitAttempt,
-    getAvailability
+    getAvailability, getHistory
   };
 })();
