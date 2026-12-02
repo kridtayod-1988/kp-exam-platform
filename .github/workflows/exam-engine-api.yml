@@ -52,8 +52,8 @@ jobs:
       - name: Validate Staging frontend Wrangler configuration without deploying
         run: npx wrangler deploy --config ../../wrangler.jsonc --env staging --dry-run --outdir .wrangler-frontend-dry-run
       - run: npm test
-      - name: Validate frontend JavaScript syntax
-        run: node --check ../../js/app.js && node --check ../../js/exam-engine.js
+      - name: Validate frontend and AI simulation JavaScript syntax
+        run: node --check ../../js/app.js && node --check ../../js/exam-engine.js && node --check ../../js/ai-simulation.js && node --check ../../js/admin-ai-simulation.js && node --check src/ai-simulation-engine.js && node --check src/ai-simulation-admin.js
       - name: Run live Staging API integration checks
         env:
           API_PREVIEW_URL: https://kp-exam-api-staging.kridtayod.workers.dev
