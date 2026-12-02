@@ -236,37 +236,17 @@ test("attempt creation rejects unsupported question counts", async () => {
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, "INVALID_QUESTION_COUNT");
 });
-test("full simulation creates a fixed 100-question multi-year blueprint with a 180-minute server timer", async () => {
-  const groupIds = ["verbal", "numerical", "english", "civil-service"];
-  const questionRows = groupIds.flatMap((groupId, groupIndex) =>
-    Array.from({ length: 25 }, (_, index) => ({
-      ...questions(1)[0],
-      id: groupIndex * 25 + index + 1,
-      subject_group_id: groupId,
-      subject_group_name: groupId,
-      subject_name: groupId + " subject",
-      subcategory_id: groupId + "-category",
-      exam_year_id: groupIndex % 2 ? 2 : 1
-    }))
-  );
-  const DB = makeDb({ questionRows });
+test("legacy Exam Engine refuses full simulation so practice questions cannot enter the AI simulation bank", async () => {
+  const DB = makeDb();
   const env = await makeEnv(DB);
   const request = makeRequest("/api/attempts", {
     method: "POST",
     body: { exam_year_id: null, question_count: 100, mode: "full_simulation" }
   });
   const response = await handleExamEngine(request, env, new URL(request.url));
-  const payload = await response.json();
-  assert.equal(response.status, 201);
-  assert.equal(payload.data.attempt.mode, "full_simulation");
-  assert.equal(payload.data.attempt.question_count, 100);
-  assert.equal(payload.data.attempt.time_limit_seconds, 10800);
-  assert.equal(payload.data.questions.length, 100);
-  assert.deepEqual(
-    groupIds.map(groupId => payload.data.questions.filter(question => question.subject_group_name === groupId).length),
-    [25, 25, 25, 25]
-  );
-  assert.equal(new Set(payload.data.questions.map(question => question.id)).size, 100);
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "AI_SIMULATION_REQUIRED");
+  assert.equal(DB.state.queryLog.some(sql => sql.includes("FROM questions")), false);
 });
 
 test("100 questions are rejected unless the full simulation mode is selected", async () => {
