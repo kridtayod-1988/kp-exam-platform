@@ -42,7 +42,8 @@
       questionText: raw.question_text,
       passage: typeof raw.passage === 'string' ? raw.passage : '',
       choices: choices.map(choice => typeof choice === 'string' ? choice : String(choice?.text ?? '')),
-      subject: raw.subject_name || raw.subject || ''
+      subject: raw.subject_name || raw.subject || '',
+      subjectGroup: raw.subject_group_name || ''
     };
   }
 
@@ -70,6 +71,8 @@
       startedAt: attempt.started_at || new Date().toISOString(),
       deadlineAt: attempt.deadline_at || null,
       timeLimitSeconds: attempt.time_limit_seconds ?? null,
+      status: attempt.status || 'in_progress',
+      remainingSeconds: attempt.remaining_seconds ?? null,
       questions: rawQuestions.map(normalizeQuestion)
     };
   }
@@ -108,6 +111,8 @@
       startedAt: attempt.started_at || '',
       deadlineAt: attempt.deadline_at || null,
       timeLimitSeconds: attempt.time_limit_seconds ?? null,
+      status: attempt.status || 'in_progress',
+      remainingSeconds: attempt.remaining_seconds ?? null,
       questions: rawQuestions.map(raw => ({
         ...normalizeQuestion(raw),
         selectedIndex: raw.selected_index ?? null
@@ -115,9 +120,24 @@
     };
   }
 
+  async function pauseAttempt(attemptId) {
+    return request('/api/attempts/' + encodeURIComponent(attemptId) + '/pause', {
+      method: 'PATCH',
+      body: {}
+    });
+  }
+
+  async function continueAttempt(attemptId) {
+    await request('/api/attempts/' + encodeURIComponent(attemptId) + '/resume', {
+      method: 'POST',
+      body: {}
+    });
+    return resumeAttempt(attemptId);
+  }
+
   async function getHistory({ page = 1, limit = 20 } = {}) {
     return request('/api/attempts?page=' + encodeURIComponent(page) + '&limit=' + encodeURIComponent(limit));
   }
 
-  window.KP_EXAM_ENGINE = { startAttempt, resumeAttempt, saveAnswers, submitAttempt, getHistory };
+  window.KP_EXAM_ENGINE = { startAttempt, resumeAttempt, saveAnswers, submitAttempt, pauseAttempt, continueAttempt, getHistory };
 })();
