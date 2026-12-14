@@ -98,9 +98,9 @@
       '<div class="subject-grid">'+sections.map(section=>{
         const readySection=section.available>=section.required;
         const details=section.breakdown?section.breakdown.map(item=>esc(item.id==='verbal'?'ภาษาไทย':'คิดคำนวณ')+' '+item.available+'/'+item.required).join(' • '):'';
-        return '<article class="panel subject"><span class="badge '+(readySection?'':'gray')+'">'+section.available+'/'+section.required+' ข้อ</span><h3>'+esc(section.name)+'</h3><p>ข้อสอบ AI ที่ผ่านการอนุมัติและเผยแพร่แล้ว</p><div class="subject-meta"><span>'+(readySection?'จำนวนเพียงพอ':'ยังต้องสร้างเพิ่ม')+'</span><strong>'+esc(details)+'</strong></div></article>';
+        return '<article class="panel subject"><span class="badge '+(readySection?'':'gray')+'">'+section.available+'/'+section.required+' ข้อ</span><h3>'+esc(section.name)+'</h3><p>ข้อสอบ AI ที่ผ่านการอนุมัติและเผยแพร่แล้ว</p><div class="subject-meta"><span>'+(readySection?'จำนวนเพียงพอ':'ยังต้องสร้างเพิ่ม')+'</span><strong>'+esc(details)+'</strong></div><button class="btn soft" data-start-ai-subject="'+esc(section.id)+'" '+(ready&&authenticated?'':'disabled')+'>เริ่มวิชานี้ก่อน</button></article>';
       }).join('')+'</div>'+
-      '<section class="panel form-panel"><div class="panel-head"><div><h3>สนามจำลอง ก.พ. • AI Generated</h3><p>วิเคราะห์ 50 ข้อ • ภาษาอังกฤษ 25 ข้อ • ข้าราชการที่ดี 25 ข้อ</p><p class="hint">วิเคราะห์แบ่งเป็นภาษาไทย 25 + คิดคำนวณ 25 • เฉลยแสดงหลังส่งข้อสอบเท่านั้น</p></div><span class="badge">180 นาที</span></div><div class="form-actions"><button class="btn" id="start-full-simulation" '+(ready&&authenticated?'':'disabled')+'>'+(ready?(authenticated?'เริ่มจำลองสนามจริง 100 ข้อ':'กรุณาเข้าสู่ระบบก่อนเริ่มสอบ'):'ข้อสอบ AI ที่อนุมัติแล้วยังไม่ครบตาม Blueprint')+'</button></div></section>'+
+      '<section class="panel form-panel"><div class="panel-head"><div><h3>สนามจำลอง ก.พ. • AI Generated</h3><p>3 วิชา รวม 100 ข้อ • เลือกเริ่มวิชาใดก่อนก็ได้</p><p class="hint">วิเคราะห์ 50 ข้อ (ภาษาไทย 25 + คิดคำนวณ 25) • อังกฤษ 25 ข้อ • ข้าราชการที่ดี 25 ข้อ • สลับวิชาได้ตลอดการสอบ</p></div><span class="badge">180 นาที</span></div><div class="form-actions"><button class="btn" id="start-full-simulation" '+(ready&&authenticated?'':'disabled')+'>'+(ready?(authenticated?'เริ่มจำลองสนามจริง 100 ข้อ':'กรุณาเข้าสู่ระบบก่อนเริ่มสอบ'):'ข้อสอบ AI ที่อนุมัติแล้วยังไม่ครบตาม Blueprint')+'</button></div></section>'+
       '<div class="alert info">คลังข้อสอบทั่วไปจะไม่ถูกนำมาใช้ในสนามนี้ ระบบจะสุ่มจากข้อสอบ AI ที่มีสถานะเผยแพร่แล้วเท่านั้น</div>';
   }
   function results(){return intro('ผลการสอบ','ดูคะแนนย้อนหลัง วิเคราะห์ผลรายวิชา และวางแผนทบทวน')+
@@ -171,6 +171,13 @@
   let autosaveQueued=false;
   let countdownTimer=null;
 
+  function aiSubjectKey(question){
+    const groupId=String(question.subjectGroupId||'').toLowerCase();
+    if(groupId==='english')return 'english';
+    if(groupId==='civil-service')return 'civil-service';
+    return 'analytical';
+  }
+  const aiSubjectLabels={analytical:'ความสามารถในการคิดวิเคราะห์',english:'ภาษาอังกฤษ','civil-service':'ความรู้และลักษณะการเป็นข้าราชการที่ดี'};
   function renderAttempt(){
     if(!activeAttempt)return;
     const q=activeAttempt.questions[currentQuestionIndex];
@@ -180,8 +187,10 @@
     const clock=remaining===null?'ไม่จำกัดเวลา':(isPaused?'พักสอบ • ':'')+String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
     const modeLabel=activeAttempt.mode==='ai_full_simulation'?'จำลองสนามจริง AI 100 ข้อ':activeAttempt.mode==='full_simulation'?'สนามจำลองเดิม 100 ข้อ':activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ';
     const saveLabel=autosaveState==='saving'?'กำลังบันทึก…':autosaveState==='pending'?'รอบันทึก…':autosaveState==='error'?'บันทึกไม่สำเร็จ':'บันทึกแล้ว';
+    const aiSubjectNav=activeAttempt.mode==='ai_full_simulation'?'<div class="form-actions ai-subject-nav">'+Object.entries(aiSubjectLabels).map(([key,label])=>{const indexes=activeAttempt.questions.map((item,index)=>aiSubjectKey(item)===key?index:-1).filter(index=>index>=0);const answered=indexes.filter(index=>attemptAnswers[String(activeAttempt.questions[index].id)]!==undefined).length;return '<button class="btn '+(aiSubjectKey(q)===key?'':'soft')+' small" data-ai-subject="'+key+'" '+(indexes.length?'':'disabled')+'>'+label+' ('+answered+'/'+indexes.length+')</button>';}).join('')+'</div>':'';
     root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${modeLabel}</span>${(activeAttempt.mode==='full_simulation'||activeAttempt.mode==='ai_full_simulation')?'<button class="btn soft small" id="toggle-pause-attempt">'+(isPaused?'ทำข้อสอบต่อ':'พักสอบ')+'</button>':''}<span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
       <div class="exam-progress-track"><span style="width:${((currentQuestionIndex+1)/activeAttempt.questions.length)*100}%"></span></div>
+      ${aiSubjectNav}
       <section class="panel exam-panel"><div class="exam-question-meta"><span>${q.subjectGroup?esc(q.subjectGroup):q.subject?esc(q.subject):'ข้อสอบ ก.พ.'}</span><span>ข้อที่ ${currentQuestionIndex+1}</span></div>
       ${q.passage?`<div class="exam-passage">${esc(q.passage)}</div>`:''}
       <h2 class="exam-question">${esc(q.questionText)}</h2>
@@ -313,7 +322,10 @@
         examYearId:year,examSetId:options.examSetId??null,subcategoryId:options.subcategoryId??null,
         questionCount:count,mode
       });
-      attemptAnswers={};currentQuestionIndex=0;autosaveState="saved";renderAttempt();startCountdown();
+      attemptAnswers={};
+      currentQuestionIndex=fullSimulation&&options.startSubject?activeAttempt.questions.findIndex(question=>aiSubjectKey(question)===options.startSubject):0;
+      if(currentQuestionIndex<0)currentQuestionIndex=0;
+      autosaveState="saved";renderAttempt();startCountdown();
     }catch(error){
       notify(error.message||"ไม่สามารถเริ่มข้อสอบได้");
       if(button){button.disabled=false;button.textContent=originalLabel||"ลองเริ่มอีกครั้ง";}
@@ -362,6 +374,8 @@
     if(subjectButton){beginAttempt('practice',{subcategoryId:subjectButton.dataset.practiceSubject,examYearId:Number(subjectButton.dataset.practiceYear),questionCount:10,button:subjectButton});return;}
     if(e.target.id==='start-practice'){beginAttempt('practice');return;}
     if(e.target.id==='start-mock'){beginAttempt('simulation');return;}
+    const startAiSubject=e.target.closest('[data-start-ai-subject]');
+    if(startAiSubject){beginAttempt('full_simulation',{questionCount:100,startSubject:startAiSubject.dataset.startAiSubject,button:startAiSubject});return;}
     if(e.target.id==='start-full-simulation'){beginAttempt('full_simulation',{questionCount:100,button:e.target});return;}
     if(e.target.id==='toggle-pause-attempt'&&activeAttempt){
       const button=e.target;
@@ -394,6 +408,12 @@
     if(resumeButton){resumeSavedAttempt(resumeButton.dataset.resumeAttempt);return;}
     const historyPage=e.target.closest('[data-history-page]');
     if(historyPage&&!historyPage.disabled){loadResults(Number(historyPage.dataset.historyPage)).catch(err=>notify(err.message));return;}
+    const aiSubjectJump=e.target.closest('[data-ai-subject]');
+    if(aiSubjectJump&&activeAttempt?.mode==='ai_full_simulation'){
+      const target=activeAttempt.questions.findIndex(question=>aiSubjectKey(question)===aiSubjectJump.dataset.aiSubject);
+      if(target>=0){currentQuestionIndex=target;renderAttempt();}
+      return;
+    }
     if(e.target.id==='prev-question'&&currentQuestionIndex>0){currentQuestionIndex--;renderAttempt();return;}
     if(e.target.id==='next-question'&&currentQuestionIndex<activeAttempt.questions.length-1){currentQuestionIndex++;renderAttempt();return;}
     if(e.target.id==='review-submit'){submitAttempt();return;}
