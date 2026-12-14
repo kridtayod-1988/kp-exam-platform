@@ -19,9 +19,9 @@ A full attempt contains 100 AI-approved and published questions:
 
 | Section | Group allocation | Count |
 | --- | --- | ---: |
-| Analytical thinking | Thai/verbal 25 + numerical 25 | 50 |
-| English | English 25 | 25 |
-| Good civil servant | Civil-service 25 | 25 |
+| ความสามารถในการคิดวิเคราะห์ | ภาษาไทย 25 + คิดคำนวณ 25 | 50 |
+| ภาษาอังกฤษ | English 25 | 25 |
+| ความรู้และลักษณะการเป็นข้าราชการที่ดี | Civil-service 25 | 25 |
 | **Total** | | **100** |
 
 The 25/25 split inside analytical thinking is the platform's configurable implementation using the existing taxonomy. It is not represented as an OCSC-prescribed item count.
@@ -78,3 +78,8 @@ Before deployment:
 8. Obtain explicit Staging acceptance before any Production release.
 
 No Production migration, Worker deployment, or merge is part of this branch.
+
+
+## Candidate subject navigation
+
+The 100-question attempt remains one continuous exam with one 180-minute server timer. On the start screen, candidates may choose which of the three subjects to open first. During the attempt, subject tabs jump to the first question in that subject, and candidates may switch subjects freely; answers remain attached to their question IDs and autosave to the server. The analytical subject includes both verbal/Thai and numerical groups. This changes only the starting/navigation experience; it does not create separate attempts or separate timers.
