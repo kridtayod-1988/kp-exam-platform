@@ -41,6 +41,7 @@
       choices: Array.isArray(q.choices) ? q.choices : [],
       subject: q.subject_name || "",
       subjectGroup: q.subject_group_name || "",
+      subjectGroupId: q.subject_group_id || "",
       selectedIndex: q.selected_index ?? null
     }));
     if (!attempt.id || questions.length !== 100) throw new Error("ข้อมูลสนามจำลอง AI ไม่ครบ 100 ข้อ");
