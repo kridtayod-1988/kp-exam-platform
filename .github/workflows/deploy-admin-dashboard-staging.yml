@@ -1,0 +1,139 @@
+name: Deploy KP-EXAM Admin Dashboard to Staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: "ยืนยัน Deploy เฉพาะ Staging เท่านั้น (ไม่แตะ Production)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kp-admin-dashboard-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/feat/admin-dashboard-staging' && inputs.confirm_staging == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce Staging-only branch and credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          test "$GITHUB_REF" = "refs/heads/feat/admin-dashboard-staging" || {
+            echo "::error::This workflow only runs from feat/admin-dashboard-staging."
+            exit 1
+          }
+          test -n "$CLOUDFLARE_API_TOKEN" || {
+            echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."
+            exit 1
+          }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Wrangler and API test dependencies
+        run: |
+          npm install
+          npm --prefix workers/api install
+
+      - name: Assert both Wrangler configs target Staging only
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const frontend = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8"));
+          const api = JSON.parse(fs.readFileSync("workers/api/wrangler.staging.jsonc", "utf8"));
+          if (frontend.name !== "kp-exam-platform-staging") throw new Error("Unexpected frontend Worker target");
+          if (api.name !== "kp-exam-api-staging") throw new Error("Unexpected API Worker target");
+          if (api.vars?.APP_ENV !== "preview" || api.vars?.AUTH_ENABLED !== "true" || api.vars?.ADMIN_API_ENABLED !== "true") {
+            throw new Error("Staging API feature flags are incomplete");
+          }
+          if (api.d1_databases?.length !== 1 ||
+              api.d1_databases[0].binding !== "DB" ||
+              api.d1_databases[0].database_id !== "1c5fd65b-88d5-45da-90c0-543421f90576") {
+            throw new Error("API must bind only the approved Staging D1 database");
+          }
+          if (api.d1_databases[0].database_id === "7e6e7817-48f7-4c14-ae45-cf7af6374aba") {
+            throw new Error("Production D1 binding is forbidden");
+          }
+          NODE
+
+      - name: Run API tests and syntax checks
+        run: |
+          npm --prefix workers/api test
+          node --check js/admin-dashboard.js
+          node --check js/auth-ui.js
+          node --check js/app.js
+
+      - name: Build allowlisted frontend assets
+        run: node scripts/build-staging-assets.mjs
+
+      - name: Dry-run both Staging deployments
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: |
+          npx wrangler deploy --config workers/api/wrangler.staging.jsonc --dry-run --outdir workers/api/.wrangler-staging-dry-run
+          npx wrangler deploy --config wrangler.jsonc --dry-run --outdir .wrangler-frontend-staging-dry-run
+
+      - name: Verify Staging API secrets and fail closed on config drift
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        shell: bash
+        run: |
+          npx wrangler secret list --config workers/api/wrangler.staging.jsonc > /tmp/kp-staging-secrets.json
+          node --input-type=commonjs <<'NODE'
+          const fs = require("node:fs");
+          const items = JSON.parse(fs.readFileSync("/tmp/kp-staging-secrets.json", "utf8"));
+          const names = new Set(items.map(item => item.name));
+          const required = ["GOOGLE_CLIENT_SECRET", "SESSION_SECRET"];
+          const missing = required.filter(name => !names.has(name));
+          const conflicts = ["GOOGLE_REDIRECT_URI", "AUTH_SUCCESS_REDIRECT"].filter(name => names.has(name));
+          if (missing.length) {
+            console.error("Missing required Staging Worker secrets: " + missing.join(", "));
+            process.exit(1);
+          }
+          if (conflicts.length) {
+            console.error("Staging config drift: these names are declared as vars in Wrangler but currently exist as Worker secrets: " + conflicts.join(", "));
+            console.error("Reconcile the Staging Worker bindings before deployment. No Worker was deployed.");
+            process.exit(1);
+          }
+          NODE
+
+      - name: Deploy API Worker to Staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: npx wrangler deploy --config workers/api/wrangler.staging.jsonc
+
+      - name: Verify Staging API health and D1 connectivity
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            response="$(curl --silent --show-error --fail --max-time 10 https://kp-exam-api-staging.kridtayod.workers.dev/api/health 2>/dev/null || true)"
+            if [ -n "$response" ] && printf '%s' "$response" | node --input-type=commonjs -e "let body='';process.stdin.on('data',c=>body+=c).on('end',()=>{try{const v=JSON.parse(body);process.exit(v.ok===true&&v.service==='kp-exam-api'&&v.database==='connected'&&v.environment==='preview'?0:1)}catch{process.exit(1)}})"; then
+              echo "Staging API and D1 health check passed."
+              exit 0
+            fi
+            echo "Waiting for Staging API health ($attempt/30)..."
+            sleep 3
+          done
+          echo "::error::Staging API health check failed; frontend deployment was stopped."
+          exit 1
+
+      - name: Deploy frontend Worker to Staging only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: npx wrangler deploy --config wrangler.jsonc
