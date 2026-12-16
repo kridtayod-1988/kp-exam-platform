@@ -10,10 +10,18 @@
 
   let csrfToken = "";
   let authenticated = false;
+  let currentProfile = null;
+  const adminNav = document.getElementById("admin-nav-item");
+  function publishAuthState(profile) {
+    currentProfile = profile || null;
+    if (adminNav) adminNav.hidden = !profile || profile.role !== "admin";
+    window.dispatchEvent(new CustomEvent("kp-auth-updated", { detail: { profile: currentProfile } }));
+  }
 
   function renderGuest() {
     authenticated = false;
     csrfToken = "";
+    publishAuthState(null);
     nameNode.textContent = "ผู้เยี่ยมชม";
     planNode.textContent = "Guest · ยังไม่ได้เข้าสู่ระบบ";
     avatarNode.textContent = "G";
@@ -24,6 +32,7 @@
 
   function renderProfile(profile) {
     authenticated = true;
+    publishAuthState(profile);
     nameNode.textContent = profile.display_name || profile.email || "สมาชิก";
     planNode.textContent = profile.role === "admin" ? "Admin · เข้าสู่ระบบแล้ว" : "User · เข้าสู่ระบบแล้ว";
     avatarNode.textContent = String(profile.display_name || profile.email || "U").trim().charAt(0).toUpperCase() || "U";
@@ -101,6 +110,7 @@
   window.KP_AUTH = {
     get authenticated() { return authenticated; },
     get csrfToken() { return csrfToken; },
+    get profile() { return currentProfile; },
     refresh: loadSession
   };
 
