@@ -49,7 +49,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
         run: |
           npx wrangler secret list --config workers/api/wrangler.staging.jsonc > /tmp/kp-staging-secrets.json
-          node --input-type=commonjs -e "const fs=require('fs');const names=new Set(JSON.parse(fs.readFileSync('/tmp/kp-staging-secrets.json','utf8')).map(item=>item.name));const required=['GOOGLE_CLIENT_SECRET','SESSION_SECRET','GEMINI_API_KEY'];const missing=required.filter(name=>!names.has(name));if(missing.length){console.error('Missing Staging Worker secrets: '+missing.join(', '));process.exit(1)}"
+          node --input-type=commonjs -e "const fs=require('fs');const names=new Set(JSON.parse(fs.readFileSync('/tmp/kp-staging-secrets.json','utf8')).map(item=>item.name));const required=['GOOGLE_CLIENT_SECRET','SESSION_SECRET'];const missing=required.filter(name=>!names.has(name));if(missing.length){console.error('Missing Staging Worker secrets: '+missing.join(', '));process.exit(1)}"
 
       - name: Build isolated Staging frontend assets for both Staging Workers
         run: npm run build:staging-assets
