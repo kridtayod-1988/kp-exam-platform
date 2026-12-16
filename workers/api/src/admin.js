@@ -1,5 +1,6 @@
 import { verifySessionCsrf } from "./auth.js";
 import { requireAdmin } from "./authz.js";
+import { handleAiSimulationAdmin } from "./ai-simulation-admin.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -248,5 +249,7 @@ export async function handleAdmin(request, env, url) {
   if (request.method === "PATCH" && question) {
     return updateQuestion(request, env, question[1]);
   }
+  const aiSimulationResponse = await handleAiSimulationAdmin(request, env, url);
+  if (aiSimulationResponse) return aiSimulationResponse;
   return fail("NOT_FOUND", "ไม่พบ Admin API endpoint นี้", 404);
 }

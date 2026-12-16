@@ -97,6 +97,9 @@ async function startAttempt(request, env) {
   if (!ALLOWED_QUESTION_COUNTS.has(questionCount)) {
     return fail("INVALID_QUESTION_COUNT", "จำนวนข้อสอบต้องเป็น 10, 25, 50 หรือ 100 ข้อ", 400);
   }
+  if (mode === "full_simulation") {
+    return fail("AI_SIMULATION_REQUIRED", "จำลองสนามจริงต้องใช้คลังข้อสอบ AI ที่ Admin อนุมัติแล้วเท่านั้น", 409);
+  }
   if (!ALLOWED_MODES.has(mode)) {
     return fail("INVALID_EXAM_MODE", "รูปแบบการสอบไม่ถูกต้อง", 400);
   }

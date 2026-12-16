@@ -6,12 +6,15 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = join(root, "public");
 const files = [
   "index.html",
+  "admin-ai-simulation.html",
   "_headers",
   "assets/styles.css",
   "js/app.js",
   "js/auth-ui.js",
   "js/config.js",
-  "js/exam-engine.js"
+  "js/exam-engine.js",
+  "js/ai-simulation.js",
+  "js/admin-ai-simulation.js"
 ];
 
 await rm(output, { recursive: true, force: true });
