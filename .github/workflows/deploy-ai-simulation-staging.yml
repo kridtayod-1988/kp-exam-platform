@@ -1,4 +1,4 @@
-name: Deploy AI Simulation to Staging
+name: Deploy KP-EXAM Authentication to Staging
 
 on:
   workflow_dispatch:
@@ -13,19 +13,22 @@ permissions:
   contents: read
 
 concurrency:
-  group: kp-ai-simulation-staging
+  group: kp-auth-staging
   cancel-in-progress: false
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/feat/ai-generated-full-simulation' && inputs.confirm_staging == true
+    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin') && inputs.confirm_staging == true
     runs-on: ubuntu-latest
     steps:
       - name: Verify Staging-only target and credentials
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          test "$GITHUB_REF" = "refs/heads/feat/ai-generated-full-simulation"
+          case "$GITHUB_REF" in
+            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin) ;;
+            *) echo "::error::This workflow is restricted to the approved Staging branches."; exit 1 ;;
+          esac
           if [ -z "$CF_API_TOKEN" ]; then
             echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."
             exit 1
@@ -40,27 +43,34 @@ jobs:
       - name: Install deployment tools
         run: npm install
 
-      - name: Verify Gemini secret exists on the Staging Worker
+      - name: Verify required secrets exist on the Staging API Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
         run: |
           npx wrangler secret list --config workers/api/wrangler.staging.jsonc > /tmp/kp-staging-secrets.json
-          node --input-type=commonjs -e "const fs=require('fs');const items=JSON.parse(fs.readFileSync('/tmp/kp-staging-secrets.json','utf8'));if(!items.some(item=>item.name==='GEMINI_API_KEY')){console.error('GEMINI_API_KEY is not configured on kp-exam-api-staging. Add it as a Worker secret, then rerun.');process.exit(1)}"
+          node --input-type=commonjs -e "const fs=require('fs');const names=new Set(JSON.parse(fs.readFileSync('/tmp/kp-staging-secrets.json','utf8')).map(item=>item.name));const required=['GOOGLE_CLIENT_SECRET','SESSION_SECRET','GEMINI_API_KEY'];const missing=required.filter(name=>!names.has(name));if(missing.length){console.error('Missing Staging Worker secrets: '+missing.join(', '));process.exit(1)}"
 
-      - name: Deploy API Worker to Staging only
+      - name: Build isolated Staging frontend assets for both Staging Workers
+        run: npm run build:staging-assets
+
+      - name: Validate frontend and API JavaScript
+        run: |
+          node --check js/app.js
+          node --check js/auth-ui.js
+          node --check js/config.js
+          node --check js/ai-simulation.js
+          node --check js/admin-ai-simulation.js
+          node --check workers/api/src/index.js
+          node --check workers/api/src/auth.js
+
+      - name: Deploy API Worker with same-origin Staging UI
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
         run: npx wrangler deploy --config workers/api/wrangler.staging.jsonc
 
-      - name: Build isolated Staging frontend assets
-        run: npm run build:staging-assets
-
-      - name: Validate frontend JavaScript
-        run: node --check js/app.js && node --check js/ai-simulation.js && node --check js/admin-ai-simulation.js
-
-      - name: Deploy frontend to Staging only
+      - name: Deploy frontend Worker to Staging only
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
