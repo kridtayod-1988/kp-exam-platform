@@ -76,7 +76,7 @@ jobs:
           node --check js/app.js
 
       - name: Build allowlisted frontend assets
-        run: node scripts/build-staging-assets.mjs
+        run: node scripts/build-staging-admin-assets.mjs
 
       - name: Dry-run both Staging deployments
         env:
