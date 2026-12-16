@@ -43,6 +43,13 @@ jobs:
       - name: Install deployment tools
         run: npm install
 
+      - name: Assert Staging API D1 binding configuration
+        run: node --test workers/api/test/staging-config.test.js
+
+      - name: Validate Staging API Worker configuration without deploying
+        working-directory: workers/api
+        run: npx wrangler deploy --config wrangler.staging.jsonc --dry-run --outdir .wrangler-staging-dry-run
+
       - name: Verify required secrets exist on the Staging API Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -69,6 +76,21 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
         run: npx wrangler deploy --config workers/api/wrangler.staging.jsonc
+
+      - name: Verify deployed Staging API and D1 connectivity
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            response="$(curl --silent --show-error --fail --max-time 10 https://kp-exam-api-staging.kridtayod.workers.dev/api/health 2>/dev/null || true)"
+            if [ -n "$response" ] && printf '%s' "$response" | node --input-type=commonjs -e "let body='';process.stdin.on('data',chunk=>body+=chunk).on('end',()=>{try{const value=JSON.parse(body);if(value.ok===true&&value.service==='kp-exam-api'&&value.database==='connected'&&value.environment==='preview')process.exit(0)}catch{}process.exit(1)})"; then
+              echo "Staging API health and D1 binding verified."
+              exit 0
+            fi
+            echo "Waiting for Staging API/D1 health check ($attempt/30)..."
+            sleep 3
+          done
+          echo "::error::Staging API did not report a connected D1 database."
+          exit 1
 
       - name: Deploy frontend Worker to Staging only
         env:
