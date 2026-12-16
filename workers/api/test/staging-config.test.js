@@ -33,3 +33,16 @@ test("Staging API serves its bundled assets while routing API/Auth through the W
   assert.ok(config.assets?.run_worker_first?.includes("/api/*"));
   assert.ok(config.assets?.run_worker_first?.includes("/auth/*"));
 });
+
+
+test("Staging API entrypoint is an ES Module Worker", () => {
+  const packageJson = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8")
+  );
+  const workerSource = readFileSync(new URL("../src/index.js", import.meta.url), "utf8");
+
+  assert.equal(packageJson.type, "module");
+  assert.equal(config.main, "./src/index.js");
+  assert.match(workerSource, /export\s+default\s*\{/);
+  assert.doesNotMatch(workerSource, /addEventListener\s*\(\s*["']fetch["']/);
+});
