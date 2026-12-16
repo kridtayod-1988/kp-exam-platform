@@ -29,3 +29,26 @@
 .result-score small{font-size:22px;color:var(--muted)}
 .result-percent{font-size:24px;font-weight:700;margin:10px 0 18px}
 @media(max-width:600px){.exam-actions{align-items:stretch}.exam-actions .btn{flex:1}.exam-actions .hint{width:100%;text-align:center}}
+
+/* Admin dashboard */
+.nav-item[hidden]{display:none!important}
+.admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
+.admin-kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;box-shadow:var(--shadow)}
+.admin-kpi span{display:block;color:var(--muted);font-size:10px}
+.admin-kpi strong{display:block;font-size:25px;margin-top:7px}
+.admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+.admin-tab{border:1px solid var(--line);background:#fff;color:#53647d;border-radius:9px;padding:9px 13px;font-size:10px}
+.admin-tab.active{background:var(--blue-light);border-color:#cddaff;color:#2858bc;font-weight:700}
+.admin-table-wrap{overflow:auto;margin-top:13px}
+.admin-table{width:100%;border-collapse:collapse;min-width:650px;font-size:10px}
+.admin-table th,.admin-table td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.admin-table th{color:#738097;font-weight:600;background:#fafbfd}
+.admin-table td{color:#34445c}
+.admin-status{display:inline-flex;padding:4px 8px;border-radius:30px;font-size:9px;background:#eaf7f1;color:#167354}
+.admin-status.off{background:#fff0ef;color:#a33d36}
+.admin-actions{display:flex;gap:6px;align-items:center}
+.admin-empty{padding:24px;text-align:center;color:var(--muted);font-size:11px}
+.admin-error{background:#fff3f1;border:1px solid #f1d2cd;color:#963e36;border-radius:9px;padding:11px 13px;font-size:10px;margin:12px 0}
+@media(max-width:900px){.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.admin-kpis{grid-template-columns:1fr 1fr}.admin-toolbar{align-items:flex-start;flex-direction:column}}
