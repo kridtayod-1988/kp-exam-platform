@@ -43,6 +43,6 @@ test("Staging API entrypoint is an ES Module Worker", () => {
 
   assert.equal(packageJson.type, "module");
   assert.equal(config.main, "./src/index.js");
-  assert.match(workerSource, /export\\s+default\\s*\\{/);
-  assert.doesNotMatch(workerSource, /addEventListener\\s*\\(\\s*["']fetch["']/);
+  assert.match(workerSource, /export\s+default\s*\{);
+  assert.doesNotMatch(workerSource, /addEventListener\s*\(\s*["']fetch["']/);
 });
