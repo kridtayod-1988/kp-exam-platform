@@ -200,11 +200,11 @@ async function startAttempt(request, env) {
       rows.push(...sectionRows);
     }
   } else {
-    const setFilter = examSetId !== null ? "AND q.exam_set_id = ?" : "";
+    const setFilter = examSetId !== null ? "AND (EXISTS (SELECT 1 FROM exam_set_questions esq WHERE esq.exam_set_id = ? AND esq.question_id = q.id) OR q.exam_set_id = ?)" : "";
     const subjectFilter = subcategoryId !== null ? "AND q.subcategory_id = ?" : "";
     const difficultyFilter = difficulty !== null ? "AND q.difficulty = ?" : "";
     const scopeParams = [
-      ...(examSetId !== null ? [examSetId] : []),
+      ...(examSetId !== null ? [examSetId, examSetId] : []),
       ...(subcategoryId !== null ? [subcategoryId] : []),
       ...(difficulty !== null ? [difficulty] : [])
     ];
