@@ -47,13 +47,14 @@
     };
   }
 
-  async function startAttempt({ examYearId, examSetId = null, subcategoryId = null, questionCount, mode = 'practice' }) {
+  async function startAttempt({ examYearId, examSetId = null, subcategoryId = null, difficulty = null, questionCount, mode = 'practice' }) {
     const data = await request('/api/attempts', {
       method: 'POST',
       body: {
         exam_year_id: examYearId == null ? null : Number(examYearId),
         exam_set_id: examSetId == null ? null : Number(examSetId),
         subcategory_id: subcategoryId || null,
+        difficulty: difficulty || null,
         question_count: questionCount,
         mode
       }
