@@ -7,6 +7,7 @@
   let years=[];
   let catalog={subject_groups:[],subcategories:[]};
   let examSets=[];
+  let activeMockTab='sets';
   let aiAvailability={ready:false,sections:[]};
   let aiActiveAttempt=null;
   let viewRequestId=0;
@@ -81,13 +82,39 @@
     return Number.isNaN(date.getTime())?esc(value):new Intl.DateTimeFormat('th-TH',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Bangkok'}).format(date);
   }
   function mock(){
-    return intro('คลังข้อสอบ','เลือกชุดข้อสอบตามรอบวันเดือนปี และจำนวนข้อที่บันทึกอยู่ในฐานข้อมูล')+
-      (examSets.length?'<div class="subject-grid">'+examSets.map(set=>{
-        const count=Number(set.question_count||0);
-        const defaultCount=Math.min(Number(set.default_question_count||50),50);
-        return `<article class="panel subject"><span class="badge">${esc(set.session_label||'ชุดข้อสอบ')}</span><h3>${esc(set.title)}</h3><p>${formatExamDate(set.exam_date)} • พ.ศ. ${esc(set.year_be)}</p><div class="subject-meta"><span>จำนวนข้อสอบในชุด</span><strong>${count} ข้อ</strong></div><div class="subject-meta"><span>รูปแบบจำลอง</span><span>${defaultCount} ข้อ • 60 นาที</span></div><button class="btn" data-start-set="${esc(set.id)}" data-set-year="${esc(set.exam_year_id)}" data-set-count="${defaultCount}" ${count>=defaultCount?'':'disabled'}>${count>=defaultCount?'เริ่มจำลองสนามจริง':'ข้อสอบยังไม่ครบจำนวน'}</button><small class="hint">${set.source_status==='user_supplied_unverified'?'ชุดเริ่มต้นจากไฟล์ผู้ใช้ • แหล่งที่มายังไม่ยืนยัน':''}</small></article>`;
-      }).join('')+'</div>':'<div class="panel empty"><strong>ยังไม่มีชุดข้อสอบ</strong>เมื่อมีการนำเข้าชุดข้อสอบแล้ว รายการจะแสดงที่นี่โดยอัตโนมัติ</div>')+
-      '<div class="alert info">จำนวนข้อสอบและวันที่แสดงจากฐานข้อมูลโดยตรง ไม่มีตัวเลือกแบบดอปดาวน์</div>';
+    const subjects=catalog.subcategories||[];
+    const available=subjects.filter(subject=>Number(subject.question_count||0)>0&&subject.latest_exam_year_id);
+    const selected=available.find(subject=>String(subject.id)===String(document.getElementById('workshop-subject')?.value))||available[0];
+    const setsPanel=examSets.length?'<div class="subject-grid">'+examSets.map(set=>{
+      const count=Number(set.question_count||0);
+      const defaultCount=Math.min(Number(set.default_question_count||50),50);
+      return `<article class="panel subject"><span class="badge">${esc(set.session_label||'ชุดข้อสอบ')}</span><h3>${esc(set.title)}</h3><p>${formatExamDate(set.exam_date)} • พ.ศ. ${esc(set.year_be)}</p><div class="subject-meta"><span>จำนวนข้อสอบในชุด</span><strong>${count} ข้อ</strong></div><div class="subject-meta"><span>รูปแบบจำลอง</span><span>${defaultCount} ข้อ • 60 นาที</span></div><button class="btn" data-start-set="${esc(set.id)}" data-set-year="${esc(set.exam_year_id)}" data-set-count="${defaultCount}" ${count>=defaultCount?'':'disabled'}>${count>=defaultCount?'เริ่มทำชุดข้อสอบ':'ข้อสอบยังไม่ครบจำนวน'}</button><small class="hint">${set.source_status==='user_supplied_unverified'?'ชุดเริ่มต้นจากไฟล์ผู้ใช้ • แหล่งที่มายังไม่ยืนยัน':''}</small></article>`;
+    }).join('')+'</div>':'<div class="panel empty"><strong>ยังไม่มีชุดข้อสอบ</strong>เมื่อมีการนำเข้าชุดข้อสอบแล้ว รายการจะแสดงที่นี่โดยอัตโนมัติ</div>';
+    const workshopOptions=subjects.map(subject=>{
+      const group=(catalog.subject_groups||[]).find(item=>item.id===subject.subject_group_id);
+      const count=Number(subject.question_count||0);
+      const disabled=count===0||!subject.latest_exam_year_id;
+      return `<option value="${esc(subject.id)}" data-year="${esc(subject.latest_exam_year_id||'')}" data-count="${count}" ${disabled?'disabled':''} ${selected&&String(selected.id)===String(subject.id)?'selected':''}>${esc(group?.name||'')}${group?' • ':''}${esc(subject.name)} (${count} ข้อ)${disabled?' • ยังไม่มีข้อสอบ':''}</option>`;
+    }).join('');
+    const workshopPanel=`<section class="panel form-panel workshop-panel"><div class="panel-head"><div><h3>Workshop • สร้างชุดฝึกเอง</h3><p>เลือกหมวดวิชาจากฐานข้อมูลจริง แล้วกำหนดจำนวนข้อและระดับความยาก</p></div><span class="badge">สุ่มจากคลังจริง</span></div>
+      <div class="form-grid">
+        <div class="field"><label for="workshop-subject">หมวดวิชา</label><select id="workshop-subject" ${available.length?'':'disabled'}><option value="">เลือกหมวดวิชา</option>${workshopOptions}</select><small class="hint">แสดงเฉพาะชื่อหมวดที่มีอยู่ในฐานข้อมูล ไม่สร้างหมวดใหม่</small></div>
+        <div class="field"><label for="workshop-count">จำนวนข้อ</label><select id="workshop-count"><option value="10">10 ข้อ</option><option value="25">25 ข้อ</option><option value="50">50 ข้อ</option></select></div>
+        <div class="field"><label for="workshop-difficulty">ระดับความยาก</label><select id="workshop-difficulty"><option value="">ทุกระดับ</option><option value="easy">ง่าย</option><option value="medium">ปานกลาง</option><option value="hard">ยาก</option></select></div>
+      </div>
+      <div class="subject-meta"><span>จำนวนข้อในหมวดที่เลือก</span><strong id="workshop-available-count">${selected?Number(selected.question_count||0):0} ข้อ</strong></div>
+      <div class="form-actions"><button class="btn" id="start-workshop" ${available.length?'':'disabled'}>เริ่ม Workshop</button></div>
+      ${available.length?'':'<div class="empty">ยังไม่มีหมวดวิชาที่มีข้อสอบพร้อมใช้งานในฐานข้อมูล</div>'}
+    </section>`;
+    const mockPanel='<section class="panel form-panel"><h3>Mock Exam • จำลองสนามสอบ</h3><p class="muted">เข้าสู่โหมดจำลองสนามสอบแยกจาก Workshop โดยไม่ปะปนการตั้งค่าชุดฝึก</p><div class="form-actions"><button class="btn" data-go="bank">ไปหน้า Mock Exam</button></div></section>';
+    return intro('เลือกชุดข้อสอบ','เลือกชุดข้อสอบที่มีอยู่ หรือสร้างชุดฝึก Workshop ด้วยตัวเอง')+
+      '<div class="mock-tabs" role="tablist" aria-label="รูปแบบการทำข้อสอบ">'+
+      '<button class="mock-tab '+(activeMockTab==='sets'?'active':'')+'" data-mock-tab="sets" role="tab" aria-selected="'+(activeMockTab==='sets')+'">ชุดข้อสอบ</button>'+
+      '<button class="mock-tab '+(activeMockTab==='year'?'active':'')+'" data-mock-tab="year" role="tab" aria-selected="'+(activeMockTab==='year')+'">ฝึกตามปี</button>'+
+      '<button class="mock-tab '+(activeMockTab==='mock'?'active':'')+'" data-mock-tab="mock" role="tab" aria-selected="'+(activeMockTab==='mock')+'">Mock Exam</button>'+
+      '<button class="mock-tab '+(activeMockTab==='workshop'?'active':'')+'" data-mock-tab="workshop" role="tab" aria-selected="'+(activeMockTab==='workshop')+'">Workshop</button></div>'+
+      (activeMockTab==='sets'?setsPanel:activeMockTab==='year'?'<section class="panel"><h3>ฝึกสอบตามรายวิชา</h3><p class="muted">เลือกหมวดวิชาได้จากเมนูฝึกสอบตามรายวิชา</p><button class="btn soft" data-go="by-year">เปิดรายการวิชา</button></section>':activeMockTab==='mock'?mockPanel:workshopPanel)+
+      (activeMockTab==='sets'?'<div class="alert info">รายชื่อชุดข้อสอบและจำนวนข้อแสดงจากฐานข้อมูลโดยตรง</div>':'');
   }
   function bank(){
     const sections=aiAvailability.sections||[];
@@ -137,7 +164,8 @@
           catch(error){if(!String(error.message||'').includes('ACTIVE_SIMULATION_NOT_FOUND'))throw error;}
         }
       }else if(key==='mock'){
-        examSets=await fetchExamSets();
+        const [nextSets,nextCatalog]=await Promise.all([fetchExamSets(),fetchCatalog()]);
+        examSets=nextSets;catalog=nextCatalog;
       }
       if(requestId===viewRequestId)root.innerHTML=views[key]();
     }catch(err){
@@ -311,7 +339,7 @@
     try{
       activeAttempt=fullSimulation?await window.KP_AI_SIMULATION.startAttempt():await window.KP_EXAM_ENGINE.startAttempt({
         examYearId:year,examSetId:options.examSetId??null,subcategoryId:options.subcategoryId??null,
-        questionCount:count,mode
+        difficulty:options.difficulty??null,questionCount:count,mode
       });
       attemptAnswers={};currentQuestionIndex=0;autosaveState="saved";renderAttempt();startCountdown();
     }catch(error){
@@ -347,6 +375,12 @@
     }finally{submitting=false;}
   }
   root.addEventListener('change',e=>{
+    if(e.target.id==='workshop-subject'){
+      const option=e.target.selectedOptions?.[0];
+      const count=document.getElementById('workshop-available-count');
+      if(count)count.textContent=(Number(option?.dataset.count||0))+' ข้อ';
+      return;
+    }
     if(e.target.matches('input[name="exam-answer"]')&&activeAttempt){
       const q=activeAttempt.questions[currentQuestionIndex];
       attemptAnswers[String(q.id)]=Number(e.target.value);
@@ -356,10 +390,18 @@
   root.addEventListener('click',async e=>{
     const go=e.target.closest('[data-go]');
     if(go){show(go.dataset.go);return;}
+    const mockTab=e.target.closest('[data-mock-tab]');
+    if(mockTab){activeMockTab=mockTab.dataset.mockTab;root.innerHTML=mock();return;}
     const setButton=e.target.closest('[data-start-set]');
     if(setButton){beginAttempt('simulation',{examSetId:Number(setButton.dataset.startSet),examYearId:Number(setButton.dataset.setYear),questionCount:Number(setButton.dataset.setCount),button:setButton});return;}
     const subjectButton=e.target.closest('[data-practice-subject]');
     if(subjectButton){beginAttempt('practice',{subcategoryId:subjectButton.dataset.practiceSubject,examYearId:Number(subjectButton.dataset.practiceYear),questionCount:10,button:subjectButton});return;}
+    if(e.target.id==='start-workshop'){
+      const subject=document.getElementById('workshop-subject');
+      const option=subject?.selectedOptions?.[0];
+      if(!option?.value||!option.dataset.year){notify('กรุณาเลือกหมวดวิชาที่มีข้อสอบ');return;}
+      beginAttempt('practice',{subcategoryId:option.value,examYearId:Number(option.dataset.year),questionCount:Number(document.getElementById('workshop-count')?.value||10),difficulty:document.getElementById('workshop-difficulty')?.value||null,button:e.target});return;
+    }
     if(e.target.id==='start-practice'){beginAttempt('practice');return;}
     if(e.target.id==='start-mock'){beginAttempt('simulation');return;}
     if(e.target.id==='start-full-simulation'){beginAttempt('full_simulation',{questionCount:100,button:e.target});return;}
