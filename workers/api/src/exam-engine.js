@@ -157,10 +157,12 @@ async function startAttempt(request, env) {
     ];
     for (const section of blueprint) {
       const selected = await env.DB.prepare(
-        `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
+        `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty,
                 q.subcategory_id, sc.name AS subject_name,
                 sg.name AS subject_group_name
            FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
            INNER JOIN subcategories sc ON sc.id = q.subcategory_id AND sc.is_active = 1
            INNER JOIN subject_groups sg ON sg.id = sc.subject_group_id AND sg.is_active = 1
           WHERE q.is_active = 1 AND sg.id = ?
@@ -178,10 +180,12 @@ async function startAttempt(request, env) {
           ? `AND q.id NOT IN (${selectedIds.map(() => "?").join(",")})`
           : "";
         const fallback = await env.DB.prepare(
-          `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
+          `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty,
                   q.subcategory_id, sc.name AS subject_name,
                   sg.name AS subject_group_name
              FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
              INNER JOIN subcategories sc ON sc.id = q.subcategory_id AND sc.is_active = 1
              INNER JOIN subject_groups sg ON sg.id = sc.subject_group_id AND sg.is_active = 1
             WHERE q.is_active = 1 AND sg.id = ? ${exclusion}
@@ -209,10 +213,12 @@ async function startAttempt(request, env) {
       ...(difficulty !== null ? [difficulty] : [])
     ];
     const unseen = await env.DB.prepare(
-      `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
+      `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty,
               q.subcategory_id, sc.name AS subject_name,
               sg.name AS subject_group_name
          FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
          LEFT JOIN subcategories sc
            ON sc.id = q.subcategory_id AND sc.is_active = 1
          LEFT JOIN subject_groups sg
@@ -236,10 +242,12 @@ async function startAttempt(request, env) {
         ? `AND q.id NOT IN (${selectedIds.map(() => "?").join(",")})`
         : "";
       const fallback = await env.DB.prepare(
-        `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
+        `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty,
                 q.subcategory_id, sc.name AS subject_name,
                 sg.name AS subject_group_name
            FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
            LEFT JOIN subcategories sc
              ON sc.id = q.subcategory_id AND sc.is_active = 1
            LEFT JOIN subject_groups sg
@@ -300,6 +308,8 @@ async function startAttempt(request, env) {
         id: row.id,
         question_text: row.question_text,
         passage: row.passage ?? null,
+        passage_title: row.passage_title ?? null,
+        group_instruction: row.group_instruction ?? null,
         choices: parseChoices(row.choices),
         difficulty: row.difficulty ?? null,
         subcategory_id: row.subcategory_id ?? null,
@@ -326,10 +336,12 @@ async function loadResult(env, attempt) {
   if (!ids) throw new Error("ATTEMPT_QUESTION_SNAPSHOT_INVALID");
   const placeholders = ids.map(() => "?").join(",");
   const result = await env.DB.prepare(
-    `SELECT q.id, q.question_text, q.passage, q.choices, q.correct_index,
+    `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.correct_index,
             q.explanation, q.difficulty, q.subcategory_id,
             sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index
        FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
        LEFT JOIN subcategories sc ON sc.id = q.subcategory_id
        LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id
        LEFT JOIN user_answers ua
@@ -345,6 +357,8 @@ async function loadResult(env, attempt) {
       id: row.id,
       question_text: row.question_text,
       passage: row.passage ?? null,
+      passage_title: row.passage_title ?? null,
+      group_instruction: row.group_instruction ?? null,
       choices: parseChoices(row.choices),
       selected_index: row.selected_index ?? null,
       correct_index: row.correct_index,
@@ -569,7 +583,8 @@ async function resumeAttempt(env, attemptId, profileId) {
   }
   const placeholders = ids.map(() => "?").join(",");
   const result = await env.DB.prepare(
-    "SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty, " +
+    "SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty, " +
     "q.subcategory_id, sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index " +
     "FROM questions q LEFT JOIN subcategories sc ON sc.id = q.subcategory_id " +
     "LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id " +
@@ -601,6 +616,8 @@ async function resumeAttempt(env, attemptId, profileId) {
         id: row.id,
         question_text: row.question_text,
         passage: row.passage ?? null,
+        passage_title: row.passage_title ?? null,
+        group_instruction: row.group_instruction ?? null,
         choices: parseChoices(row.choices),
         difficulty: row.difficulty ?? null,
         subcategory_id: row.subcategory_id ?? null,
