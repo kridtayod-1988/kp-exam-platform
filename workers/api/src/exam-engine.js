@@ -88,11 +88,15 @@ async function startAttempt(request, env) {
   let { exam_year_id: examYearId, question_count: questionCount, mode = "practice" } = parsed.value;
   const examSetId = parsed.value.exam_set_id ?? null;
   const subcategoryId = parsed.value.subcategory_id ?? null;
+  const difficulty = parsed.value.difficulty ?? null;
   if (examSetId !== null && (!Number.isSafeInteger(examSetId) || examSetId <= 0)) {
     return fail("INVALID_EXAM_SET", "รหัสชุดข้อสอบไม่ถูกต้อง", 400);
   }
   if (subcategoryId !== null && (typeof subcategoryId !== "string" || !/^[a-z0-9-]{2,80}$/.test(subcategoryId))) {
     return fail("INVALID_SUBJECT", "รหัสรายวิชาไม่ถูกต้อง", 400);
+  }
+  if (difficulty !== null && !["easy", "medium", "hard"].includes(difficulty)) {
+    return fail("INVALID_DIFFICULTY", "ระดับความยากไม่ถูกต้อง", 400);
   }
   if (!ALLOWED_QUESTION_COUNTS.has(questionCount)) {
     return fail("INVALID_QUESTION_COUNT", "จำนวนข้อสอบต้องเป็น 10, 25, 50 หรือ 100 ข้อ", 400);
@@ -198,9 +202,11 @@ async function startAttempt(request, env) {
   } else {
     const setFilter = examSetId !== null ? "AND q.exam_set_id = ?" : "";
     const subjectFilter = subcategoryId !== null ? "AND q.subcategory_id = ?" : "";
+    const difficultyFilter = difficulty !== null ? "AND q.difficulty = ?" : "";
     const scopeParams = [
       ...(examSetId !== null ? [examSetId] : []),
-      ...(subcategoryId !== null ? [subcategoryId] : [])
+      ...(subcategoryId !== null ? [subcategoryId] : []),
+      ...(difficulty !== null ? [difficulty] : [])
     ];
     const unseen = await env.DB.prepare(
       `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
@@ -212,7 +218,7 @@ async function startAttempt(request, env) {
          LEFT JOIN subject_groups sg
            ON sg.id = sc.subject_group_id AND sg.is_active = 1
         WHERE q.exam_year_id = ? AND q.is_active = 1
-          ${setFilter} ${subjectFilter}
+          ${setFilter} ${subjectFilter} ${difficultyFilter}
           AND (q.subcategory_id IS NULL OR sg.id IS NOT NULL)
           AND NOT EXISTS (
             SELECT 1 FROM user_seen_questions seen
@@ -239,7 +245,7 @@ async function startAttempt(request, env) {
            LEFT JOIN subject_groups sg
              ON sg.id = sc.subject_group_id AND sg.is_active = 1
           WHERE q.exam_year_id = ? AND q.is_active = 1
-            ${setFilter} ${subjectFilter}
+            ${setFilter} ${subjectFilter} ${difficultyFilter}
             AND (q.subcategory_id IS NULL OR sg.id IS NOT NULL)
             ${exclusion}
           ORDER BY RANDOM()
