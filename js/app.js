@@ -42,7 +42,7 @@
   }
   function mock(){
     const sets=examSets.filter(set=>set&&set.id!==undefined);
-    return intro('คลังข้อสอบย้อนหลัง • Set Exam','แสดงเฉพาะชุดข้อสอบย้อนหลังที่บันทึกไว้ในระบบ ไม่รวม Workshop หรือโหมดจำลองสนามจริง')+
+    return intro('คลังข้อสอบย้อนหลัง • Set Exam','แสดงเฉพาะชุดข้อสอบย้อนหลังที่บันทึกไว้ในระบบ ไม่รวม Workshop')+
       (sets.length?'<div class="subject-grid">'+sets.map(set=>{
         const count=Number(set.question_count||0),defaultCount=Math.min(Number(set.default_question_count||50),50);
         return `<article class="panel subject"><span class="badge">${esc(set.session_label||'Set Exam')}</span><h3>${esc(set.title)}</h3><p>${formatExamDate(set.exam_date)} • พ.ศ. ${esc(set.year_be)}</p><div class="subject-meta"><span>จำนวนข้อสอบในชุด</span><strong>${count} ข้อ</strong></div><div class="subject-meta"><span>ประเภท</span><span>ข้อสอบย้อนหลัง</span></div><button class="btn" data-start-set="${esc(set.id)}" data-set-year="${esc(set.exam_year_id)}" data-set-count="${defaultCount}" ${count>=defaultCount?'':'disabled'}>${count>=defaultCount?'เริ่มทำข้อสอบ':'ข้อสอบยังไม่ครบจำนวน'}</button><small class="hint">${set.source_status==='user_supplied_unverified'?'ชุดเริ่มต้นจากไฟล์ผู้ใช้ • แหล่งที่มายังไม่ยืนยัน':''}</small></article>`;
@@ -69,8 +69,7 @@
     '<div id="results-summary" class="stats"><div class="panel">กำลังโหลดสรุปผลการสอบ…</div></div>'+
     '<div class="section-head"><div><h3>ประวัติการสอบ</h3><p>แสดงเฉพาะประวัติของบัญชีที่เข้าสู่ระบบ</p></div></div>'+
     '<div id="history-panel" class="panel"><div class="empty">กำลังโหลดประวัติการสอบ…</div></div>'+
-    '<div class="section-head"><div><h3>ประวัติจำลองสนามจริง (AI)</h3><p>แสดงแยกจากประวัติคลังฝึกทั่วไป</p></div></div>'+
-    '<div id="ai-history-panel" class="panel"><div class="empty">กำลังโหลดประวัติสนามจำลอง AI…</div></div>';}
+    '';}
   function memberRoleMarkup(){const profile=window.KP_AUTH?.profile;const role=profile?.role;if(role==='admin')return '<span id="member-role-badge" class="badge">Admin</span>';if(window.KP_AUTH?.authenticated&&role==='user')return '<span id="member-role-badge" class="badge gray">User</span>';return '<span id="member-role-badge" class="badge gray">Guest</span>';}
   function member(){return intro('สมาชิกและแพ็กเกจ','จัดการบัญชี ตรวจสอบสิทธิ์ และดูแพ็กเกจการใช้งาน')+`
     <section class="panel"><div class="panel-head"><div><h3>ข้อมูลบัญชี</h3><p>สถานะการเข้าสู่ระบบปัจจุบัน</p></div>${memberRoleMarkup()}</div><div class="alert">เข้าสู่ระบบด้วย Google ได้จากปุ่มด้านบนของหน้าเว็บ เมื่อเข้าสู่ระบบสำเร็จ ชื่อและบทบาทของบัญชีจะแสดงบริเวณมุมขวาบน</div></section>
@@ -129,7 +128,7 @@
     const isPaused=activeAttempt.status==='paused';
     const remaining=isPaused?Number(activeAttempt.remainingSeconds||0):activeAttempt.deadlineAt?Math.max(0,Math.ceil((Date.parse(activeAttempt.deadlineAt)-Date.now())/1000)):null;
     const clock=remaining===null?'ไม่จำกัดเวลา':(isPaused?'พักสอบ • ':'')+String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
-    const modeLabel=activeAttempt.mode==='ai_full_simulation'?'จำลองสนามจริง AI 100 ข้อ':activeAttempt.mode==='full_simulation'?'สนามจำลองเดิม 100 ข้อ':activeAttempt.mode==='simulation'?'Mock Exam':'กำลังทำข้อสอบ';
+    const modeLabel=activeAttempt.mode==='ai_full_simulation'?'จำลองสนามจริง AI 100 ข้อ':activeAttempt.mode==='full_simulation'?'สนามจำลองเดิม 100 ข้อ':activeAttempt.mode==='simulation'?'Set Exam • ข้อสอบย้อนหลัง':'กำลังทำข้อสอบ';
     const saveLabel=autosaveState==='saving'?'กำลังบันทึก…':autosaveState==='pending'?'รอบันทึก…':autosaveState==='error'?'บันทึกไม่สำเร็จ':'บันทึกแล้ว';
     root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${modeLabel}</span>${(activeAttempt.mode==='full_simulation'||activeAttempt.mode==='ai_full_simulation')?'<button class="btn soft small" id="toggle-pause-attempt">'+(isPaused?'ทำข้อสอบต่อ':'พักสอบ')+'</button>':''}<span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
       <div class="exam-progress-track"><span style="width:${((currentQuestionIndex+1)/activeAttempt.questions.length)*100}%"></span></div>
@@ -188,40 +187,7 @@
     if(!panel||!summary)return;
     if(!window.KP_AUTH?.authenticated){
       panel.innerHTML='<div class="empty"><strong>กรุณาเข้าสู่ระบบ</strong>ประวัติการสอบจะแสดงเฉพาะบัญชีที่เข้าสู่ระบบ</div>';
-      const aiPanel=document.getElementById('ai-history-panel');
-      if(aiPanel)aiPanel.innerHTML='<div class="empty">กรุณาเข้าสู่ระบบเพื่อดูประวัติจำลองสนามจริง AI</div>';
-      return;
-    }
-    panel.innerHTML='<div class="empty">กำลังโหลดประวัติการสอบ…</div>';
-    const data=await window.KP_EXAM_ENGINE.getHistory({page,limit:20});
-    const stats=data.summary||{};
-    summary.innerHTML=[
-      ['คะแนนเฉลี่ย',stats.average_percentage==null?'—':Number(stats.average_percentage).toFixed(1)+'%'],
-      ['คะแนนสูงสุด',stats.best_percentage==null?'—':Number(stats.best_percentage).toFixed(1)+'%'],
-      ['จำนวนครั้งที่สอบ',stats.total_attempts||0],
-      ['สอบเสร็จแล้ว',stats.completed_count||0]
-    ].map(([label,value])=>'<article class="stat"><div class="stat-top">'+label+'</div><div class="stat-value">'+esc(value)+'</div></article>').join('');
-    const rows=(data.attempts||[]).map(item=>{
-      const status=item.status==='submitted'?'ส่งแล้ว':item.status==='expired'?'หมดเวลา':item.status==='paused'?'พักสอบ':'กำลังทำ';
-      const mode=item.mode==='full_simulation'?'จำลองสนามจริง 100 ข้อ':item.mode==='simulation'?'Mock Exam':'ฝึกทั่วไป';
-      const score=item.score==null?'—':item.score+' / '+item.question_count;
-      const percent=item.percentage==null?'—':Number(item.percentage).toFixed(1)+'%';
-      const action=item.status==='in_progress'||item.status==='paused'?'<button class="btn soft small" data-resume-attempt="'+esc(item.id)+'">ทำต่อ</button>':'—';
-      return '<tr><td>'+esc(item.exam_year_label||('ปีสอบ #'+item.exam_year_id))+'</td><td>'+esc(mode)+'</td><td>'+esc(score)+'</td><td>'+esc(percent)+'</td><td>'+esc(status)+'</td><td>'+esc(item.started_at||'')+'</td><td>'+action+'</td></tr>';
-    }).join('');
-    panel.innerHTML=rows?'<div class="table-wrap"><table><thead><tr><th>ปีสอบ</th><th>รูปแบบ</th><th>คะแนน</th><th>เปอร์เซ็นต์</th><th>สถานะ</th><th>เริ่มสอบ</th><th>การทำรายการ</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="form-actions"><button class="btn soft small" data-history-page="'+(page-1)+'" '+(page<=1?'disabled':'')+'>ก่อนหน้า</button><span class="hint">หน้า '+page+' / '+(data.pagination?.total_pages||1)+'</span><button class="btn soft small" data-history-page="'+(page+1)+'" '+(page>=(data.pagination?.total_pages||1)?'disabled':'')+'>ถัดไป</button></div>':'<div class="empty"><strong>ไม่พบประวัติการสอบ</strong>เริ่มฝึกข้อสอบเพื่อสร้างประวัติของคุณ</div>';
-    const aiPanel=document.getElementById('ai-history-panel');
-    if(aiPanel){
-      const aiData=await window.KP_AI_SIMULATION.getHistory({page,limit:20});
-      const aiRows=(aiData.attempts||[]).map(item=>{
-        const status=item.status==='submitted'?'ส่งแล้ว':item.status==='expired'?'หมดเวลา':item.status==='paused'?'พักสอบ':'กำลังทำ';
-        const score=item.score==null?'—':item.score+' / 100';
-        const percent=item.percentage==null?'—':Number(item.percentage).toFixed(1)+'%';
-        const action=item.status==='in_progress'||item.status==='paused'?'<button class="btn soft small" data-resume-ai="'+esc(item.id)+'">ทำต่อ</button>':'—';
-        return '<tr><td>AI • 100 ข้อ</td><td>'+esc(score)+'</td><td>'+esc(percent)+'</td><td>'+esc(status)+'</td><td>'+esc(item.started_at||'')+'</td><td>'+action+'</td></tr>';
-      }).join('');
-      aiPanel.innerHTML=aiRows?'<div class="table-wrap"><table><thead><tr><th>รูปแบบ</th><th>คะแนน</th><th>เปอร์เซ็นต์</th><th>สถานะ</th><th>เริ่มสอบ</th><th>การทำรายการ</th></tr></thead><tbody>'+aiRows+'</tbody></table></div>':'<div class="empty"><strong>ยังไม่มีประวัติสนามจำลอง AI</strong>ผลการสอบ AI จะถูกบันทึกแยกจากคลังฝึกทั่วไป</div>';
-    }
+
 
   }
   async function resumeSavedAttempt(attemptId){
