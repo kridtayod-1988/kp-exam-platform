@@ -137,6 +137,8 @@
     const role=profile?.role;
     const adminNav=document.getElementById('admin-ai-nav');
     if(adminNav)adminNav.style.display=event.detail?.authenticated&&role==='admin'?'flex':'none';
+    const blueprintNav=document.getElementById('admin-blueprint-nav');
+    if(blueprintNav)blueprintNav.style.display=event.detail?.authenticated&&role==='admin'?'flex':'none';
     if(!badge)return;
     if(!event.detail?.authenticated){badge.textContent='Guest';badge.className='badge gray';return;}
     badge.textContent=role==='admin'?'Admin':'User';badge.className=role==='admin'?'badge':'badge gray';
