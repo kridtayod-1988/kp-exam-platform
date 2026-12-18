@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#132b4b"><title>Admin Blueprint • KP e-Exam</title><link rel="stylesheet" href="assets/styles.css">
+<style>
+body{padding:22px}.wrap{max-width:1200px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}.topic{border:1px solid var(--line);border-radius:10px;padding:11px}.topic strong{display:block;font-size:12px}.topic small{color:var(--muted)}.field{display:grid;gap:5px;margin:10px 0}.field input,.field select,.review textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}.review{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}.review p{font-size:12px}.review textarea{min-height:54px}.actions{display:flex;gap:8px;margin-top:8px}.muted{color:var(--muted)}@media(max-width:760px){.grid{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}}
+</style></head><body><main class="wrap">
+<header class="head"><div><div class="eyebrow">KP E-EXAM • ADMIN CONSOLE</div><h1>จัดการ Blueprint 100 ข้อ</h1><p class="muted">ตรวจสอบจำนวนข้อและอนุมัติการจับคู่ข้อสอบกับ 20 หัวข้อ</p></div><a class="btn outline" href="index.html">กลับหน้าแพลตฟอร์ม</a></header>
+<div id="status" class="card">กำลังตรวจสอบสิทธิ์ Admin…</div>
+<div id="content" hidden>
+<section class="card"><h2>ภาพรวมเกณฑ์สอบ</h2><div id="summary" class="topics"></div></section>
+<section class="card"><h2>หัวข้อ Blueprint และจำนวนข้อที่อนุมัติ</h2><div id="topics" class="topics"></div></section>
+<div class="grid">
+<section class="card"><h2>ส่งข้อสอบเข้าคิวตรวจสอบ</h2><p class="muted">เพิ่มรายการรอตรวจสอบเท่านั้น ระบบจะไม่นับเป็นข้อสอบ Blueprint จนกว่า Admin จะอนุมัติ</p>
+<div class="field"><label for="question-id">รหัสข้อสอบ (Question ID)</label><input id="question-id" type="number" min="1" step="1"></div>
+<div class="field"><label for="topic-id">หัวข้อ Blueprint</label><select id="topic-id"></select></div>
+<button id="add-mapping" class="btn">เพิ่มรายการรอตรวจสอบ</button></section>
+<section class="card"><h2>รายการรอตรวจสอบ</h2><div id="pending">กำลังโหลด…</div></section>
+</div></div></main>
+<script src="js/config.js"></script><script>
+(()=>{const cfg=window.KP_CONFIG||{},base=String(cfg.apiBaseUrl||"").replace(/\/$/,""),status=document.getElementById("status"),content=document.getElementById("content");let csrf="";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(path,options={}){const r=await fetch(base+path,{credentials:"include",cache:"no-store",headers:{"Accept":"application/json","Content-Type":"application/json",...(options.method&&options.method!=="GET"?{"X-CSRF-Token":csrf}:{})},...options});const p=await r.json().catch(()=>({}));if(!r.ok)throw new Error(p.message||p.error||("API "+r.status));return p.data;}
+async function load(){const s=await api("/api/auth/session");if(!s||!s.authenticated||s.profile?.role!=="admin"){throw new Error("ต้องเข้าสู่ระบบด้วยบัญชี Admin");}csrf=s.csrf_token;const d=await api("/api/admin/blueprint");document.getElementById("summary").innerHTML=`<div class="topic"><strong>${esc(d.blueprint.title)}</strong><small>${d.blueprint.total_questions} ข้อ • ${Math.round(d.blueprint.duration_seconds/60)} นาที</small></div>`+d.sections.map(x=>`<div class="topic"><strong>${esc(x.title)}</strong><small>${x.approved_questions}/${x.question_count} ข้ออนุมัติ • ผ่าน ${x.pass_percent}%</small></div>`).join("");
+document.getElementById("topics").innerHTML=d.topics.map(x=>`<div class="topic"><strong>${esc(x.title)}</strong><small>กำหนด ${x.question_count} • อนุมัติ ${x.approved_count} • รอตรวจ ${x.pending_count}</small></div>`).join("");
+document.getElementById("topic-id").innerHTML=d.topics.map(x=>`<option value="${esc(x.id)}">${esc(x.title)} (${x.question_count} ข้อ)</option>`).join("");await loadPending();status.textContent="เข้าสู่ระบบ Admin สำเร็จ";content.hidden=false;}
+async function loadPending(){const d=await api("/api/admin/blueprint/mappings?status=pending");const el=document.getElementById("pending");el.innerHTML=d.mappings.length?d.mappings.map(m=>`<article class="review"><strong>Question #${m.question_id} • ${esc(m.topic_title)}</strong><p>${esc(m.question_text)}</p>${m.passage?`<p class="muted">กลุ่มบทความ: ${esc(m.passage)}</p>`:""}<textarea id="note-${m.id}" placeholder="หมายเหตุการตรวจสอบ (ไม่บังคับ)"></textarea><div class="actions"><button class="btn" data-review="${m.id}" data-status="approved">อนุมัติ</button><button class="btn soft" data-review="${m.id}" data-status="rejected">ไม่อนุมัติ</button></div></article>`).join(""):"<p class='muted'>ไม่มีรายการรอตรวจสอบ</p>";}
+document.getElementById("add-mapping").addEventListener("click",async()=>{try{const question_id=Number(document.getElementById("question-id").value),topic_id=document.getElementById("topic-id").value;await api("/api/admin/blueprint/mappings",{method:"POST",body:JSON.stringify({question_id,topic_id})});document.getElementById("question-id").value="";await load();}catch(e){alert(e.message);}});
+document.getElementById("pending").addEventListener("click",async e=>{const b=e.target.closest("[data-review]");if(!b)return;b.disabled=true;try{const id=b.dataset.review;await api("/api/admin/blueprint/mappings/"+id,{method:"PATCH",body:JSON.stringify({status:b.dataset.status,review_note:document.getElementById("note-"+id)?.value||null})});await load();}catch(err){alert(err.message);b.disabled=false;}});
+load().catch(e=>{status.textContent=e.message;status.classList.add("error");});
+})();
+</script></body></html>
