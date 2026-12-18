@@ -673,6 +673,44 @@ test("Exam Engine can be enabled outside Preview only with both explicit flags",
   assert.equal((await response.json()).error, "UNAUTHENTICATED");
 });
 
+test("Workshop difficulty filter is validated and applied to server-side question selection", async () => {
+  const rows = questions(10).map(row => ({ ...row, subcategory_id: "thai-analogy" }));
+  const DB = makeDb({ questionRows: rows, subcategory: { id: "thai-analogy" } });
+  const env = await makeEnv(DB);
+  const request = makeRequest("/api/attempts", {
+    method: "POST",
+    body: {
+      exam_year_id: 1,
+      subcategory_id: "thai-analogy",
+      question_count: 10,
+      difficulty: "hard",
+      mode: "practice"
+    }
+  });
+  const response = await handleExamEngine(request, env, new URL(request.url));
+  assert.equal(response.status, 201);
+  assert.ok(DB.state.queryLog.some(sql => sql.includes("q.difficulty = ?")));
+  assert.equal(JSON.stringify(await response.clone().json()).includes("correct_index"), false);
+});
+
+test("Workshop rejects unsupported difficulty values", async () => {
+  const DB = makeDb({ subcategory: { id: "thai-analogy" } });
+  const env = await makeEnv(DB);
+  const request = makeRequest("/api/attempts", {
+    method: "POST",
+    body: {
+      exam_year_id: 1,
+      subcategory_id: "thai-analogy",
+      question_count: 10,
+      difficulty: "expert",
+      mode: "practice"
+    }
+  });
+  const response = await handleExamEngine(request, env, new URL(request.url));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "INVALID_DIFFICULTY");
+});
+
 test("attempt creation can be scoped to a database exam set and subject", async () => {
   const rows = questions(10).map(row => ({ ...row, subcategory_id: "thai-analogy" }));
   const DB = makeDb({
