@@ -3,9 +3,11 @@
   const root=document.getElementById('view-container');
   const sidebar=document.getElementById('sidebar');
   const scrim=document.getElementById('scrim');
-  const titles={dashboard:'ภาพรวม',mock:'คลังข้อสอบย้อนหลัง',workshop:'Workshop',results:'ผลการสอบ',member:'สมาชิก'};
+  const titles={dashboard:'ภาพรวม',mock:'คลังข้อสอบย้อนหลัง',category:'ฝึกตามหมวดหมู่',simulation:'จำลองสนามจริง',workshop:'Workshop',results:'ผลการสอบ',member:'สมาชิก'};
   let catalog={subject_groups:[],subcategories:[]};
   let examSets=[];
+  let aiAvailability={ready:false,sections:[]};
+  let aiActiveAttempt=null;
   let viewRequestId=0;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function notify(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),2600);}
@@ -65,6 +67,31 @@
       <div class="form-actions"><button class="btn" id="start-workshop" ${available.length?'':'disabled'}>เริ่ม Workshop</button></div>
       ${available.length?'':'<div class="empty">ยังไม่มีหมวดวิชาที่มีข้อสอบพร้อมใช้งานในฐานข้อมูล</div>'}</section>`;
   }
+  function categoryPractice(){
+    const subjects=catalog.subcategories||[],available=subjects.filter(x=>Number(x.question_count||0)>0&&x.latest_exam_year_id);
+    const options=subjects.map(subject=>{
+      const group=(catalog.subject_groups||[]).find(item=>item.id===subject.subject_group_id),count=Number(subject.question_count||0),disabled=count===0||!subject.latest_exam_year_id;
+      return `<option value="${esc(subject.id)}" data-year="${esc(subject.latest_exam_year_id||'')}" data-count="${count}" ${disabled?'disabled':''}>${esc(group?.name||'')}${group?' • ':''}${esc(subject.name)} (${count} ข้อ)${disabled?' • ยังไม่มีข้อสอบ':''}</option>`;
+    }).join('');
+    return intro('ฝึกตามหมวดหมู่','เลือกหมวดวิชาเพื่อฝึกข้อสอบจากคลังข้อสอบจริง')+
+      `<section class="panel form-panel"><h3>เลือกหมวดวิชา</h3><div class="form-grid">
+      <div class="field"><label for="category-subject">หมวดวิชา</label><select id="category-subject" ${available.length?'':'disabled'}><option value="">เลือกหมวดวิชา</option>${options}</select></div>
+      <div class="field"><label for="category-count">จำนวนข้อ</label><select id="category-count"><option value="10">10 ข้อ</option><option value="25">25 ข้อ</option><option value="50">50 ข้อ</option></select></div></div>
+      <p class="hint">จำนวนข้อที่มีในหมวด: <strong id="category-available-count">—</strong></p>
+      <div class="form-actions"><button class="btn" id="start-category" ${available.length?'':'disabled'}>เริ่มฝึกตามหมวดหมู่</button></div>
+      ${available.length?'':'<div class="empty">ยังไม่มีหมวดวิชาที่มีข้อสอบพร้อมใช้งาน</div>'}</section>`;
+  }
+  function simulation(){
+    const sections=aiAvailability.sections||[];
+    const sectionCards=sections.map(section=>`<div class="subject-meta"><span>${esc(section.name)}</span><strong>${Number(section.available||0)} / ${Number(section.required||0)} ข้อ</strong></div>`).join('');
+    const active=aiActiveAttempt;
+    return intro('จำลองสนามจริง','จำลองการสอบ ก.พ. เต็มรูปแบบ 100 ข้อ ใช้เวลา 180 นาที')+
+      `<section class="panel form-panel"><div class="panel-head"><div><h3>สนามสอบจำลอง 100 ข้อ</h3><p>ข้อสอบผ่านการตรวจสอบและเผยแพร่โดยผู้ดูแลระบบ</p></div><span class="badge">${aiAvailability.ready?'พร้อมสอบ':'ตรวจสอบคลังข้อสอบ'}</span></div>
+      ${sectionCards||'<div class="empty">ยังไม่มีข้อมูลความพร้อมของคลังข้อสอบสนามจำลอง</div>'}
+      ${active?`<div class="alert info">คุณมีสนามสอบที่ยังทำไม่เสร็จ สามารถกลับไปทำต่อได้</div><button class="btn" data-resume-ai="${esc(active.id)}">ทำข้อสอบต่อ</button>`:
+      `<div class="form-actions"><button class="btn" id="start-full-simulation" ${aiAvailability.ready?'':'disabled'}>เริ่มจำลองสนามจริง</button></div>${aiAvailability.ready?'':'<div class="alert info">ยังเริ่มสอบไม่ได้ เนื่องจากข้อสอบที่ผ่านการอนุมัติยังไม่ครบตามจำนวนที่กำหนด</div>'}`}
+      </section>`;
+  }
   function results(){return intro('ผลการสอบ','ดูคะแนนย้อนหลัง วิเคราะห์ผลรายวิชา และวางแผนทบทวน')+
     '<div id="results-summary" class="stats"><div class="panel">กำลังโหลดสรุปผลการสอบ…</div></div>'+
     '<div class="section-head"><div><h3>ประวัติการสอบ</h3><p>แสดงเฉพาะประวัติของบัญชีที่เข้าสู่ระบบ</p></div></div>'+
@@ -77,7 +104,7 @@
     <div class="plan-grid"><article class="plan"><span class="badge gray">เริ่มต้น</span><h3>Free</h3><div class="plan-price">ฟรี</div><p>เริ่มต้นฝึกและทำความคุ้นเคยกับระบบ</p><ul><li>ฝึกข้อสอบตามโควตาที่กำหนด</li><li>ดูผลการฝึกเบื้องต้น</li></ul><button class="btn outline" disabled>แพ็กเกจปัจจุบัน (ตัวอย่าง)</button></article>
     <article class="plan"><span class="badge">สำหรับผู้เตรียมสอบ</span><h3>Premium</h3><div class="plan-price">—</div><p>เพิ่มขีดความสามารถในการฝึกและวิเคราะห์ผล</p><ul><li>สิทธิ์ฝึกข้อสอบตามแพ็กเกจ</li><li>Workshop และรายงานผลการฝึก</li></ul><button class="btn soft" disabled>ยังไม่เปิดจำหน่าย</button></article>
     <article class="plan"><span class="badge gray">สำหรับองค์กร</span><h3>Enterprise</h3><div class="plan-price">ติดต่อ</div><p>เครื่องมือสำหรับการจัดการผู้เรียนเป็นกลุ่ม</p><ul><li>จัดการสมาชิกและสิทธิ์</li><li>รายงานภาพรวมองค์กร</li></ul><button class="btn outline" disabled>ยังไม่เปิดให้บริการ</button></article></div>`;}
-  const views={dashboard,mock,workshop,results,member};
+  const views={dashboard,mock,category,simulation,workshop,results,member};
   function closeMenu(){sidebar.classList.remove('open');scrim.classList.remove('show');}
   async function show(key){
     if(!views[key])key='dashboard';
@@ -88,7 +115,12 @@
     closeMenu();
     try{
       if(key==='mock')examSets=await fetchExamSets();
-      else if(key==='workshop')catalog=await fetchCatalog();
+      else if(key==='workshop'||key==='category')catalog=await fetchCatalog();
+      else if(key==='simulation'){
+        aiAvailability=await window.KP_AI_SIMULATION.getAvailability();
+        aiActiveAttempt=null;
+        if(window.KP_AUTH?.authenticated){try{aiActiveAttempt=await window.KP_AI_SIMULATION.getActiveAttempt();}catch(error){if(error.code!=='ACTIVE_SIMULATION_NOT_FOUND')throw error;}}
+      }
       if(requestId===viewRequestId)root.innerHTML=views[key]();
     }catch(err){
       if(requestId===viewRequestId){
@@ -213,7 +245,7 @@
       autosaveState="saved";
       renderAttempt();
       if(activeAttempt.status!=="paused")startCountdown();
-    }catch(error){notify(error.message||"ไม่สามารถกลับมาทำสนามจำลองต่อได้");show("bank");}
+    }catch(error){notify(error.message||"ไม่สามารถกลับมาทำสนามจำลองต่อได้");show("simulation");}
   }
 
   async function beginAttempt(mode="practice",options={}){
@@ -264,6 +296,10 @@
     }finally{submitting=false;}
   }
   root.addEventListener('change',e=>{
+    if(e.target.id==='category-subject'){
+      const option=e.target.selectedOptions?.[0],count=document.getElementById('category-available-count');
+      if(count)count.textContent=(Number(option?.dataset.count||0))+' ข้อ';return;
+    }
     if(e.target.id==='workshop-subject'){
       const option=e.target.selectedOptions?.[0];
       const count=document.getElementById('workshop-available-count');
@@ -281,6 +317,12 @@
     if(go){show(go.dataset.go);return;}
     const setButton=e.target.closest('[data-start-set]');
     if(setButton){beginAttempt('simulation',{examSetId:Number(setButton.dataset.startSet),examYearId:Number(setButton.dataset.setYear),questionCount:Number(setButton.dataset.setCount),button:setButton});return;}
+    if(e.target.id==='start-category'){
+      const option=document.getElementById('category-subject')?.selectedOptions?.[0];
+      if(!option?.value||!option.dataset.year){notify('กรุณาเลือกหมวดวิชาที่มีข้อสอบ');return;}
+      beginAttempt('practice',{subcategoryId:option.value,examYearId:Number(option.dataset.year),questionCount:Number(document.getElementById('category-count')?.value||10),button:e.target});return;
+    }
+    if(e.target.id==='start-full-simulation'){beginAttempt('full_simulation',{questionCount:100,button:e.target});return;}
     if(e.target.id==='start-workshop'){
       const subject=document.getElementById('workshop-subject');
       const option=subject?.selectedOptions?.[0];
