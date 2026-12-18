@@ -167,6 +167,8 @@
     root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${modeLabel}</span>${(activeAttempt.mode==='full_simulation'||activeAttempt.mode==='ai_full_simulation')?'<button class="btn soft small" id="toggle-pause-attempt">'+(isPaused?'ทำข้อสอบต่อ':'พักสอบ')+'</button>':''}<span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
       <div class="exam-progress-track"><span style="width:${((currentQuestionIndex+1)/activeAttempt.questions.length)*100}%"></span></div>
       <section class="panel exam-panel"><div class="exam-question-meta"><span>${q.subjectGroup?esc(q.subjectGroup):q.subject?esc(q.subject):'ข้อสอบ ก.พ.'}</span><span>ข้อที่ ${currentQuestionIndex+1}</span></div>
+      ${q.passageTitle?`<h3 class="exam-passage-title">${esc(q.passageTitle)}</h3>`:''}
+      ${q.groupInstruction?`<p class="exam-group-instruction">${esc(q.groupInstruction)}</p>`:''}
       ${q.passage?`<div class="exam-passage">${esc(q.passage)}</div>`:''}
       <h2 class="exam-question">${esc(q.questionText)}</h2>
       <div class="exam-choices">${q.choices.map((choice,i)=>`<label class="exam-choice ${selected===i?'selected':''}"><input type="radio" name="exam-answer" value="${i}" ${selected===i?'checked':''} ${isPaused?'disabled':''}><span class="choice-key">${String.fromCharCode(65+i)}</span><span>${esc(choice)}</span></label>`).join('')}</div>
