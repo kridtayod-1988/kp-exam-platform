@@ -133,7 +133,8 @@ async function getExamSets(env) {
             es.source_note, es.created_at, COUNT(q.id) AS question_count
        FROM exam_sets es
        INNER JOIN exam_years ey ON ey.id = es.exam_year_id
-       LEFT JOIN questions q ON q.exam_set_id = es.id AND q.is_active = 1
+       LEFT JOIN exam_set_questions esq ON esq.exam_set_id = es.id
+       LEFT JOIN questions q ON q.id = esq.question_id AND q.is_active = 1
       WHERE es.is_active = 1 AND ey.is_active = 1
       GROUP BY es.id, es.exam_year_id, ey.year_be, es.title, es.exam_date,
                es.session_label, es.default_question_count, es.source_status,
