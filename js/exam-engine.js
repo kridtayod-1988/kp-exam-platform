@@ -40,7 +40,7 @@
     return {
       id: raw.id,
       questionText: raw.question_text,
-      passage: typeof raw.passage === 'string' ? raw.passage : '',
+      passage: typeof raw.passage === 'string' ? raw.passage : '',\n      passageTitle: typeof raw.passage_title === 'string' ? raw.passage_title : '',\n      groupInstruction: typeof raw.group_instruction === 'string' ? raw.group_instruction : '',
       choices: choices.map(choice => typeof choice === 'string' ? choice : String(choice?.text ?? '')),
       subject: raw.subject_name || raw.subject || '',
       subjectGroup: raw.subject_group_name || ''
