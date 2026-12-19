@@ -63,6 +63,37 @@ export async function handleBlueprintAdmin(request, env, url) {
     return json({ data: { blueprint, sections: sections.results || [], topics: topics.results || [] } });
   }
 
+  if (request.method === "POST" && url.pathname === "/api/admin/blueprint/activate") {
+    const blueprint = await env.DB.prepare(
+      "SELECT id, total_questions, duration_seconds, status FROM exam_blueprints WHERE id = ? LIMIT 1"
+    ).bind("kpor-gpa3-100-v1").first();
+    if (!blueprint) return fail("BLUEPRINT_NOT_FOUND", "ไม่พบ Blueprint", 404);
+    const readiness = await env.DB.prepare(
+      `SELECT t.id, t.title, t.question_count,
+              COUNT(DISTINCT CASE WHEN m.status = 'approved' AND q.is_active = 1 THEN q.id END) AS approved_count
+         FROM exam_blueprint_topics t
+         JOIN exam_blueprint_sections s ON s.id = t.section_id
+         LEFT JOIN question_blueprint_mappings m ON m.topic_id = t.id
+         LEFT JOIN questions q ON q.id = m.question_id
+        WHERE s.blueprint_id = ?
+        GROUP BY t.id
+        ORDER BY s.sort_order, t.sort_order`
+    ).bind(blueprint.id).all();
+    const topics = readiness.results || [];
+    const shortages = topics.filter(t => Number(t.approved_count) < Number(t.question_count)).map(t => ({
+      topic_id: t.id, topic_title: t.title,
+      required: Number(t.question_count), approved: Number(t.approved_count)
+    }));
+    if (topics.length !== 20 || Number(blueprint.total_questions) !== 100 ||
+        Number(blueprint.duration_seconds) !== 10800 || shortages.length) {
+      return json({ error: "BLUEPRINT_NOT_READY", message: "ยังเปิดใช้ไม่ได้ เพราะข้อสอบที่อนุมัติไม่ครบตาม Blueprint", shortages }, 409);
+    }
+    await env.DB.prepare(
+      "UPDATE exam_blueprints SET status = 'active', updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+    ).bind(blueprint.id).run();
+    return json({ data: { blueprint_id: blueprint.id, status: "active", approved_topics: topics.length } });
+  }
+
   if (request.method === "GET" && url.pathname === "/api/admin/blueprint/mappings") {
     const topicId = url.searchParams.get("topic_id");
     const status = url.searchParams.get("status") || "pending";
