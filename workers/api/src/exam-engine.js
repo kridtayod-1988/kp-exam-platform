@@ -628,14 +628,19 @@ async function resumeAttempt(env, attemptId, profileId) {
   }
   const placeholders = ids.map(() => "?").join(",");
   const result = await env.DB.prepare(
-    "SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
-                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty, " +
-    "q.subcategory_id, sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index " +
-    "FROM questions q LEFT JOIN subcategories sc ON sc.id = q.subcategory_id " +
-    "LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id " +
-    "LEFT JOIN user_answers ua ON ua.attempt_id = ? AND ua.question_id = q.id " +
-    "WHERE q.id IN (" + placeholders + ")"
-  ).bind(attempt.id, ...ids).all();
+    `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+            qg.passage_title AS passage_title, qg.instruction_text AS group_instruction,
+            q.choices, q.difficulty, q.subcategory_id, sc.name AS subject_name,
+            sg.name AS subject_group_name, ua.selected_index,
+            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code
+       FROM questions q
+       LEFT JOIN question_groups qg ON qg.id = q.question_group_id
+       LEFT JOIN subcategories sc ON sc.id = q.subcategory_id
+       LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id
+       LEFT JOIN user_answers ua ON ua.attempt_id = ? AND ua.question_id = q.id
+       LEFT JOIN exam_attempt_questions eaq ON eaq.user_attempt_id = ? AND eaq.question_id = q.id
+      WHERE q.id IN (${placeholders})`
+  ).bind(attempt.id, attempt.id, ...ids).all();
   const byId = new Map((result.results || []).map(row => [row.id, row]));
   if (byId.size !== ids.length) {
     return fail("ATTEMPT_QUESTION_MISSING", "ข้อสอบบางข้อไม่พร้อมใช้งานแล้ว", 409);
