@@ -185,14 +185,10 @@ async function startAttempt(request, env) {
            LEFT JOIN subcategories sc ON sc.id = q.subcategory_id AND sc.is_active = 1
            LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id AND sg.is_active = 1
           WHERE m.topic_id = ? AND m.status = 'approved'
-            AND NOT EXISTS (
-              SELECT 1 FROM user_seen_questions seen
-               WHERE seen.profile_id = ? AND seen.question_id = q.id
-            )
           ORDER BY RANDOM()
           LIMIT ?`
       ).bind(topic.id, topic.section_code, topic.title, topic.id,
-             auth.session.profile_id, Number(topic.question_count)).all();
+             Number(topic.question_count)).all();
       const topicRows = selected.results || [];
       if (topicRows.length !== Number(topic.question_count)) {
         shortages.push({
