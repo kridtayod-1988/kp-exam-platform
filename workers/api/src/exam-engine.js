@@ -355,7 +355,8 @@ async function loadResult(env, attempt) {
                 qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.correct_index,
             q.explanation, q.difficulty, q.subcategory_id,
             sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index,
-            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code
+            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code,
+            bt.title AS blueprint_topic_title
        FROM questions q
          LEFT JOIN question_groups qg ON qg.id = q.question_group_id
        LEFT JOIN subcategories sc ON sc.id = q.subcategory_id
@@ -639,6 +640,7 @@ async function resumeAttempt(env, attemptId, profileId) {
        LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id
        LEFT JOIN user_answers ua ON ua.attempt_id = ? AND ua.question_id = q.id
        LEFT JOIN exam_attempt_questions eaq ON eaq.user_attempt_id = ? AND eaq.question_id = q.id
+       LEFT JOIN exam_blueprint_topics bt ON bt.id = eaq.topic_id
       WHERE q.id IN (${placeholders})`
   ).bind(attempt.id, attempt.id, ...ids).all();
   const byId = new Map((result.results || []).map(row => [row.id, row]));
@@ -673,7 +675,7 @@ async function resumeAttempt(env, attemptId, profileId) {
         subcategory_id: row.subcategory_id ?? null,
         subject_name: row.subject_name ?? null,
         subject_group_name: row.subject_group_name ?? null,
-        blueprint_topic_title: row.blueprint_topic_id ? (await env.DB.prepare('SELECT title FROM exam_blueprint_topics WHERE id = ?').bind(row.blueprint_topic_id).first())?.title ?? null : null,
+        blueprint_topic_title: row.blueprint_topic_title ?? null,
         blueprint_section_code: row.blueprint_section_code ?? null,
         selected_index: row.selected_index ?? null
       };
