@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin') && inputs.confirm_staging == true
+    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin' || github.ref == 'refs/heads/fix/staging-assets-build-order') && inputs.confirm_staging == true
     runs-on: ubuntu-latest
     steps:
       - name: Verify Staging-only target and credentials
@@ -26,7 +26,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           case "$GITHUB_REF" in
-            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin) ;;
+            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin|refs/heads/fix/staging-assets-build-order) ;;
             *) echo "::error::This workflow is restricted to the approved Staging branches."; exit 1 ;;
           esac
           if [ -z "$CF_API_TOKEN" ]; then
@@ -46,6 +46,9 @@ jobs:
       - name: Assert Staging API D1 binding configuration
         run: node --test workers/api/test/staging-config.test.js
 
+      - name: Build isolated Staging frontend assets for both Staging Workers
+        run: npm run build:staging-assets
+
       - name: Validate Staging API Worker configuration without deploying
         working-directory: workers/api
         run: npx wrangler deploy --config wrangler.staging.jsonc --dry-run --outdir .wrangler-staging-dry-run
@@ -57,9 +60,6 @@ jobs:
         run: |
           npx wrangler secret list --config workers/api/wrangler.staging.jsonc > /tmp/kp-staging-secrets.json
           node --input-type=commonjs -e "const fs=require('fs');const names=new Set(JSON.parse(fs.readFileSync('/tmp/kp-staging-secrets.json','utf8')).map(item=>item.name));const required=['GOOGLE_CLIENT_SECRET','SESSION_SECRET'];const missing=required.filter(name=>!names.has(name));if(missing.length){console.error('Missing Staging Worker secrets: '+missing.join(', '));process.exit(1)}"
-
-      - name: Build isolated Staging frontend assets for both Staging Workers
-        run: npm run build:staging-assets
 
       - name: Validate frontend and API JavaScript
         run: |
