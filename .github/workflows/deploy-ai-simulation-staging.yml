@@ -97,3 +97,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
         run: npx wrangler deploy --config wrangler.jsonc --env staging
+
+      - name: Run live Staging API and frontend integration checks
+        env:
+          API_PREVIEW_URL: https://kp-exam-api-staging.kridtayod.workers.dev
+          FRONTEND_PREVIEW_ORIGIN: https://kp-exam-platform-staging.kridtayod.workers.dev
+        run: npm --prefix workers/api run test:integration
