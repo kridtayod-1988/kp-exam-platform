@@ -262,7 +262,7 @@
     const originalLabel=button?.textContent;
     if(button){button.disabled=true;button.textContent="กำลังเตรียมข้อสอบ…";}
     try{
-      activeAttempt=fullSimulation?await window.KP_AI_SIMULATION.startAttempt():await window.KP_EXAM_ENGINE.startAttempt({
+      activeAttempt=await window.KP_EXAM_ENGINE.startAttempt({
         examYearId:year,examSetId:options.examSetId??null,subcategoryId:options.subcategoryId??null,
         difficulty:options.difficulty??null,questionCount:count,mode
       });
@@ -282,7 +282,7 @@
     if(button){button.disabled=true;button.textContent="กำลังส่งข้อสอบ…";}
     try{
       while(autosaveInFlight)await new Promise(resolve=>setTimeout(resolve,25));
-      const result=await (activeAttempt.mode==='ai_full_simulation'?window.KP_AI_SIMULATION.submitAttempt(activeAttempt.id,currentAnswers()):window.KP_EXAM_ENGINE.submitAttempt(activeAttempt.id,currentAnswers()));
+      const result=await window.KP_EXAM_ENGINE.submitAttempt(activeAttempt.id,currentAnswers());
       const data=result.result||result;
       const score=Number(data.score??data.correct_count);
       const total=Number(data.total??activeAttempt.questions.length);
@@ -291,7 +291,7 @@
       root.innerHTML=`<div class="page-intro"><div><h2>${expired?"หมดเวลาสอบ":"ผลการสอบ"}</h2><p>${expired?"ระบบปิดรับคำตอบและบันทึกคะแนนจากคำตอบที่บันทึกไว้":"ระบบตรวจคะแนนจาก Server แล้ว"}</p></div></div>
         <section class="panel result-summary"><div class="result-score">${Number.isFinite(score)?score:"—"} <small>/ ${Number.isFinite(total)?total:activeAttempt.questions.length}</small></div>
         <h3>คะแนนที่ได้</h3><div class="result-percent">${Number.isFinite(percentage)?percentage.toFixed(1):"—"}%</div>
-        <p class="muted">Attempt ID: ${esc(activeAttempt.id)}</p><button class="btn" id="return-history">ดูประวัติการสอบ</button></section>`;
+        <p class="muted">Attempt ID: ${esc(activeAttempt.id)}</p>${Array.isArray(data.sections)&&data.sections.length?`<div class="section-results"><h3>คะแนนแยกตามส่วน</h3>${data.sections.map(section=>`<article class="topic"><strong>${esc(section.title)}</strong><p>${section.score}/${section.total} คะแนน • เกณฑ์ ${section.required_score} คะแนน</p><span>${section.passed?"ผ่าน":"ไม่ผ่าน"}</span></article>`).join("")}<h3>${data.is_passed?"ผ่านเกณฑ์ทุกส่วน":"ไม่ผ่านเกณฑ์อย่างน้อยหนึ่งส่วน"}</h3></div>`:""}<button class="btn" id="return-history">ดูประวัติการสอบ</button></section>`;
       activeAttempt=null;attemptAnswers={};notify(expired?"บันทึกผลเมื่อหมดเวลาแล้ว":"บันทึกผลการสอบแล้ว");
     }catch(error){
       notify(error.message||"ส่งข้อสอบไม่สำเร็จ กรุณาลองอีกครั้ง");
