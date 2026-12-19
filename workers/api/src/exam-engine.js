@@ -178,7 +178,7 @@ async function startAttempt(request, env) {
                 qg.passage_title AS passage_title, qg.instruction_text AS group_instruction,
                 q.choices, q.difficulty, q.subcategory_id, sc.name AS subject_name,
                 sg.name AS subject_group_name, ? AS blueprint_topic_id,
-                ? AS blueprint_section_code, ? AS blueprint_topic_title
+                ? AS blueprint_section_code, ? AS blueprint_section_title, ? AS blueprint_topic_title
            FROM question_blueprint_mappings m
            JOIN questions q ON q.id = m.question_id AND q.is_active = 1
            LEFT JOIN question_groups qg ON qg.id = q.question_group_id
@@ -187,7 +187,7 @@ async function startAttempt(request, env) {
           WHERE m.topic_id = ? AND m.status = 'approved'
           ORDER BY RANDOM()
           LIMIT ?`
-      ).bind(topic.id, topic.section_code, topic.title, topic.id,
+      ).bind(topic.id, topic.section_code, topic.section_title, topic.title, topic.id,
              Number(topic.question_count)).all();
       const topicRows = selected.results || [];
       if (topicRows.length !== Number(topic.question_count)) {
@@ -328,7 +328,9 @@ async function startAttempt(request, env) {
         difficulty: row.difficulty ?? null,
         subcategory_id: row.subcategory_id ?? null,
         subject_name: row.subject_name ?? null,
-        subject_group_name: row.subject_group_name ?? null
+        subject_group_name: row.subject_group_name ?? null,
+        blueprint_topic_title: row.blueprint_topic_title ?? null,
+        blueprint_section_title: row.blueprint_section_title ?? null
       }))
     }
   }, 201);
