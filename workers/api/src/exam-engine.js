@@ -633,7 +633,8 @@ async function resumeAttempt(env, attemptId, profileId) {
             qg.passage_title AS passage_title, qg.instruction_text AS group_instruction,
             q.choices, q.difficulty, q.subcategory_id, sc.name AS subject_name,
             sg.name AS subject_group_name, ua.selected_index,
-            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code
+            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code,
+            bt.title AS blueprint_topic_title
        FROM questions q
        LEFT JOIN question_groups qg ON qg.id = q.question_group_id
        LEFT JOIN subcategories sc ON sc.id = q.subcategory_id
