@@ -1,0 +1,99 @@
+name: Deploy KP-EXAM Authentication to Staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging:
+        description: "ยืนยัน Deploy เฉพาะ Staging (ไม่แตะ Production)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kp-auth-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin') && inputs.confirm_staging == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Staging-only target and credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin) ;;
+            *) echo "::error::This workflow is restricted to the approved Staging branches."; exit 1 ;;
+          esac
+          if [ -z "$CF_API_TOKEN" ]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install deployment tools
+        run: npm install
+
+      - name: Assert Staging API D1 binding configuration
+        run: node --test workers/api/test/staging-config.test.js
+
+      - name: Validate Staging API Worker configuration without deploying
+        working-directory: workers/api
+        run: npx wrangler deploy --config wrangler.staging.jsonc --dry-run --outdir .wrangler-staging-dry-run
+
+      - name: Verify required secrets exist on the Staging API Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: |
+          npx wrangler secret list --config workers/api/wrangler.staging.jsonc > /tmp/kp-staging-secrets.json
+          node --input-type=commonjs -e "const fs=require('fs');const names=new Set(JSON.parse(fs.readFileSync('/tmp/kp-staging-secrets.json','utf8')).map(item=>item.name));const required=['GOOGLE_CLIENT_SECRET','SESSION_SECRET'];const missing=required.filter(name=>!names.has(name));if(missing.length){console.error('Missing Staging Worker secrets: '+missing.join(', '));process.exit(1)}"
+
+      - name: Build isolated Staging frontend assets for both Staging Workers
+        run: npm run build:staging-assets
+
+      - name: Validate frontend and API JavaScript
+        run: |
+          node --check js/app.js
+          node --check js/auth-ui.js
+          node --check js/config.js
+          node --check js/ai-simulation.js
+          node --check js/admin-ai-simulation.js
+          node --check workers/api/src/index.js
+          node --check workers/api/src/auth.js
+
+      - name: Deploy API Worker with same-origin Staging UI
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: npx wrangler deploy --config workers/api/wrangler.staging.jsonc
+
+      - name: Verify deployed Staging API and D1 connectivity
+        shell: bash
+        run: |
+          for attempt in $(seq 1 30); do
+            response="$(curl --silent --show-error --fail --max-time 10 https://kp-exam-api-staging.kridtayod.workers.dev/api/health 2>/dev/null || true)"
+            if [ -n "$response" ] && printf '%s' "$response" | node --input-type=commonjs -e "let body='';process.stdin.on('data',chunk=>body+=chunk).on('end',()=>{try{const value=JSON.parse(body);if(value.ok===true&&value.service==='kp-exam-api'&&value.database==='connected'&&value.environment==='preview')process.exit(0)}catch{}process.exit(1)})"; then
+              echo "Staging API health and D1 binding verified."
+              exit 0
+            fi
+            echo "Waiting for Staging API/D1 health check ($attempt/30)..."
+            sleep 3
+          done
+          echo "::error::Staging API did not report a connected D1 database."
+          exit 1
+
+      - name: Deploy frontend Worker to Staging only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: npx wrangler deploy --config wrangler.jsonc --env staging
