@@ -45,7 +45,9 @@
       groupInstruction: typeof raw.group_instruction === 'string' ? raw.group_instruction : '',
       choices: choices.map(choice => typeof choice === 'string' ? choice : String(choice?.text ?? '')),
       subject: raw.subject_name || raw.subject || '',
-      subjectGroup: raw.subject_group_name || ''
+      subjectGroup: raw.subject_group_name || '',
+      blueprintTopicTitle: raw.blueprint_topic_title || '',
+      blueprintSectionTitle: raw.blueprint_section_title || ''
     };
   }
 
