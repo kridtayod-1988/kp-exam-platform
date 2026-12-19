@@ -236,7 +236,7 @@ test("attempt creation rejects unsupported question counts", async () => {
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, "INVALID_QUESTION_COUNT");
 });
-test("legacy Exam Engine refuses full simulation so practice questions cannot enter the AI simulation bank", async () => {
+test("full simulation requires an active KPOR Blueprint before selecting questions", async () => {
   const DB = makeDb();
   const env = await makeEnv(DB);
   const request = makeRequest("/api/attempts", {
@@ -245,7 +245,7 @@ test("legacy Exam Engine refuses full simulation so practice questions cannot en
   });
   const response = await handleExamEngine(request, env, new URL(request.url));
   assert.equal(response.status, 409);
-  assert.equal((await response.json()).error, "AI_SIMULATION_REQUIRED");
+  assert.equal((await response.json()).error, "BLUEPRINT_NOT_ACTIVE");
   assert.equal(DB.state.queryLog.some(sql => sql.includes("FROM questions")), false);
 });
 
