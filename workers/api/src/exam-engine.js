@@ -357,15 +357,18 @@ async function loadResult(env, attempt) {
     `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
                 qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.correct_index,
             q.explanation, q.difficulty, q.subcategory_id,
-            sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index
+            sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index,
+            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code
        FROM questions q
          LEFT JOIN question_groups qg ON qg.id = q.question_group_id
        LEFT JOIN subcategories sc ON sc.id = q.subcategory_id
        LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id
        LEFT JOIN user_answers ua
          ON ua.attempt_id = ? AND ua.question_id = q.id
+       LEFT JOIN exam_attempt_questions eaq
+         ON eaq.user_attempt_id = ? AND eaq.question_id = q.id
       WHERE q.id IN (${placeholders})`
-  ).bind(attempt.id, ...ids).all();
+  ).bind(attempt.id, attempt.id, ...ids).all();
 
   const byId = new Map((result.results || []).map(row => [row.id, row]));
   const questions = ids.map(id => {
@@ -385,16 +388,43 @@ async function loadResult(env, attempt) {
       difficulty: row.difficulty ?? null,
       subcategory_id: row.subcategory_id ?? null,
       subject_name: row.subject_name ?? null,
-      subject_group_name: row.subject_group_name ?? null
+      subject_group_name: row.subject_group_name ?? null,
+      blueprint_topic_id: row.blueprint_topic_id ?? null,
+      blueprint_section_code: row.blueprint_section_code ?? null
     };
   }).filter(Boolean);
 
   const score = Number(attempt.score || 0);
   const total = Number(attempt.question_count);
+  let sectionResults = [];
+  let passed = null;
+  if (attempt.mode === "full_simulation") {
+    const sectionConfig = await env.DB.prepare(
+      `SELECT id, section_code, title, question_count, pass_percent, sort_order
+         FROM exam_blueprint_sections
+        WHERE blueprint_id = ?
+        ORDER BY sort_order`
+    ).bind("kpor-gpa3-100-v1").all();
+    sectionResults = (sectionConfig.results || []).map(section => {
+      const sectionQuestions = questions.filter(q => q.blueprint_section_code === section.section_code);
+      const sectionScore = sectionQuestions.filter(q => q.is_correct).length;
+      const requiredScore = Math.ceil(Number(section.question_count) * Number(section.pass_percent) / 100);
+      return {
+        section_code: section.section_code, title: section.title,
+        score: sectionScore, total: Number(section.question_count),
+        pass_percent: Number(section.pass_percent), required_score: requiredScore,
+        passed: sectionScore >= requiredScore
+      };
+    });
+    passed = sectionResults.length === 3 && sectionResults.every(section => section.passed);
+  }
+
   return {
     attempt_id: attempt.id,
     exam_year_id: attempt.exam_year_id,
     mode: attempt.mode,
+    is_passed: passed,
+    sections: sectionResults,
     status: attempt.status,
     time_limit_seconds: attempt.time_limit_seconds ?? null,
     deadline_at: attempt.deadline_at ?? null,
