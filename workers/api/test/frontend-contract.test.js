@@ -31,18 +31,26 @@ test("Exam Engine adapter exposes autosave, resume, submit, and history", () => 
 });
 
 test("subject catalogue reads the API's nested exam-year response and exam-set list", () => {
-  assert.match(app, /body\.data\?\.exam_years/);
+  assert.match(app, /data.subject_groups/);
   assert.match(app, /async function fetchCatalog\(/);
   assert.match(app, /async function fetchExamSets\(/);
   assert.match(app, /data-start-set/);
-  assert.match(app, /data-practice-subject/);
+  assert.match(app, /category-subject/);
+});
+
+test("KPOR full simulation uses the relational Blueprint and displays section outcomes", () => {
+  assert.match(app, /KP_EXAM_ENGINE\.startAttempt/);
+  assert.match(app, /data\.sections/);
+  assert.match(adapter, /blueprint_topic_title/);
 });
 
 test("navigation labels are updated and Mock Exam no longer uses year/count dropdowns", async () => {
   const html = await readFile(new URL("../../../index.html", import.meta.url), "utf8");
-  assert.match(html, /ฝึกสอบตามรายวิชา/);
-  assert.match(html, /คลังข้อสอบ/);
+  assert.match(html, /ฝึกตามหมวดหมู่/);
+  assert.match(html, /คลังข้อสอบย้อนหลัง/);
   assert.match(html, /จำลองสนามจริง/);
+  assert.match(html, /Workshop/);
+  assert.match(html, /Admin Blueprint/);
   assert.doesNotMatch(app, /id="mock-year"/);
   assert.doesNotMatch(app, /id="mock-count"/);
 });

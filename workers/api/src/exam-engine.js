@@ -88,17 +88,18 @@ async function startAttempt(request, env) {
   let { exam_year_id: examYearId, question_count: questionCount, mode = "practice" } = parsed.value;
   const examSetId = parsed.value.exam_set_id ?? null;
   const subcategoryId = parsed.value.subcategory_id ?? null;
+  const difficulty = parsed.value.difficulty ?? null;
   if (examSetId !== null && (!Number.isSafeInteger(examSetId) || examSetId <= 0)) {
     return fail("INVALID_EXAM_SET", "รหัสชุดข้อสอบไม่ถูกต้อง", 400);
   }
   if (subcategoryId !== null && (typeof subcategoryId !== "string" || !/^[a-z0-9-]{2,80}$/.test(subcategoryId))) {
     return fail("INVALID_SUBJECT", "รหัสรายวิชาไม่ถูกต้อง", 400);
   }
+  if (difficulty !== null && !["easy", "medium", "hard"].includes(difficulty)) {
+    return fail("INVALID_DIFFICULTY", "ระดับความยากไม่ถูกต้อง", 400);
+  }
   if (!ALLOWED_QUESTION_COUNTS.has(questionCount)) {
     return fail("INVALID_QUESTION_COUNT", "จำนวนข้อสอบต้องเป็น 10, 25, 50 หรือ 100 ข้อ", 400);
-  }
-  if (mode === "full_simulation") {
-    return fail("AI_SIMULATION_REQUIRED", "จำลองสนามจริงต้องใช้คลังข้อสอบ AI ที่ Admin อนุมัติแล้วเท่านั้น", 409);
   }
   if (!ALLOWED_MODES.has(mode)) {
     return fail("INVALID_EXAM_MODE", "รูปแบบการสอบไม่ถูกต้อง", 400);
@@ -144,75 +145,88 @@ async function startAttempt(request, env) {
   }
 
   let rows = [];
+  let blueprintTopics = [];
   if (mode === "full_simulation") {
-    const blueprint = [
-      { groupId: "verbal", count: 25 },
-      { groupId: "numerical", count: 25 },
-      { groupId: "english", count: 25 },
-      { groupId: "civil-service", count: 25 }
-    ];
-    for (const section of blueprint) {
-      const selected = await env.DB.prepare(
-        `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
-                q.subcategory_id, sc.name AS subject_name,
-                sg.name AS subject_group_name
-           FROM questions q
-           INNER JOIN subcategories sc ON sc.id = q.subcategory_id AND sc.is_active = 1
-           INNER JOIN subject_groups sg ON sg.id = sc.subject_group_id AND sg.is_active = 1
-          WHERE q.is_active = 1 AND sg.id = ?
-            AND NOT EXISTS (
-              SELECT 1 FROM user_seen_questions seen
-               WHERE seen.profile_id = ? AND seen.question_id = q.id
-            )
-          ORDER BY q.exam_year_id DESC, q.id
-          LIMIT ?`
-      ).bind(section.groupId, auth.session.profile_id, section.count).all();
-      let sectionRows = selected.results || [];
-      if (sectionRows.length < section.count) {
-        const selectedIds = sectionRows.map(row => row.id);
-        const exclusion = selectedIds.length
-          ? `AND q.id NOT IN (${selectedIds.map(() => "?").join(",")})`
-          : "";
-        const fallback = await env.DB.prepare(
-          `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
-                  q.subcategory_id, sc.name AS subject_name,
-                  sg.name AS subject_group_name
-             FROM questions q
-             INNER JOIN subcategories sc ON sc.id = q.subcategory_id AND sc.is_active = 1
-             INNER JOIN subject_groups sg ON sg.id = sc.subject_group_id AND sg.is_active = 1
-            WHERE q.is_active = 1 AND sg.id = ? ${exclusion}
-            ORDER BY q.exam_year_id DESC, q.id
-            LIMIT ?`
-        ).bind(section.groupId, ...selectedIds, section.count - sectionRows.length).all();
-        sectionRows = [...sectionRows, ...(fallback.results || [])];
-      }
-      if (sectionRows.length < section.count) {
-        return fail(
-          "INSUFFICIENT_BLUEPRINT_QUESTIONS",
-          `หมวด ${section.groupId} มีข้อสอบไม่ครบ ${section.count} ข้อ (พบ ${sectionRows.length} ข้อ)`,
-          422
-        );
-      }
-      rows.push(...sectionRows);
+    const blueprint = await env.DB.prepare(
+      "SELECT id, total_questions, duration_seconds, status FROM exam_blueprints WHERE id = ? LIMIT 1"
+    ).bind("kpor-gpa3-100-v1").first();
+    if (!blueprint || blueprint.status !== "active") {
+      return fail("BLUEPRINT_NOT_ACTIVE", "Blueprint ยังไม่เปิดใช้งานโดย Admin", 409);
     }
-  } else {
-    const setFilter = examSetId !== null ? "AND q.exam_set_id = ?" : "";
+    if (Number(blueprint.total_questions) !== 100 || Number(blueprint.duration_seconds) !== 10800) {
+      return fail("BLUEPRINT_CONFIGURATION_INVALID", "Blueprint ต้องกำหนด 100 ข้อและเวลา 180 นาที", 409);
+    }
+    const topicResult = await env.DB.prepare(
+      `SELECT t.id, t.title, t.question_count, t.sort_order,
+              s.id AS section_id, s.section_code, s.title AS section_title,
+              s.sort_order AS section_sort_order, s.question_count AS section_question_count,
+              s.pass_percent
+         FROM exam_blueprint_topics t
+         JOIN exam_blueprint_sections s ON s.id = t.section_id
+        WHERE s.blueprint_id = ?
+        ORDER BY s.sort_order, t.sort_order`
+    ).bind(blueprint.id).all();
+    blueprintTopics = topicResult.results || [];
+    const totalAllocation = blueprintTopics.reduce((sum, topic) => sum + Number(topic.question_count), 0);
+    if (blueprintTopics.length !== 20 || totalAllocation !== 100) {
+      return fail("BLUEPRINT_CONFIGURATION_INVALID", "Blueprint ต้องมี 20 หัวข้อ รวม 100 ข้อ", 409);
+    }
+    const shortages = [];
+    for (const topic of blueprintTopics) {
+      const selected = await env.DB.prepare(
+        `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction,
+                q.choices, q.difficulty, q.subcategory_id, sc.name AS subject_name,
+                sg.name AS subject_group_name, ? AS blueprint_topic_id,
+                ? AS blueprint_section_code, ? AS blueprint_section_title, ? AS blueprint_topic_title
+           FROM question_blueprint_mappings m
+           JOIN questions q ON q.id = m.question_id AND q.is_active = 1
+           LEFT JOIN question_groups qg ON qg.id = q.question_group_id
+           LEFT JOIN subcategories sc ON sc.id = q.subcategory_id AND sc.is_active = 1
+           LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id AND sg.is_active = 1
+          WHERE m.topic_id = ? AND m.status = 'approved'
+          ORDER BY RANDOM()
+          LIMIT ?`
+      ).bind(topic.id, topic.section_code, topic.section_title, topic.title, topic.id,
+             Number(topic.question_count)).all();
+      const topicRows = selected.results || [];
+      if (topicRows.length !== Number(topic.question_count)) {
+        shortages.push({
+          topic_id: topic.id, topic_title: topic.title,
+          required: Number(topic.question_count), available: topicRows.length
+        });
+        continue;
+      }
+      rows.push(...topicRows);
+    }
+    if (shortages.length) {
+      return json({
+        error: "INSUFFICIENT_BLUEPRINT_QUESTIONS",
+        message: "ข้อสอบที่ Admin อนุมัติยังไม่ครบตาม Blueprint จึงยังเริ่มสนามจำลองไม่ได้",
+        shortages
+      }, 422);
+    }
+  } else {    const setFilter = examSetId !== null ? "AND (EXISTS (SELECT 1 FROM exam_set_questions esq WHERE esq.exam_set_id = ? AND esq.question_id = q.id) OR q.exam_set_id = ?)" : "";
     const subjectFilter = subcategoryId !== null ? "AND q.subcategory_id = ?" : "";
+    const difficultyFilter = difficulty !== null ? "AND q.difficulty = ?" : "";
     const scopeParams = [
-      ...(examSetId !== null ? [examSetId] : []),
-      ...(subcategoryId !== null ? [subcategoryId] : [])
+      ...(examSetId !== null ? [examSetId, examSetId] : []),
+      ...(subcategoryId !== null ? [subcategoryId] : []),
+      ...(difficulty !== null ? [difficulty] : [])
     ];
     const unseen = await env.DB.prepare(
-      `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
+      `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty,
               q.subcategory_id, sc.name AS subject_name,
               sg.name AS subject_group_name
          FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
          LEFT JOIN subcategories sc
            ON sc.id = q.subcategory_id AND sc.is_active = 1
          LEFT JOIN subject_groups sg
            ON sg.id = sc.subject_group_id AND sg.is_active = 1
         WHERE q.exam_year_id = ? AND q.is_active = 1
-          ${setFilter} ${subjectFilter}
+          ${setFilter} ${subjectFilter} ${difficultyFilter}
           AND (q.subcategory_id IS NULL OR sg.id IS NOT NULL)
           AND NOT EXISTS (
             SELECT 1 FROM user_seen_questions seen
@@ -230,16 +244,18 @@ async function startAttempt(request, env) {
         ? `AND q.id NOT IN (${selectedIds.map(() => "?").join(",")})`
         : "";
       const fallback = await env.DB.prepare(
-        `SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty,
+        `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.difficulty,
                 q.subcategory_id, sc.name AS subject_name,
                 sg.name AS subject_group_name
            FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
            LEFT JOIN subcategories sc
              ON sc.id = q.subcategory_id AND sc.is_active = 1
            LEFT JOIN subject_groups sg
              ON sg.id = sc.subject_group_id AND sg.is_active = 1
           WHERE q.exam_year_id = ? AND q.is_active = 1
-            ${setFilter} ${subjectFilter}
+            ${setFilter} ${subjectFilter} ${difficultyFilter}
             AND (q.subcategory_id IS NULL OR sg.id IS NOT NULL)
             ${exclusion}
           ORDER BY RANDOM()
@@ -272,6 +288,17 @@ async function startAttempt(request, env) {
     attemptId, auth.session.profile_id, examYearId, examSetId, questionCount, mode,
     JSON.stringify(questionIds), timeLimitSeconds, timeLimitSeconds, timeLimitSeconds
   ).run();
+  if (mode === "full_simulation") {
+    let position = 1;
+    const snapshotUpdates = blueprintTopics.map(topic => {
+      const first = position;
+      position += Number(topic.question_count);
+      return env.DB.prepare(
+        "UPDATE exam_attempt_questions SET topic_id = ?, section_code = ? WHERE user_attempt_id = ? AND position >= ? AND position < ?"
+      ).bind(topic.id, topic.section_code, attemptId, first, position);
+    });
+    await env.DB.batch(snapshotUpdates);
+  }
   const timing = await env.DB.prepare(
     "SELECT started_at, deadline_at FROM user_attempts WHERE id = ? AND user_id = ?"
   ).bind(attemptId, auth.session.profile_id).first();
@@ -294,11 +321,15 @@ async function startAttempt(request, env) {
         id: row.id,
         question_text: row.question_text,
         passage: row.passage ?? null,
+        passage_title: row.passage_title ?? null,
+        group_instruction: row.group_instruction ?? null,
         choices: parseChoices(row.choices),
         difficulty: row.difficulty ?? null,
         subcategory_id: row.subcategory_id ?? null,
         subject_name: row.subject_name ?? null,
-        subject_group_name: row.subject_group_name ?? null
+        subject_group_name: row.subject_group_name ?? null,
+        blueprint_topic_title: row.blueprint_topic_title ?? null,
+        blueprint_section_title: row.blueprint_section_title ?? null
       }))
     }
   }, 201);
@@ -320,16 +351,22 @@ async function loadResult(env, attempt) {
   if (!ids) throw new Error("ATTEMPT_QUESTION_SNAPSHOT_INVALID");
   const placeholders = ids.map(() => "?").join(",");
   const result = await env.DB.prepare(
-    `SELECT q.id, q.question_text, q.passage, q.choices, q.correct_index,
+    `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+                qg.passage_title AS passage_title, qg.instruction_text AS group_instruction, q.choices, q.correct_index,
             q.explanation, q.difficulty, q.subcategory_id,
-            sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index
+            sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index,
+            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code,
+            bt.title AS blueprint_topic_title
        FROM questions q
+         LEFT JOIN question_groups qg ON qg.id = q.question_group_id
        LEFT JOIN subcategories sc ON sc.id = q.subcategory_id
        LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id
        LEFT JOIN user_answers ua
          ON ua.attempt_id = ? AND ua.question_id = q.id
+       LEFT JOIN exam_attempt_questions eaq
+         ON eaq.user_attempt_id = ? AND eaq.question_id = q.id
       WHERE q.id IN (${placeholders})`
-  ).bind(attempt.id, ...ids).all();
+  ).bind(attempt.id, attempt.id, ...ids).all();
 
   const byId = new Map((result.results || []).map(row => [row.id, row]));
   const questions = ids.map(id => {
@@ -339,6 +376,8 @@ async function loadResult(env, attempt) {
       id: row.id,
       question_text: row.question_text,
       passage: row.passage ?? null,
+      passage_title: row.passage_title ?? null,
+      group_instruction: row.group_instruction ?? null,
       choices: parseChoices(row.choices),
       selected_index: row.selected_index ?? null,
       correct_index: row.correct_index,
@@ -347,16 +386,43 @@ async function loadResult(env, attempt) {
       difficulty: row.difficulty ?? null,
       subcategory_id: row.subcategory_id ?? null,
       subject_name: row.subject_name ?? null,
-      subject_group_name: row.subject_group_name ?? null
+      subject_group_name: row.subject_group_name ?? null,
+      blueprint_topic_id: row.blueprint_topic_id ?? null,
+      blueprint_section_code: row.blueprint_section_code ?? null
     };
   }).filter(Boolean);
 
   const score = Number(attempt.score || 0);
   const total = Number(attempt.question_count);
+  let sectionResults = [];
+  let passed = null;
+  if (attempt.mode === "full_simulation") {
+    const sectionConfig = await env.DB.prepare(
+      `SELECT id, section_code, title, question_count, pass_percent, sort_order
+         FROM exam_blueprint_sections
+        WHERE blueprint_id = ?
+        ORDER BY sort_order`
+    ).bind("kpor-gpa3-100-v1").all();
+    sectionResults = (sectionConfig.results || []).map(section => {
+      const sectionQuestions = questions.filter(q => q.blueprint_section_code === section.section_code);
+      const sectionScore = sectionQuestions.filter(q => q.is_correct).length;
+      const requiredScore = Math.ceil(Number(section.question_count) * Number(section.pass_percent) / 100);
+      return {
+        section_code: section.section_code, title: section.title,
+        score: sectionScore, total: Number(section.question_count),
+        pass_percent: Number(section.pass_percent), required_score: requiredScore,
+        passed: sectionScore >= requiredScore
+      };
+    });
+    passed = sectionResults.length === 3 && sectionResults.every(section => section.passed);
+  }
+
   return {
     attempt_id: attempt.id,
     exam_year_id: attempt.exam_year_id,
     mode: attempt.mode,
+    is_passed: passed,
+    sections: sectionResults,
     status: attempt.status,
     time_limit_seconds: attempt.time_limit_seconds ?? null,
     deadline_at: attempt.deadline_at ?? null,
@@ -563,13 +629,21 @@ async function resumeAttempt(env, attemptId, profileId) {
   }
   const placeholders = ids.map(() => "?").join(",");
   const result = await env.DB.prepare(
-    "SELECT q.id, q.question_text, q.passage, q.choices, q.difficulty, " +
-    "q.subcategory_id, sc.name AS subject_name, sg.name AS subject_group_name, ua.selected_index " +
-    "FROM questions q LEFT JOIN subcategories sc ON sc.id = q.subcategory_id " +
-    "LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id " +
-    "LEFT JOIN user_answers ua ON ua.attempt_id = ? AND ua.question_id = q.id " +
-    "WHERE q.id IN (" + placeholders + ")"
-  ).bind(attempt.id, ...ids).all();
+    `SELECT q.id, q.question_text, COALESCE(qg.passage_content, q.passage) AS passage,
+            qg.passage_title AS passage_title, qg.instruction_text AS group_instruction,
+            q.choices, q.difficulty, q.subcategory_id, sc.name AS subject_name,
+            sg.name AS subject_group_name, ua.selected_index,
+            eaq.topic_id AS blueprint_topic_id, eaq.section_code AS blueprint_section_code,
+            bt.title AS blueprint_topic_title
+       FROM questions q
+       LEFT JOIN question_groups qg ON qg.id = q.question_group_id
+       LEFT JOIN subcategories sc ON sc.id = q.subcategory_id
+       LEFT JOIN subject_groups sg ON sg.id = sc.subject_group_id
+       LEFT JOIN user_answers ua ON ua.attempt_id = ? AND ua.question_id = q.id
+       LEFT JOIN exam_attempt_questions eaq ON eaq.user_attempt_id = ? AND eaq.question_id = q.id
+       LEFT JOIN exam_blueprint_topics bt ON bt.id = eaq.topic_id
+      WHERE q.id IN (${placeholders})`
+  ).bind(attempt.id, attempt.id, ...ids).all();
   const byId = new Map((result.results || []).map(row => [row.id, row]));
   if (byId.size !== ids.length) {
     return fail("ATTEMPT_QUESTION_MISSING", "ข้อสอบบางข้อไม่พร้อมใช้งานแล้ว", 409);
@@ -595,11 +669,15 @@ async function resumeAttempt(env, attemptId, profileId) {
         id: row.id,
         question_text: row.question_text,
         passage: row.passage ?? null,
+        passage_title: row.passage_title ?? null,
+        group_instruction: row.group_instruction ?? null,
         choices: parseChoices(row.choices),
         difficulty: row.difficulty ?? null,
         subcategory_id: row.subcategory_id ?? null,
         subject_name: row.subject_name ?? null,
         subject_group_name: row.subject_group_name ?? null,
+        blueprint_topic_title: row.blueprint_topic_title ?? null,
+        blueprint_section_code: row.blueprint_section_code ?? null,
         selected_index: row.selected_index ?? null
       };
     })
