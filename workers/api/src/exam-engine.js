@@ -673,6 +673,8 @@ async function resumeAttempt(env, attemptId, profileId) {
         subcategory_id: row.subcategory_id ?? null,
         subject_name: row.subject_name ?? null,
         subject_group_name: row.subject_group_name ?? null,
+        blueprint_topic_title: row.blueprint_topic_id ? (await env.DB.prepare('SELECT title FROM exam_blueprint_topics WHERE id = ?').bind(row.blueprint_topic_id).first())?.title ?? null : null,
+        blueprint_section_code: row.blueprint_section_code ?? null,
         selected_index: row.selected_index ?? null
       };
     })
