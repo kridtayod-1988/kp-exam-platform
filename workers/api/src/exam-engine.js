@@ -264,7 +264,6 @@ async function startAttempt(request, env) {
       rows = [...unseenRows, ...(fallback.results || [])];
     }
   }
-  }
   if (rows.length < questionCount) {
     return fail("INSUFFICIENT_QUESTIONS", `คลังข้อสอบมีข้อสอบที่พร้อมใช้งานเพียง ${rows.length} ข้อ`, 422);
   }
