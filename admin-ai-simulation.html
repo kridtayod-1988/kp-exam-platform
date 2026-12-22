@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#132b4b">
+  <title>Admin AI Generator • KP e-Exam</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <style>
+    body{padding:24px}.admin-wrap{max-width:1200px;margin:0 auto}.admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.admin-grid{display:grid;grid-template-columns:340px 1fr;gap:18px}.admin-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}.admin-card h2{font-size:16px;margin:0 0 12px}.admin-field{display:grid;gap:6px;margin:12px 0}.admin-field label{font-size:11px;font-weight:600}.admin-field input,.admin-field select,.review-card textarea,.review-card select{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:12px}.batch-row{padding:12px;border:1px solid var(--line);border-radius:10px;margin:9px 0}.batch-row h3{font-size:12px;margin:0 0 5px}.batch-row p{font-size:10px;color:var(--muted);margin:3px 0}.review-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.review-card h3{font-size:12px;margin:0 0 8px}.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.review-card textarea{min-height:76px;resize:vertical}.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.status-note{font-size:11px;color:var(--muted);margin:8px 0}.error{color:#b42318}.success{color:#168567}@media(max-width:850px){.admin-grid{grid-template-columns:1fr}.admin-head{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="admin-wrap">
+  <header class="admin-head">
+    <div><div class="eyebrow">KP E-EXAM • ADMIN CONSOLE</div><h1>Admin AI Generator</h1><p class="hint">สร้าง ตรวจสอบ อนุมัติ และเผยแพร่ข้อสอบสำหรับจำลองสนามจริงเท่านั้น</p></div>
+    <a class="btn outline" href="index.html">กลับหน้าแพลตฟอร์ม</a>
+  </header>
+  <div id="auth-message" class="admin-card">กำลังตรวจสอบสิทธิ์ Admin…</div>
+  <div class="admin-grid" id="admin-content" hidden>
+    <section class="admin-card">
+      <h2>สร้างข้อสอบด้วย Gemini</h2>
+      <div class="admin-field"><label for="subject-group">หมวดวิชา</label><select id="subject-group"></select></div>
+      <div class="admin-field"><label for="subcategory">หมวดย่อย</label><select id="subcategory"><option value="">ทุกหมวดย่อยในหมวดนี้</option></select></div>
+      <div class="admin-field"><label for="question-count">จำนวนข้อ (1–40)</label><input id="question-count" type="number" min="1" max="40" value="10"></div>
+      <div class="admin-field"><label for="difficulty">ระดับความยาก</label><select id="difficulty"><option value="mixed">ผสม</option><option value="easy">ง่าย</option><option value="medium">ปานกลาง</option><option value="hard">ยาก</option></select></div>
+      <button class="btn" id="generate-button">สร้างข้อสอบ AI</button>
+      <p id="generate-status" class="status-note">ข้อสอบใหม่จะเริ่มในสถานะรอตรวจสอบ</p>
+      <div class="alert info">Gemini API Key ต้องเก็บเป็น Worker Secret เท่านั้น ห้ามใส่ในหน้านี้</div>
+    </section>
+    <section class="admin-card">
+      <div class="panel-head"><div><h2>ชุดข้อสอบที่สร้าง</h2><p>ตรวจข้อสอบทุกข้อก่อนอนุมัติและเผยแพร่</p></div><button class="btn soft small" id="refresh-batches">รีเฟรช</button></div>
+      <div id="batch-list" class="status-note">กำลังโหลดชุดข้อสอบ…</div>
+      <div id="review-area"></div>
+    </section>
+  </div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/admin-ai-simulation.js"></script>
+</body>
+</html>
