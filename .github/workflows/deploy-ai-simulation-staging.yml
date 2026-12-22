@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin' || github.ref == 'refs/heads/fix/staging-assets-build-order' || github.ref == 'refs/heads/fix/staging-integration-after-deploy' || github.ref == 'refs/heads/fix/staging-workflow-confirmation-feedback')
+    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin' || github.ref == 'refs/heads/fix/staging-assets-build-order' || github.ref == 'refs/heads/fix/staging-integration-after-deploy' || github.ref == 'refs/heads/fix/staging-workflow-confirmation-feedback' || github.ref == 'refs/heads/fix/staging-login-assets')
     runs-on: ubuntu-latest
     steps:
       - name: Require explicit Staging confirmation
@@ -32,7 +32,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           case "$GITHUB_REF" in
-            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin|refs/heads/fix/staging-assets-build-order|refs/heads/fix/staging-integration-after-deploy|refs/heads/fix/staging-workflow-confirmation-feedback) ;;
+            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin|refs/heads/fix/staging-assets-build-order|refs/heads/fix/staging-integration-after-deploy|refs/heads/fix/staging-workflow-confirmation-feedback|refs/heads/fix/staging-login-assets) ;;
             *) echo "::error::This workflow is restricted to the approved Staging branches."; exit 1 ;;
           esac
           if [ -z "$CF_API_TOKEN" ]; then
@@ -77,6 +77,16 @@ jobs:
           node --check workers/api/src/index.js
           node --check workers/api/src/auth.js
 
+      - name: Verify built Staging UI assets before deployment
+        shell: bash
+        run: |
+          test -s workers/api/public/index.html
+          test -s workers/api/public/assets/styles.css
+          test -s workers/api/public/js/config.js
+          grep -q 'assets/styles.css' workers/api/public/index.html
+          grep -q 'auth-ui.js' workers/api/public/index.html
+          echo "Staging API Worker contains the HTML, CSS, and authentication assets."
+
       - name: Deploy API Worker with same-origin Staging UI
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -97,6 +107,23 @@ jobs:
           done
           echo "::error::Staging API did not report a connected D1 database."
           exit 1
+
+      - name: Verify deployed same-origin Staging UI assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin="https://kp-exam-api-staging.kridtayod.workers.dev"
+          page="$(curl --silent --show-error --fail --max-time 15 "$origin/")"
+          printf '%s' "$page" | grep -q 'assets/styles.css'
+          css_file="$(mktemp)"
+          headers_file="$(mktemp)"
+          curl --silent --show-error --fail --max-time 15 -D "$headers_file" "$origin/assets/styles.css" -o "$css_file"
+          grep -qi '^content-type: text/css' "$headers_file"
+          grep -q -- '--navy:' "$css_file"
+          js_headers="$(curl --silent --show-error --fail --max-time 15 -D - -o /dev/null "$origin/js/auth-ui.js")"
+          printf '%s' "$js_headers" | grep -qi '^content-type:.*javascript'
+          rm -f "$css_file" "$headers_file"
+          echo "Staging HTML, stylesheet, and auth JavaScript are served with expected content types."
 
       - name: Deploy frontend Worker to Staging only
         env:
