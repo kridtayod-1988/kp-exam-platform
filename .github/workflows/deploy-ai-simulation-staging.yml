@@ -18,15 +18,21 @@ concurrency:
 
 jobs:
   deploy:
-    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin' || github.ref == 'refs/heads/fix/staging-assets-build-order' || github.ref == 'refs/heads/fix/staging-integration-after-deploy') && inputs.confirm_staging == true
+    if: (github.ref == 'refs/heads/feat/ai-generated-full-simulation' || github.ref == 'refs/heads/fix/staging-auth-same-origin' || github.ref == 'refs/heads/fix/staging-assets-build-order' || github.ref == 'refs/heads/fix/staging-integration-after-deploy' || github.ref == 'refs/heads/fix/staging-workflow-confirmation-feedback')
     runs-on: ubuntu-latest
     steps:
+      - name: Require explicit Staging confirmation
+        if: inputs.confirm_staging != true
+        run: |
+          echo "::error::Staging deployment was not started because confirm_staging was not set to true. Re-run this workflow and tick the Staging confirmation checkbox."
+          exit 1
+
       - name: Verify Staging-only target and credentials
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           case "$GITHUB_REF" in
-            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin|refs/heads/fix/staging-assets-build-order|refs/heads/fix/staging-integration-after-deploy) ;;
+            refs/heads/feat/ai-generated-full-simulation|refs/heads/fix/staging-auth-same-origin|refs/heads/fix/staging-assets-build-order|refs/heads/fix/staging-integration-after-deploy|refs/heads/fix/staging-workflow-confirmation-feedback) ;;
             *) echo "::error::This workflow is restricted to the approved Staging branches."; exit 1 ;;
           esac
           if [ -z "$CF_API_TOKEN" ]; then
