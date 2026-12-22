@@ -9,7 +9,8 @@
   "vars": {
     "APP_ENV": "production",
     "AUTH_ENABLED": "false",
-    "EXAM_ENGINE_ENABLED": "false"
+    "EXAM_ENGINE_ENABLED": "false",
+    "PAYMENTS_ENABLED": "false"
   },
   "d1_databases": [
     {
@@ -25,6 +26,8 @@
       "QUESTION_PREVIEW_ENABLED": "false",
       "AUTH_ENABLED": "true",
       "EXAM_ENGINE_ENABLED": "true",
+      "ADMIN_API_ENABLED": "true",
+      "PAYMENTS_ENABLED": "true",
       "GOOGLE_CLIENT_ID": "796970635035-qds45ap3he066c21l8trk2iiv490fuae.apps.googleusercontent.com",
       "ADMIN_EMAILS": "kridtayod@gmail.com",
       "GOOGLE_REDIRECT_URI": "https://feat-exam-engine-staging-kp-exam-api.kridtayod.workers.dev/auth/google/callback",
