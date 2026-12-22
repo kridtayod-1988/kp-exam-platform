@@ -10,6 +10,13 @@ test("Staging API targets the isolated Staging Worker", () => {
   assert.equal(config.name, "kp-exam-api-staging");
   assert.equal(config.vars?.APP_ENV, "preview");
   assert.equal(config.vars?.AUTH_ENABLED, "true");
+  assert.equal(config.vars?.EXAM_ENGINE_ENABLED, "true");
+  assert.equal(config.vars?.ADMIN_API_ENABLED, "true");
+  assert.equal(config.vars?.AI_SIMULATION_ADMIN_ENABLED, "true");
+  assert.equal(config.vars?.AI_SIMULATION_ENGINE_ENABLED, "true");
+  assert.equal(config.vars?.QUESTION_PREVIEW_ENABLED, "false");
+  assert.equal(config.vars?.GOOGLE_REDIRECT_URI, "https://kp-exam-api-staging.kridtayod.workers.dev/auth/google/callback");
+  assert.equal(config.vars?.AUTH_SUCCESS_REDIRECT, "https://kp-exam-api-staging.kridtayod.workers.dev/");
 });
 
 test("Staging API binds only the approved Staging D1 database", () => {
