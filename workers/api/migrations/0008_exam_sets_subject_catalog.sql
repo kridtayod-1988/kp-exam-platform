@@ -45,8 +45,13 @@ CREATE TABLE IF NOT EXISTS question_import_notes (
   FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE
 );
 
-INSERT OR IGNORE INTO subject_groups (id, name, slug, sort_order, is_active)
-VALUES ('civil-service', 'กฎหมายและความรู้การเป็นข้าราชการที่ดี', 'civil-service', 4, 1);
+-- Seed every parent group before inserting child subcategories.
+-- INSERT OR IGNORE keeps this safe when a group already exists.
+INSERT OR IGNORE INTO subject_groups (id, name, slug, sort_order, is_active) VALUES
+  ('numerical', 'การคิดวิเคราะห์เชิงปริมาณ', 'numerical', 1, 1),
+  ('verbal', 'การคิดวิเคราะห์เชิงภาษา', 'verbal', 2, 1),
+  ('english', 'ภาษาอังกฤษ', 'english', 3, 1),
+  ('civil-service', 'กฎหมายและความรู้การเป็นข้าราชการที่ดี', 'civil-service', 4, 1);
 
 INSERT OR IGNORE INTO subcategories (id, subject_group_id, name, slug, sort_order, is_active) VALUES
   ('numerical-sequences', 'numerical', 'อนุกรมตัวเลข', 'numerical-sequences', 2, 1),
