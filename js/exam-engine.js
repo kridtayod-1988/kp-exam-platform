@@ -47,6 +47,7 @@
       subject: raw.subject_name || raw.subject || '',
       subjectGroup: raw.subject_group_name || '',
       blueprintTopicTitle: raw.blueprint_topic_title || '',
+      blueprintSectionCode: raw.blueprint_section_code || '',
       blueprintSectionTitle: raw.blueprint_section_title || ''
     };
   }
