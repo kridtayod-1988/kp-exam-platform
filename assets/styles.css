@@ -36,3 +36,13 @@
 .nav-item[data-view="workshop"]{background:#1d416c;color:#fff;border:1px solid #426da9}.nav-item[data-view="workshop"] span{color:#9fc0ff}.nav-item[data-view="workshop"].active{background:#2a5183;box-shadow:inset 3px 0 #79a3ff}.quick-grid-two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:700px){.quick-grid-two{grid-template-columns:1fr}}
 
 .nav-item[data-view="category"],.nav-item[data-view="simulation"]{color:#d2def0}.nav-item[data-view="category"] span,.nav-item[data-view="simulation"] span{color:#a9bdd8}.nav-item[data-view="category"].active,.nav-item[data-view="simulation"].active{background:#25466e;color:#fff;box-shadow:inset 3px 0 #79a3ff}
+
+/* Blueprint Mock Exam: keep section and topic groups visually continuous. */
+.exam-section-divider{max-width:900px;margin:20px auto 12px;padding:16px 18px;border-radius:12px;background:var(--blue-light);border-left:4px solid var(--blue);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.exam-section-divider>span{font-size:12px;font-weight:800;color:var(--blue);white-space:nowrap}
+.exam-section-divider>strong{font-size:16px;color:var(--ink)}
+.exam-section-divider>small{margin-left:auto;color:var(--muted);font-size:12px}
+.exam-topic-heading{max-width:900px;margin:14px auto 8px;padding:9px 14px;border-bottom:2px solid var(--line);display:flex;align-items:center;gap:10px}
+.exam-topic-heading>span{font-size:11px;color:var(--muted);white-space:nowrap}
+.exam-topic-heading>strong{font-size:14px;color:var(--ink)}
+@media(max-width:600px){.exam-section-divider>small{margin-left:0;width:100%}.exam-topic-heading{align-items:flex-start;flex-direction:column;gap:3px}}
