@@ -158,6 +158,11 @@
   function renderAttempt(){
     if(!activeAttempt)return;
     const q=activeAttempt.questions[currentQuestionIndex];
+    const previousQuestion=currentQuestionIndex>0?activeAttempt.questions[currentQuestionIndex-1]:null;
+    const isBlueprintAttempt=activeAttempt.mode==='full_simulation';
+    const sectionChanged=isBlueprintAttempt&&q.blueprintSectionTitle&&(!previousQuestion||previousQuestion.blueprintSectionTitle!==q.blueprintSectionTitle);
+    const topicChanged=isBlueprintAttempt&&q.blueprintTopicTitle&&(!previousQuestion||previousQuestion.blueprintTopicTitle!==q.blueprintTopicTitle);
+    const sectionNumber=sectionChanged?currentQuestionIndex+1:null;
     const selected=attemptAnswers[String(q.id)];
     const isPaused=activeAttempt.status==='paused';
     const remaining=isPaused?Number(activeAttempt.remainingSeconds||0):activeAttempt.deadlineAt?Math.max(0,Math.ceil((Date.parse(activeAttempt.deadlineAt)-Date.now())/1000)):null;
@@ -166,6 +171,8 @@
     const saveLabel=autosaveState==='saving'?'กำลังบันทึก…':autosaveState==='pending'?'รอบันทึก…':autosaveState==='error'?'บันทึกไม่สำเร็จ':'บันทึกแล้ว';
     root.innerHTML=`<div class="exam-toolbar"><button class="btn soft small" id="exit-attempt">ออกจากข้อสอบ</button><span class="badge">${modeLabel}</span>${(activeAttempt.mode==='full_simulation'||activeAttempt.mode==='ai_full_simulation')?'<button class="btn soft small" id="toggle-pause-attempt">'+(isPaused?'ทำข้อสอบต่อ':'พักสอบ')+'</button>':''}<span class="exam-progress">ข้อ ${currentQuestionIndex+1} / ${activeAttempt.questions.length}</span><strong id="exam-clock" class="badge">${clock}</strong></div>
       <div class="exam-progress-track"><span style="width:${((currentQuestionIndex+1)/activeAttempt.questions.length)*100}%"></span></div>
+      ${sectionChanged?`<div class="exam-section-divider"><span>ส่วนที่ ${activeAttempt.questions[currentQuestionIndex].blueprintSectionCode==='part-1'?'1':activeAttempt.questions[currentQuestionIndex].blueprintSectionCode==='part-2'?'2':'3'}</span><strong>${esc(q.blueprintSectionTitle)}</strong><small>เริ่มข้อที่ ${sectionNumber}</small></div>`:''}
+      ${topicChanged?`<div class="exam-topic-heading"><span>หัวข้อย่อย</span><strong>${esc(q.blueprintTopicTitle)}</strong></div>`:''}
       <section class="panel exam-panel"><div class="exam-question-meta"><span>${q.blueprintTopicTitle?esc(q.blueprintTopicTitle):q.subjectGroup?esc(q.subjectGroup):q.subject?esc(q.subject):'ข้อสอบ ก.พ.'}</span><span>ข้อที่ ${currentQuestionIndex+1}</span></div>
       ${q.passageTitle?`<h3 class="exam-passage-title">${esc(q.passageTitle)}</h3>`:''}
       ${q.groupInstruction?`<p class="exam-group-instruction">${esc(q.groupInstruction)}</p>`:''}

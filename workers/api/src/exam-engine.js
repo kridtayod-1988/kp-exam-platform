@@ -329,6 +329,7 @@ async function startAttempt(request, env) {
         subject_name: row.subject_name ?? null,
         subject_group_name: row.subject_group_name ?? null,
         blueprint_topic_title: row.blueprint_topic_title ?? null,
+        blueprint_section_code: row.blueprint_section_code ?? null,
         blueprint_section_title: row.blueprint_section_title ?? null
       }))
     }
