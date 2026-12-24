@@ -206,6 +206,20 @@ function makeEndToEndDb() {
     section_order: section.section_order,
     pass_percent: section.pass_percent
   })));
+  bank.push({
+    id: 999, question_text: "RESERVED QUESTION MUST NOT BE SELECTED", passage: null,
+    choices: '["A","B","C","D"]', correct_index: 1, explanation: "Reserved item",
+    difficulty: "medium", subcategory_id: null, source_question_ref: "E2E-RESERVE",
+    topic_id: "topic-1", topic_title: "คณิตศาสตร์", topic_order: 1,
+    section_code: "part-1", section_title: "คณิตศาสตร์และภาษาไทย",
+    section_order: 1, pass_percent: 60, selection_status: "reserve",
+    quality_status: "ready", is_active: 1
+  });
+  for (const row of bank) {
+    if (!row.selection_status) row.selection_status = "available";
+    if (!row.quality_status) row.quality_status = "ready";
+    if (row.is_active == null) row.is_active = 1;
+  }
   let attempt = null;
   let items = [];
   const answers = new Map();
@@ -241,7 +255,7 @@ function makeEndToEndDb() {
           if (sql.includes("FROM practice_questions pq") && sql.includes("m.status = 'approved'")) {
             assert.match(sql, /pq\.selection_status = 'available'/);
             assert.match(sql, /pq\.quality_status IN \('ready','corrected'\)/);
-            return { results: bank.map(x => ({ ...x })) };
+            return { results: bank.filter(x => x.selection_status === "available" && ["ready","corrected"].includes(x.quality_status) && x.is_active === 1).map(x => ({ ...x })) };
           }
           if (sql.includes("FROM practice_attempt_items") && sql.includes("ORDER BY")) {
             if (sql.includes("correct_index_snapshot")) {
@@ -312,6 +326,7 @@ test("end-to-end practice attempt snapshots questions, hides answers, saves answ
   const started = await startResponse.json();
   const attemptId = started.data.attempt.id;
   assert.equal(started.data.questions.length, 10);
+  assert.equal(state.items.some(item => item.practice_question_id === 999), false);
   assert.deepEqual(started.data.questions.map(q => q.section_code), [
     "part-1","part-1","part-1","part-1","part-1",
     "part-2","part-2","part-2",
