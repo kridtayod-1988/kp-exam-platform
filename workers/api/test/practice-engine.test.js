@@ -179,3 +179,182 @@ test("a question section absent from the Blueprint Snapshot is rejected", () => 
     { section_code: "unexpected-section", correct_index_snapshot: 0, selected_index: 0 }
   ]), /ATTEMPT_SECTION_NOT_IN_SNAPSHOT/);
 });
+
+function makeEndToEndDb() {
+  const profileId = "profile-e2e";
+  const csrfHashPromise = digest(CSRF);
+  const sections = [
+    { section_code: "part-1", section_title: "คณิตศาสตร์และภาษาไทย", section_order: 1, section_question_count: 50, pass_percent: 60, topic_id: "topic-1", topic_title: "คณิตศาสตร์", topic_order: 1, target_count: 50 },
+    { section_code: "part-2", section_title: "ภาษาอังกฤษ", section_order: 2, section_question_count: 25, pass_percent: 50, topic_id: "topic-2", topic_title: "ภาษาอังกฤษ", topic_order: 1, target_count: 25 },
+    { section_code: "part-3", section_title: "กฎหมาย", section_order: 3, section_question_count: 25, pass_percent: 60, topic_id: "topic-3", topic_title: "กฎหมาย", topic_order: 1, target_count: 25 }
+  ];
+  const bank = sections.flatMap((section, si) => Array.from({ length: si === 0 ? 5 : si === 1 ? 3 : 2 }, (_, i) => ({
+    id: si * 10 + i + 1,
+    question_text: `Bank question ${si + 1}-${i + 1}`,
+    passage: null,
+    choices: '["A","B","C","D"]',
+    correct_index: 1,
+    explanation: `Bank explanation ${si + 1}-${i + 1}`,
+    difficulty: "medium",
+    subcategory_id: null,
+    source_question_ref: `E2E-${si + 1}-${i + 1}`,
+    topic_id: section.topic_id,
+    topic_title: section.topic_title,
+    topic_order: section.topic_order,
+    section_code: section.section_code,
+    section_title: section.section_title,
+    section_order: section.section_order,
+    pass_percent: section.pass_percent
+  })));
+  let attempt = null;
+  let items = [];
+  const answers = new Map();
+  let nextItemId = 1;
+  const DB = {
+    async prepare(sql) {
+      const stmt = {
+        sql, args: [],
+        bind(...args) { this.args = args; return this; },
+        async first() {
+          if (sql.includes("FROM auth_sessions s JOIN profiles")) {
+            return { profile_id: profileId, csrf_token_hash: await csrfHashPromise, expires_at: "2099-01-01 00:00:00", email: "user@example.test", display_name: "E2E", picture_url: null, role: "user", is_active: 1 };
+          }
+          if (sql.includes("FROM practice_exam_sets ps") && sql.includes("b.status = 'active'")) {
+            return { id: "practice-set", blueprint_id: "blueprint-e2e", time_limit_seconds: 600, blueprint_title: "Blueprint E2E", total_questions: 100, duration_seconds: 10800, version: 4 };
+          }
+          if (sql.includes("FROM practice_attempts WHERE id = ? AND user_id = ?")) {
+            return attempt && attempt.id === stmt.args[0] && attempt.user_id === stmt.args[1] ? { ...attempt } : null;
+          }
+          if (sql.includes("UPDATE practice_attempts")) {
+            const [score, sectionJson, passed, submittedAt, id, userId] = stmt.args;
+            if (!attempt || attempt.id !== id || attempt.user_id !== userId || attempt.status !== "in_progress") return null;
+            Object.assign(attempt, { status: "submitted", score, section_scores_json: sectionJson, passed, submitted_at: submittedAt });
+            return { id };
+          }
+          return null;
+        },
+        async all() {
+          if (sql.includes("FROM exam_blueprint_sections s") && sql.includes("JOIN exam_blueprint_topics t")) {
+            return { results: sections.map(x => ({ ...x })) };
+          }
+          if (sql.includes("FROM practice_questions pq") && sql.includes("m.status = 'approved'")) {
+            assert.match(sql, /pq\.selection_status = 'available'/);
+            assert.match(sql, /pq\.quality_status IN \('ready','corrected'\)/);
+            return { results: bank.map(x => ({ ...x })) };
+          }
+          if (sql.includes("FROM practice_attempt_items") && sql.includes("WHERE attempt_id = ?") && sql.includes("ORDER BY position")) {
+            if (sql.includes("correct_index_snapshot")) {
+              return { results: items.map(item => ({ ...item, selected_index: answers.get(item.id) ?? null })) };
+            }
+            return { results: items.map(({ id, position, section_code, section_title_snapshot, topic_id, topic_title_snapshot, question_text_snapshot, passage_content_snapshot, choices_snapshot, difficulty_snapshot }) => ({ id, position, section_code, section_title_snapshot, topic_id, topic_title_snapshot, question_text_snapshot, passage_content_snapshot, choices_snapshot, difficulty_snapshot })) };
+          }
+          if (sql.includes("json_array_length(choices_snapshot)")) {
+            const ids = stmt.args.slice(1);
+            return { results: items.filter(item => ids.includes(item.id)).map(item => ({ id: item.id, choice_count: 4 })) };
+          }
+          return { results: [] };
+        }
+      };
+      return stmt;
+    },
+    async batch(statements) {
+      for (const stmt of statements) {
+        const a = stmt.args;
+        if (stmt.sql.includes("INSERT INTO practice_attempts")) {
+          attempt = {
+            id: a[0], user_id: a[1], practice_exam_set_id: a[2], blueprint_id: a[3],
+            blueprint_version: a[4], blueprint_snapshot_json: a[5], question_count: a[6],
+            mode: a[7], status: "in_progress", started_at: "2026-12-25T00:00:00.000Z",
+            submitted_at: null, time_limit_seconds: a[8], score: null, section_scores_json: null, passed: null
+          };
+        } else if (stmt.sql.includes("INSERT INTO practice_attempt_items")) {
+          items.push({
+            id: nextItemId++, attempt_id: a[0], source_type: "practice", practice_question_id: a[1],
+            position: a[2], section_code: a[3], section_title_snapshot: a[4], section_sort_order: a[5],
+            topic_id: a[6], topic_title_snapshot: a[7], topic_sort_order: a[8], topic_position: a[9],
+            question_text_snapshot: a[10], passage_content_snapshot: a[11], choices_snapshot: a[12],
+            correct_index_snapshot: a[13], explanation_snapshot: a[14], difficulty_snapshot: a[15],
+            subcategory_id_snapshot: a[16], subject_name_snapshot: a[17], source_ref_snapshot: a[18]
+          });
+        } else if (stmt.sql.includes("INSERT INTO practice_attempt_answers")) {
+          answers.set(a[0], a[1]);
+        }
+      }
+      return [];
+    }
+  };
+  return { DB, get attempt() { return attempt; }, get items() { return items; }, answers };
+}
+
+function e2eRequest(path, { method = "GET", body } = {}) {
+  return new Request("https://api.example.test" + path, {
+    method,
+    headers: {
+      Origin: ORIGIN,
+      Cookie: `__Host-kp_session=session-token; __Host-kp_csrf=${CSRF}`,
+      "X-CSRF-Token": CSRF,
+      ...(body ? { "Content-Type": "application/json" } : {})
+    },
+    ...(body ? { body: JSON.stringify(body) } : {})
+  });
+}
+
+test("end-to-end practice attempt snapshots questions, hides answers, saves answers and submits section scores", async () => {
+  const state = makeEndToEndDb();
+  const env = await envFor(state.DB);
+  const startReq = e2eRequest("/api/practice/attempts", {
+    method: "POST",
+    body: { practice_exam_set_id: "practice-set", question_count: 10, mode: "practice" }
+  });
+  const startResponse = await handlePracticeEngine(startReq, env, new URL(startReq.url));
+  assert.equal(startResponse.status, 201);
+  const started = await startResponse.json();
+  const attemptId = started.data.attempt.id;
+  assert.equal(started.data.questions.length, 10);
+  assert.deepEqual(started.data.questions.map(q => q.section_code), [
+    "part-1","part-1","part-1","part-1","part-1",
+    "part-2","part-2","part-2",
+    "part-3","part-3"
+  ]);
+  assert.equal(started.data.questions.some(q => "correct_index" in q || "explanation" in q), false);
+
+  // Simulate later edits to the source bank: the attempt continues to use its original snapshots.
+  state.items[0].question_text_snapshot = "Immutable snapshot question";
+  const readReq = e2eRequest(`/api/practice/attempts/${attemptId}`);
+  const readResponse = await handlePracticeEngine(readReq, env, new URL(readReq.url));
+  const readBody = await readResponse.json();
+  assert.equal(readBody.data.questions[0].question_text, "Immutable snapshot question");
+  assert.equal(readBody.data.questions.some(q => "correct_index" in q || "explanation" in q), false);
+
+  const answerRows = state.items.map((item, index) => ({
+    attempt_item_id: item.id,
+    selected_index: item.section_code === "part-3" && index === 9 ? 0 : 1
+  }));
+  const answerReq = e2eRequest(`/api/practice/attempts/${attemptId}/answers`, {
+    method: "POST", body: { answers: answerRows }
+  });
+  const answerResponse = await handlePracticeEngine(answerReq, env, new URL(answerReq.url));
+  assert.equal(answerResponse.status, 200);
+  assert.equal((await answerResponse.json()).data.saved_count, 10);
+
+  const submitReq = e2eRequest(`/api/practice/attempts/${attemptId}/submit`, { method: "POST", body: {} });
+  const submitResponse = await handlePracticeEngine(submitReq, env, new URL(submitReq.url));
+  assert.equal(submitResponse.status, 200);
+  const submitted = (await submitResponse.json()).data.result;
+  assert.equal(submitted.status, "submitted");
+  assert.equal(submitted.score, 9);
+  assert.equal(submitted.total, 10);
+  assert.equal(submitted.passed, false);
+  assert.deepEqual(submitted.section_scores.map(s => [s.section_code, s.correct, s.total, s.passed]), [
+    ["part-1", 5, 5, true],
+    ["part-2", 3, 3, true],
+    ["part-3", 1, 2, false]
+  ]);
+  assert.equal(submitted.questions[0].correct_index, 1);
+  assert.equal(submitted.questions[0].explanation, "Bank explanation 1-1");
+
+  const resultReq = e2eRequest(`/api/practice/attempts/${attemptId}/result`);
+  const resultResponse = await handlePracticeEngine(resultReq, env, new URL(resultReq.url));
+  assert.equal(resultResponse.status, 200);
+  assert.equal((await resultResponse.json()).data.result.score, 9);
+});
