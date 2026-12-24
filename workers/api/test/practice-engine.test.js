@@ -242,7 +242,7 @@ function makeEndToEndDb() {
             assert.match(sql, /pq\.quality_status IN \('ready','corrected'\)/);
             return { results: bank.map(x => ({ ...x })) };
           }
-          if (sql.includes("FROM practice_attempt_items") && sql.includes("WHERE attempt_id = ?") && sql.includes("ORDER BY position")) {
+          if (sql.includes("FROM practice_attempt_items") && sql.includes("ORDER BY")) {
             if (sql.includes("correct_index_snapshot")) {
               return { results: items.map(item => ({ ...item, selected_index: answers.get(item.id) ?? null })) };
             }
