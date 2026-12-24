@@ -411,6 +411,40 @@ async function loadPracticeResult(env, attempt) {
   };
 }
 
+export function calculatePracticeScore(snapshot, rows) {
+  if (!snapshot || !Array.isArray(snapshot.sections) || !snapshot.sections.length) {
+    throw new Error("BLUEPRINT_SNAPSHOT_INVALID");
+  }
+  const sections = new Map(snapshot.sections.map(section => [section.section_code, {
+    section_code: section.section_code,
+    section_title: section.title,
+    total: 0,
+    correct: 0,
+    pass_percent: Number(section.pass_percent)
+  }]));
+  let score = 0;
+  for (const row of rows) {
+    const section = sections.get(row.section_code);
+    if (!section) throw new Error("ATTEMPT_SECTION_NOT_IN_SNAPSHOT");
+    section.total += 1;
+    if (row.selected_index != null && Number(row.selected_index) === Number(row.correct_index_snapshot)) {
+      section.correct += 1;
+      score += 1;
+    }
+  }
+  const sectionScores = [...sections.values()].map(section => ({
+    ...section,
+    percentage: section.total ? Math.round(section.correct / section.total * 10000) / 100 : 0,
+    passed: section.total > 0 && section.correct / section.total * 100 >= section.pass_percent
+  }));
+  return {
+    score,
+    total: rows.length,
+    passed: rows.length > 0 && sectionScores.every(section => section.passed),
+    section_scores: sectionScores
+  };
+}
+
 async function submitAttempt(request, env, attemptId, profileId) {
   if (!ATTEMPT_ID.test(attemptId)) return fail("INVALID_ATTEMPT_ID", "รหัสการสอบไม่ถูกต้อง", 400);
   const attempt = await loadOwnedAttempt(env, attemptId, profileId);
@@ -418,38 +452,28 @@ async function submitAttempt(request, env, attemptId, profileId) {
   if (attempt.status === "submitted") return json({ data: { result: await loadPracticeResult(env, attempt) } });
   if (attempt.status !== "in_progress") return fail("ATTEMPT_NOT_ACTIVE", "การสอบนี้ไม่สามารถส่งคำตอบได้", 409);
 
+  let blueprintSnapshot;
+  try {
+    blueprintSnapshot = JSON.parse(attempt.blueprint_snapshot_json || "{}");
+  } catch {
+    return fail("BLUEPRINT_SNAPSHOT_INVALID", "ข้อมูล Blueprint Snapshot ไม่ถูกต้อง", 409);
+  }
   const rows = await env.DB.prepare(
-    `SELECT i.id, i.section_code, i.correct_index_snapshot,
-            s.pass_percent, a.selected_index
+    `SELECT i.id, i.section_code, i.correct_index_snapshot, a.selected_index
        FROM practice_attempt_items i
-       JOIN exam_blueprint_sections s
-         ON s.blueprint_id = ? AND s.section_code = i.section_code
        LEFT JOIN practice_attempt_answers a ON a.attempt_item_id = i.id
       WHERE i.attempt_id = ? ORDER BY i.position`
-  ).bind(attempt.blueprint_id, attemptId).all();
-  const sectionMap = new Map();
-  let score = 0;
-  for (const row of rows.results || []) {
-    const key = row.section_code;
-    if (!sectionMap.has(key)) sectionMap.set(key, {
-      section_code: key, total: 0, correct: 0, pass_percent: Number(row.pass_percent)
-    });
-    const section = sectionMap.get(key);
-    section.total += 1;
-    if (row.selected_index != null && Number(row.selected_index) === Number(row.correct_index_snapshot)) {
-      section.correct += 1;
-      score += 1;
-    }
-  }
+  ).bind(attemptId).all();
   if (rows.results?.length !== Number(attempt.question_count)) {
     return fail("ATTEMPT_SNAPSHOT_INVALID", "จำนวนข้อสอบใน Snapshot ไม่ตรงกับ Attempt", 409);
   }
-  const sectionScores = [...sectionMap.values()].map(section => ({
-    ...section,
-    percentage: section.total ? Math.round(section.correct / section.total * 10000) / 100 : 0,
-    passed: section.total > 0 && section.correct / section.total * 100 >= section.pass_percent
-  }));
-  const passed = sectionScores.length > 0 && sectionScores.every(section => section.passed);
+
+  let result;
+  try {
+    result = calculatePracticeScore(blueprintSnapshot, rows.results || []);
+  } catch {
+    return fail("BLUEPRINT_SNAPSHOT_INVALID", "ข้อมูล Blueprint Snapshot ไม่สอดคล้องกับข้อสอบ", 409);
+  }
   const submittedAt = new Date().toISOString();
   const update = await env.DB.prepare(
     `UPDATE practice_attempts
@@ -457,7 +481,10 @@ async function submitAttempt(request, env, attemptId, profileId) {
             passed = ?, submitted_at = ?
       WHERE id = ? AND user_id = ? AND status = 'in_progress'
       RETURNING id`
-  ).bind(score, JSON.stringify(sectionScores), passed ? 1 : 0, submittedAt, attemptId, profileId).first();
+  ).bind(
+    result.score, JSON.stringify(result.section_scores), result.passed ? 1 : 0,
+    submittedAt, attemptId, profileId
+  ).first();
   if (!update) {
     const latest = await loadOwnedAttempt(env, attemptId, profileId);
     if (latest?.status === "submitted") return json({ data: { result: await loadPracticeResult(env, latest) } });
