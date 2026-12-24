@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { handlePracticeEngine } from "../src/practice-engine.js";
+import { handlePracticeEngine, calculatePracticeScore } from "../src/practice-engine.js";
 
 const ORIGIN = "https://frontend.example";
 const CSRF = "practice-csrf-token";
@@ -115,4 +115,67 @@ test("the selector explicitly requires approved, ready, active, available questi
   assert.match(code, /pq\.is_active = 1/);
   assert.match(code, /correct_index_snapshot/);
   assert.match(code, /explanation_snapshot/);
+});
+
+const blueprintSnapshotForScoring = {
+  id: "blueprint-test",
+  version: 1,
+  sections: [
+    { section_code: "part-1", title: "คณิตศาสตร์และภาษาไทย", pass_percent: 60 },
+    { section_code: "part-2", title: "ภาษาอังกฤษ", pass_percent: 50 },
+    { section_code: "part-3", title: "กฎหมาย", pass_percent: 60 }
+  ]
+};
+
+test("scoring applies the three thresholds stored in the immutable Blueprint Snapshot", () => {
+  const rows = [
+    { section_code: "part-1", correct_index_snapshot: 1, selected_index: 1 },
+    { section_code: "part-1", correct_index_snapshot: 1, selected_index: 1 },
+    { section_code: "part-1", correct_index_snapshot: 2, selected_index: 2 },
+    { section_code: "part-1", correct_index_snapshot: 0, selected_index: 3 },
+    { section_code: "part-1", correct_index_snapshot: 0, selected_index: null },
+    { section_code: "part-2", correct_index_snapshot: 2, selected_index: 2 },
+    { section_code: "part-2", correct_index_snapshot: 0, selected_index: null },
+    { section_code: "part-3", correct_index_snapshot: 3, selected_index: 3 },
+    { section_code: "part-3", correct_index_snapshot: 1, selected_index: 0 }
+  ];
+  const result = calculatePracticeScore(blueprintSnapshotForScoring, rows);
+  assert.equal(result.score, 5);
+  assert.equal(result.total, 9);
+  assert.deepEqual(result.section_scores.map(s => [s.section_code, s.correct, s.total, s.pass_percent, s.passed]), [
+    ["part-1", 3, 5, 60, true],
+    ["part-2", 1, 2, 50, true],
+    ["part-3", 1, 2, 60, false]
+  ]);
+  assert.equal(result.passed, false);
+});
+
+test("every Blueprint section must pass; an omitted section cannot be silently ignored", () => {
+  const result = calculatePracticeScore(blueprintSnapshotForScoring, [
+    { section_code: "part-1", correct_index_snapshot: 0, selected_index: 0 },
+    { section_code: "part-2", correct_index_snapshot: 0, selected_index: 0 }
+  ]);
+  assert.equal(result.section_scores.length, 3);
+  assert.equal(result.section_scores[2].total, 0);
+  assert.equal(result.section_scores[2].passed, false);
+  assert.equal(result.passed, false);
+});
+
+test("scoring uses the attempt snapshot even if live Blueprint thresholds later change", () => {
+  const snapshot = structuredClone(blueprintSnapshotForScoring);
+  const original = JSON.stringify(snapshot);
+  const rows = [
+    { section_code: "part-1", correct_index_snapshot: 0, selected_index: 0 },
+    { section_code: "part-2", correct_index_snapshot: 0, selected_index: 0 },
+    { section_code: "part-3", correct_index_snapshot: 0, selected_index: 0 }
+  ];
+  const result = calculatePracticeScore(snapshot, rows);
+  assert.equal(result.passed, true);
+  assert.equal(JSON.stringify(snapshot), original);
+});
+
+test("a question section absent from the Blueprint Snapshot is rejected", () => {
+  assert.throws(() => calculatePracticeScore(blueprintSnapshotForScoring, [
+    { section_code: "unexpected-section", correct_index_snapshot: 0, selected_index: 0 }
+  ]), /ATTEMPT_SECTION_NOT_IN_SNAPSHOT/);
 });
