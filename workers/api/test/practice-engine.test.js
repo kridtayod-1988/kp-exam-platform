@@ -211,7 +211,8 @@ function makeEndToEndDb() {
   const answers = new Map();
   let nextItemId = 1;
   const DB = {
-    async prepare(sql) {
+    async init() {},
+    prepare(sql) {
       const stmt = {
         sql, args: [],
         bind(...args) { this.args = args; return this; },
