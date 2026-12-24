@@ -1,5 +1,6 @@
 import { handleAuth } from "./auth.js";
 import { handleExamEngine } from "./exam-engine.js";
+import { handlePracticeEngine } from "./practice-engine.js";
 import { handleAdmin } from "./admin.js";
 
 const JSON_HEADERS = {
@@ -223,6 +224,16 @@ export default {
         const responseHeaders = new Headers(authResponse.headers);
         for (const [key, value] of Object.entries(headers)) responseHeaders.set(key, value);
         return new Response(authResponse.body, { status: authResponse.status, headers: responseHeaders });
+      }
+    }
+
+    if (url.pathname.startsWith("/api/practice/")) {
+      if (!env.DB) return error("DATABASE_UNAVAILABLE", "D1 binding DB is unavailable", 503, headers);
+      const practiceResponse = await handlePracticeEngine(request, env, url);
+      if (practiceResponse) {
+        const responseHeaders = new Headers(practiceResponse.headers);
+        for (const [key, value] of Object.entries(headers)) responseHeaders.set(key, value);
+        return new Response(practiceResponse.body, { status: practiceResponse.status, headers: responseHeaders });
       }
     }
 
