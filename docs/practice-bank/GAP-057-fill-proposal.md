@@ -503,7 +503,7 @@ The State Administration Act candidates can be tied to the following provisions 
 - `990088`: section 53, composition of the provincial committee. The listed members include the governor, one deputy governor, provincial clerk, provincial public prosecutor, provincial police commander, heads of provincial departments, and provincial office head; a provincial chief judge is not listed. The item should retain the exact wording “ผู้พิพากษาหัวหน้าศาลจังหวัด” and answer index 3.
 - `990090`: section 52, establishing, abolishing, or changing a province requires an Act. Answer index 3 is supported.
 - `990117`: section 52 gives a province juristic-person status; section 7 lists central-government entities with that status. The district is not included in either list and is not a juristic person under this Act. Answer index 2 is supported.
-- `990141`: section 18 should be checked against the exact current wording before final acceptance. The source row's proposed structure (สำนักงานรัฐมนตรี, สำนักงานปลัดกระทรวง, and departments) is consistent with the Act's ministry structure, but the item remains pending a final line-level citation and wording check.
+- `990141`: section 18 expressly provides the ministry structure as (1) Office of the Minister, (2) Office of the Permanent Secretary, and (3) departments or equivalent named units. Answer index 0 is supported. The source-derived text shows section 18, but the consolidated text still needs current-official-version confirmation.
 
 The Ethical Standards Act source record and an official public-sector agency's reproduction of section 5 support these points:
 - `990131`: refusal of a bribe is associated with honesty/integrity under section 5(2). The current answer choice combines honesty with “ความถูกต้องชอบธรรม”; revise it to quote the specific section 5(2) wording to avoid merging multiple standards. Keep as editorial correction pending.
@@ -520,9 +520,17 @@ The State Administration Act page identifies its underlying consolidated text as
 ### 8.4 Updated gate
 - Answer-key corrections and distractor edits: document-only, saved on this proposal branch.
 - `990088`, `990090`, `990117`: provision-level check supported; still subject to latest-consolidated-text sign-off.
-- `990141`: remains pending section 18 exact-text check.
-- `990131`: remains pending answer-choice correction to section 5(2) wording.
+- `990141`: section 18 wording and answer index checked against the Council of State-derived text; latest consolidated-version confirmation remains.
+- `990131`: the item-level source wording has not been embedded in this proposal file; before acceptance, revise its answer choice to quote the specific section 5(2) wording (“ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”) rather than combining separate standards.
 - `990132` and `GAP-NEW-029`: provision-level basis identified; final citation/editorial check remains.
 - `990134`: corrected wording remains pending comparison with exact source row and final section 35 sign-off.
 - Duplicate exclusions `990094` and `GAP-NEW-030` remain in force. No replacement questions have yet been approved.
 - No D1 insert/update, mapping change, Blueprint/Practice Set activation, Feature Flag change, PR, merge, deployment, or Production change was performed.
+
+
+### 8.5 Focused legal wording check
+A further line-level check of the Council of State-derived State Administration Act text confirmed section 18 for `990141`: the ministry is organized as the Office of the Minister, Office of the Permanent Secretary, and departments/equivalent units. The item’s first choice is supported. The source text itself identifies the consolidated base as 8 December 2553, so this does not close the current-version legal gate.
+
+For `990131`, the proposal contains only the candidate reference and review note, not its full choice text. The item should not be marked ready until the source row is revised to use the specific Ethical Standards Act section 5(2) wording (“ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”) and independently checked.
+
+References: State Administration Act section 18, Council of State-derived text: https://lawplayer.com/th/act/ocs-%E0%B8%A30038-1B-0001 ; Ethical Standards Act section 5: https://www.gistda.or.th/th/about/มาตรา-5-กำหนดให้มีมาตรฐานทางจริยธรรม/
