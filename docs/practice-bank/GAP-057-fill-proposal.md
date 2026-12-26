@@ -465,4 +465,23 @@ A read-only screen compared the 27 proposed legacy candidates against all 147 ac
 
 **Updated count impact:** `990094` is removed from the 27-candidate pool, leaving at most 26 legacy candidates. With `GAP-NEW-030` also excluded, the total pool has at most 98 distinct questions (43 existing + up to 26 legacy candidates + up to 29 new drafts) before legal holds, editorial review, and the remaining new-draft-vs-full-legacy duplicate check. Topic `kpor-t18` is now short by one question against its provisional target unless a distinct, eligible item is sourced and reviewed.
 
-The screen used all 147 active legacy questions but did not yet compare all 30 new drafts against the full legacy bank. That remains an explicit open gate. No D1 records or mappings were changed.
+The 27 legacy candidates have now been screened against all 147 active legacy questions. The separate screen of all 30 new drafts against those same 147 legacy questions is recorded in section 7.8. No D1 records or mappings were changed.
+
+### 7.8 New-draft duplicate screen against the full legacy bank — 2026-12-27 (read-only)
+
+All 30 `GAP-NEW` draft stems were screened against all 147 active legacy `questions` rows using character n-gram similarity, followed by manual inspection of the highest-scoring pairs. This is a duplicate-risk screen, not a mathematical guarantee that no semantic overlap exists.
+
+- No direct duplicate was identified between `GAP-NEW-001`–`GAP-NEW-029` and the active legacy bank during this screen.
+- `GAP-NEW-030` remains excluded because the earlier review identified it as substantively duplicating `ADD-027` in the current Practice Bank.
+- Similarity hits that were manually distinguished include `GAP-NEW-003` vs. legacy percentage-calculation items (different data/context), `GAP-NEW-006` vs. sentence-ordering items (different task structure), `GAP-NEW-010` vs. `990032` (formal logical inference vs. passage-based conclusion), and `GAP-NEW-020` vs. `990032` (different passage and evidence question).
+- `GAP-NEW-029` has topical proximity to legacy ethics questions `990129`, `990131`, and `990132`, but asks about equal treatment of comparable applicants rather than political neutrality, refusal of bribery, or the purpose of ethical standards. It remains on legal hold until its exact legal basis is verified.
+
+### 7.9 Reconciled status after review pass 2 and duplicate screens
+
+| Group | Content/logic pass | Revised/correction pending final review | Legal hold | Duplicate/excluded | Total |
+|---|---:|---:|---:|---:|---:|
+| Legacy candidates | 19 | 1 (`990134`) | 6 | 1 (`990094`) | 27 |
+| New drafts | 18 | 10 (`GAP-NEW-011`–`015`, `024`–`028`) | 1 (`GAP-NEW-029`) | 1 (`GAP-NEW-030`) | 30 |
+| **GAP-057** | **37** | **11** | **7** | **2** | **57** |
+
+“Content/logic pass” does not mean legal clearance, final editorial sign-off, import approval, or Blueprint mapping approval. The 10 revised communication questions still need final language review; `990134` needs source-row comparison and final legal sign-off. Six State Administration/Ethical Standards legacy items and `GAP-NEW-029` remain on legal hold. Two duplicates are excluded. The total pool therefore remains short of 100 and is not ready for import or activation.
