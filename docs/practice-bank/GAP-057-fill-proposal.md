@@ -314,10 +314,10 @@ Legal review: verify the current consolidated Penal Code text and ensure the ste
 | kpor-t15 | 2 | 4 | 0 | 6 |
 | kpor-t16 | 1 | 5 | 0 | 6 |
 | kpor-t17 | 1 | 5 | 0 | 6 |
-| kpor-t18 | 0 | 2 | 0 | 2 |
+| kpor-t18 | 0 | 1 | 1 (GAP-NEW-031 draft) | 2 |
 | kpor-t19 | 0 | 2 | 1 | 3 |
-| kpor-t20 | 1 | 0 | 1 | 2 |
-| **Total** | **43** | **27** | **30** | **100** |
+| kpor-t20 | 1 | 0 | 1 (GAP-NEW-032 draft; NEW-030 excluded) | 2 |
+| **Total** | **43** | **26** | **31** | **100** |
 
 **Count caveat:** this table is the original planning model, not a verified final manifest. `GAP-NEW-030` is excluded as a duplicate of `ADD-027`, and legacy candidate `990094` is excluded as a duplicate of active legacy question `990137`. Since `990137` has no approved legacy Blueprint mapping, it cannot currently replace `990094` under the API's selection rules. Until distinct replacements for both excluded items are drafted/reviewed or an eligible mapped alternative is separately approved, the total pool can contain at most 98 distinct questions (43 existing + up to 26 remaining legacy candidates + up to 29 remaining new drafts), even if every other candidate passes. Legal holds and remaining duplicate checks may reduce the usable count further. Do not treat the 100-question total below as approved or available.
 
@@ -534,3 +534,43 @@ A further line-level check of the Council of State-derived State Administration 
 For `990131`, the proposal contains only the candidate reference and review note, not its full choice text. The item should not be marked ready until the source row is revised to use the specific Ethical Standards Act section 5(2) wording (“ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”) and independently checked.
 
 References: State Administration Act section 18, Council of State-derived text: https://lawplayer.com/th/act/ocs-%E0%B8%A30038-1B-0001 ; Ethical Standards Act section 5: https://www.gistda.or.th/th/about/มาตรา-5-กำหนดให้มีมาตรฐานทางจริยธรรม/
+
+
+## 9. Replacement drafts for excluded duplicate slots — 2026-12-27 (proposal only)
+
+Two new original drafts are proposed to replace the two excluded duplicate items. They are not imported, mapped, or approved; their counts are provisional pending editorial review and a fresh duplicate scan.
+
+### kpor-t18 — Tort Liability Act (replacement for excluded LEGACY-990094)
+
+**GAP-NEW-031**  
+เจ้าหน้าที่ของหน่วยงานของรัฐกระทำละเมิดในระหว่างปฏิบัติหน้าที่จนประชาชนได้รับความเสียหาย ตามพระราชบัญญัติความรับผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539 ผู้เสียหายสามารถฟ้องผู้ใดให้รับผิดได้โดยตรง  
+Choices: เจ้าหน้าที่ผู้กระทำละเมิดเท่านั้น / หน่วยงานของรัฐที่เจ้าหน้าที่สังกัด / ผู้บังคับบัญชาของเจ้าหน้าที่เป็นการส่วนตัว / ไม่สามารถฟ้องเรียกค่าสินไหมทดแทนได้  
+Answer: 1  
+Explanation: ตามมาตรา 5 หน่วยงานของรัฐต้องรับผิดต่อผู้เสียหายเมื่อเจ้าหน้าที่กระทำละเมิดในการปฏิบัติหน้าที่ และผู้เสียหายอาจฟ้องหน่วยงานของรัฐได้โดยตรง โดยไม่ฟ้องเจ้าหน้าที่  
+Difficulty: medium  
+Legal reference: Tort Liability Act B.E. 2539, section 5.  
+Review status: draft; verify the wording against the latest official text and perform full-bank duplicate/editorial review. This item tests the injured party's direct defendant, unlike LEGACY-990136, which tests the threshold for recourse against an officer under section 8.
+
+### kpor-t20 — Penal Code, offences relating to official duties (replacement for excluded GAP-NEW-030)
+
+**GAP-NEW-032**  
+เจ้าพนักงานเรียกหรือรับทรัพย์สินหรือประโยชน์อื่นใดโดยมิชอบ เพื่อแลกกับการกระทำหรือไม่กระทำการอย่างหนึ่งในตำแหน่งหน้าที่ แม้การกระทำนั้นจะชอบด้วยหน้าที่หรือไม่ก็ตาม พฤติการณ์นี้ตรงกับประมวลกฎหมายอาญามาตราใด  
+Choices: มาตรา 147 / มาตรา 148 / มาตรา 149 / มาตรา 157  
+Answer: 2  
+Explanation: มาตรา 149 ครอบคลุมการเรียก รับ หรือยอมจะรับทรัพย์สินหรือประโยชน์อื่นใดโดยมิชอบ เพื่อกระทำการหรือไม่กระทำการในตำแหน่ง ไม่ว่าการนั้นจะชอบหรือมิชอบด้วยหน้าที่ ส่วน ADD-027 ทดสอบองค์ประกอบของมาตรา 157 จึงเป็นคนละบทบัญญัติและคนละประเด็นการเรียนรู้  
+Difficulty: medium  
+Legal reference: Penal Code, section 149.  
+Review status: draft; confirm the actor scope in the statutory wording, review the distractors, and perform full-bank duplicate/editorial review before acceptance.
+
+### 9.1 Replacement count reconciliation
+- Excluded `LEGACY-990094` (duplicate of legacy `990137`) and `GAP-NEW-030` (duplicate learning objective of `ADD-027`).
+- Added two draft replacements: `GAP-NEW-031` for section 5 of the Tort Liability Act and `GAP-NEW-032` for section 149 of the Penal Code.
+- The provisional pool returns to a maximum of 100 distinct items: 43 currently eligible + 26 legacy candidates after exclusion + 31 new drafts including the two replacements, with `GAP-NEW-030` excluded.
+- This is a planning count only. The new replacements require duplicate scans against all 147 active legacy questions and all 52 current Practice Bank rows, answer/legal review, and final mapping review. No item is counted as ready solely because it restores the arithmetic total.
+
+Sources:
+- Tort Liability Act section 5: https://lawplayer.com/th/article/ocs-%E0%B8%840068-1B-0001/m-5
+- Penal Code section 149: https://lawplayer.com/th/article/ocs-%E0%B8%9B0006-1D-0003/m-149
+
+### 9.2 No-write gate
+This section is a document-only proposal. Staging D1, question rows, mappings, Blueprint status, Practice Set status, and Feature Flag remain unchanged. No PR, merge, deployment, or Production modification is included.
