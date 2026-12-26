@@ -259,6 +259,7 @@ Difficulty: easy
 **GAP-NEW-027**  
 A: “These files look heavy. Do you need any help?”  
 B: “______”  
+Which response accepts the offer and asks for assistance?  
 Choices: “Thanks. Could you carry the folder on the left while I take these?” / “No, thank you. I have already arranged for someone to help.” / “The files need to be submitted by Friday afternoon.” / “I usually organize documents alphabetically.”  
 Answer: 0  
 Explanation: The response appropriately accepts an offer of assistance.  
@@ -267,7 +268,7 @@ Difficulty: easy
 **GAP-NEW-028**  
 A: “Good morning. May I speak to Ms. Lee?”  
 B: “She's away from her desk at the moment. Which sentence best offers to take a message?”  
-Choices: “Would you like me to ask her to call you back?” / “She is expected to return next week, so please do not call again.” / “I can transfer you to another department without taking your details.” / “Please send the same request to every staff member.”  
+Choices: “Would you like to leave a message for her?” / “She is expected to return next week, so please do not call again.” / “I can transfer you to another department without taking your details.” / “Please send the same request to every staff member.”  
 Answer: 0  
 Explanation: This is a standard and polite way to offer to take a message.  
 Difficulty: easy
@@ -292,7 +293,7 @@ Explanation: ต้องพิจารณาสถานะเจ้าพน�
 Difficulty: medium  
 Legal review: verify the current consolidated Penal Code text and ensure the stem does not overstate the elements.
 
-## 4. Target reconciliation after all 57 pass review and are imported
+## 4. Provisional target reconciliation (not an approved import count)
 
 | Topic | Existing eligible | Legacy candidates | New drafts | Target |
 |---|---:|---:|---:|---:|
@@ -317,6 +318,8 @@ Legal review: verify the current consolidated Penal Code text and ensure the ste
 | kpor-t19 | 0 | 2 | 1 | 3 |
 | kpor-t20 | 1 | 0 | 1 | 2 |
 | **Total** | **43** | **27** | **30** | **100** |
+
+**Count caveat:** this table is the original planning model, not a verified final manifest. `GAP-NEW-030` is now excluded as a duplicate of `ADD-027`; until a distinct replacement question is drafted and reviewed, the proposed pool contains at most 99 distinct items even if every other candidate passes. Legal holds and the incomplete full-bank duplicate scan may reduce the usable count further. Do not treat the 100-question total below as approved or available.
 
 ## 5. Required gates before Staging import
 
@@ -423,7 +426,7 @@ The choices for `GAP-NEW-011`–`GAP-NEW-015` and `GAP-NEW-024`–`GAP-NEW-028` 
 
 ### 7.2 Legacy item 990134 correction
 
-The proposal now explicitly includes the “มีเหตุอันสมควร” condition and the seven-day period counted from the date the official gives the oral order. The Office of the Council of State's explanatory material states that a recipient may request written confirmation with reasonable cause within seven days from the date of the oral order (Administrative Procedure Act, section 35). The revised text is therefore aligned with the official explanation, subject to final comparison with the source row and legal sign-off. [Official Council of State explanation](https://www.ocs.go.th/ocs_website/file/reader/MDM4MDdlMDQ5MDZjMDdhMDdkMDRjMDY5MDM2MDZiMDYzMDY2MDNkMDdlMDM0MDU0MDMzMDUzMDZjMDU0#page=26).
+The proposal now explicitly includes the “มีเหตุอันสมควร” condition and the seven-day period counted from the date the official gives the oral order. The Office of the Council of State's explanatory material states that a recipient may request written confirmation with reasonable cause within seven days from the date of the oral order (Administrative Procedure Act, section 35). The revised text is therefore aligned with the official explanation, subject to final comparison with the source row and legal sign-off. [Official Council of State explanation](https://www.ocs.go.th/ocs_website/file/reader/MDM4MDdlMDQ5MDZjMDdhMDdkMDRjMDY5MDM2MDZiMDYzMDY2MDNkMDdlMDRiMDU0MDMzMDUzMDZjMDU0#page=26).
 
 ### 7.3 Legal-source gate remains open
 
