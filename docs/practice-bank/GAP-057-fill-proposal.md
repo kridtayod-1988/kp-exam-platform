@@ -1,0 +1,330 @@
+# Practice Bank GAP-057 — Staging Proposal
+
+Status: proposal only. No D1 rows, mappings, Blueprint status, Practice Set status, Feature Flag, deployment, or Production data changed by this document.
+
+Branch: `feat/practice-bank-gap-fill-proposal`  
+Base: `feat/practice-bank-reserve-status-staging`  
+Blueprint: `kpor-gpa3-100-v1`  
+Practice Set: `kpor-practice-blueprint-100-v1`
+
+## 1. Reconciliation
+
+The Practice Bank API in PR #44 selects only rows from `practice_questions` with an approved mapping, `quality_status IN ('ready','corrected')`, active status, and `selection_status='available'`. It does not select from the legacy `questions` table. The current practice bank has 43 eligible questions: 23 ADD + 20 GAP.
+
+The remaining 57 slots can be filled with:
+- 27 candidates copied from the legacy bank after final content/legal/duplicate review.
+- 30 newly drafted questions in this proposal.
+
+This split is deliberate: re-use distinct legacy questions where suitable; do not recreate items already represented in the practice bank.
+
+## 2. Legacy candidates for review (27)
+
+These are existing rows in `questions` with approved legacy Blueprint mappings. They are candidates for copying into the separate practice bank, not yet approved for that new use. Preserve source provenance using a stable reference such as `LEGACY-990077`; do not assign a fictitious exam year to the practice-bank copy.
+
+| Topic | Legacy question IDs | Count | Review note |
+|---|---:|---:|---|
+| kpor-t02 คณิตศาสตร์ทั่วไป | 990077 | 1 | Recalculate area equation and answer; distinct from current ADD items. |
+| kpor-t05 อุปมาอุปไมย | 990081, 990083, 990114 | 3 | Recheck relation uniqueness; 990083 has a recorded correction. |
+| kpor-t09 บทความสั้น | 990020, 990032 | 2 | Confirm short-text classification and ensure passage is stored as passage, not embedded only in stem. |
+| kpor-t12 คำศัพท์และสำนวน | 990054, 990057, 990060 | 3 | Basic vocabulary; distinct from ADD-035 and ADD-040. |
+| kpor-t15 พ.ร.บ.ระเบียบบริหารราชการแผ่นดิน | 990088, 990090, 990117, 990141 | 4 | Verify current wording/sections and avoid overlap with ADD-022/023. |
+| kpor-t16 พ.ร.ฎ.บริหารบ้านเมืองที่ดี | 990086, 990096, 990121, 990123, 990124 | 5 | Revalidate each provision against the current consolidated decree before use. |
+| kpor-t17 พ.ร.บ.วิธีปฏิบัติราชการทางปกครอง | 990093, 990126, 990133, 990134, 990138 | 5 | Revalidate current sections and the 7-day written-confirmation item; check the administrative-enforcement item carefully. |
+| kpor-t18 พ.ร.บ.ความรับผิดทางละเมิดของเจ้าหน้าที่ | 990094, 990136 | 2 | Check against sections 8–9 and current amendments. |
+| kpor-t19 พ.ร.บ.มาตรฐานทางจริยธรรม | 990131, 990132 | 2 | Check against section 5 and the current ethical standards framework. |
+| **Total** |  | **27** | No copying/import until the review disposition is recorded. |
+
+## 3. New question drafts (30)
+
+All questions below are original drafts for academic review. Answer indices are zero-based. No row is marked ready or imported by this document.
+
+### kpor-t04 — ตาราง (5 questions)
+
+**GAP-NEW-001**  
+ตารางจำนวนผู้มาติดต่อศูนย์บริการ (คน)
+
+| ศูนย์ | มกราคม | กุมภาพันธ์ | มีนาคม |
+|---|---:|---:|---:|
+| A | 120 | 150 | 180 |
+| B | 100 | 125 | 150 |
+| C | 90 | 120 | 150 |
+| D | 110 | 130 | 140 |
+
+ในเดือนมีนาคมมีผู้มาติดต่อรวมทุกศูนย์กี่คน  
+Choices: 590 คน / 600 คน / 620 คน / 640 คน  
+Answer: 2 (620 คน)  
+Explanation: 180 + 150 + 150 + 140 = 620 คน  
+Difficulty: easy
+
+**GAP-NEW-002**  
+จากตารางเดียวกัน ศูนย์ใดมีจำนวนผู้มาติดต่อในเดือนมกราคมน้อยที่สุด  
+Choices: ศูนย์ A / ศูนย์ B / ศูนย์ C / ศูนย์ D  
+Answer: 2 (ศูนย์ C)  
+Explanation: จำนวนเดือนมกราคมคือ 120, 100, 90 และ 110 ตามลำดับ ค่าน้อยที่สุดคือ 90  
+Difficulty: easy
+
+**GAP-NEW-003**  
+จากตารางเดียวกัน ศูนย์ A มีจำนวนผู้มาติดต่อเพิ่มขึ้นจากเดือนมกราคมถึงเดือนมีนาคมคิดเป็นร้อยละเท่าใด  
+Choices: 25% / 40% / 50% / 60%  
+Answer: 2 (50%)  
+Explanation: เพิ่มขึ้น 180 - 120 = 60 คน; 60 ÷ 120 × 100 = 50%  
+Difficulty: medium
+
+**GAP-NEW-004**  
+จากตารางเดียวกัน ศูนย์ D มีผู้มาติดต่อรวมสามเดือนกี่คน  
+Choices: 360 คน / 370 คน / 380 คน / 390 คน  
+Answer: 2 (380 คน)  
+Explanation: 110 + 130 + 140 = 380 คน  
+Difficulty: easy
+
+**GAP-NEW-005**  
+จากตารางเดียวกัน จำนวนผู้มาติดต่อของศูนย์ B ในเดือนมีนาคมมากกว่าเดือนมกราคมกี่คน  
+Choices: 40 คน / 45 คน / 50 คน / 55 คน  
+Answer: 2 (50 คน)  
+Explanation: 150 - 100 = 50 คน  
+Difficulty: easy
+
+### kpor-t07 — เงื่อนไขภาษา (5 questions)
+
+**GAP-NEW-006**  
+กำหนดให้ A ต้องทำงานก่อน B, C ต้องทำหลัง B และ D ต้องทำก่อน A หากเรียงงานทั้งสี่ตามเงื่อนไข ข้อใดเป็นลำดับที่ถูกต้อง  
+Choices: A-D-B-C / D-A-B-C / D-B-A-C / B-D-A-C  
+Answer: 1 (D-A-B-C)  
+Explanation: D ต้องก่อน A, A ต้องก่อน B และ B ต้องก่อน C จึงได้ D-A-B-C  
+Difficulty: medium
+
+**GAP-NEW-007**  
+บุคคล 4 คน P, Q, R และ S เข้าแถว โดย Q อยู่ก่อน R, S อยู่หลัง R และ P อยู่หลัง S ใครอยู่ท้ายแถว  
+Choices: P / Q / R / S  
+Answer: 0 (P)  
+Explanation: เงื่อนไขบังคับลำดับ Q-R-S-P ดังนั้น P อยู่ท้ายแถว  
+Difficulty: medium
+
+**GAP-NEW-008**  
+หน่วยงานกำหนดตารางงาน 5 วัน วันละหนึ่งงาน ได้แก่ M, N, O, P และ Q โดย O อยู่วันพุธ, M ต้องก่อน O, N ต้องอยู่ถัดจาก M ทันที, P อยู่วันศุกร์ และ Q ไม่อยู่วันจันทร์ งานใดอยู่วันพฤหัสบดี  
+Choices: M / N / O / Q  
+Answer: 3 (Q)  
+Explanation: เมื่อ O อยู่วันพุธและ N อยู่ถัดจาก M ทันทีโดย M ต้องก่อน O จึงได้ M วันจันทร์, N วันอังคาร, O วันพุธ; P วันศุกร์ เหลือ Q วันพฤหัสบดี  
+Difficulty: medium
+
+**GAP-NEW-009**  
+ผลการประเมินของ A สูงกว่า B, C สูงกว่า A และ D ต่ำกว่า B ใครได้ผลประเมินสูงที่สุด  
+Choices: A / B / C / D  
+Answer: 2 (C)  
+Explanation: ลำดับที่ทราบคือ C > A > B > D ดังนั้น C สูงที่สุด  
+Difficulty: easy
+
+**GAP-NEW-010**  
+เจ้าหน้าที่ทุกคนที่ได้รับมอบหมายให้ตรวจเอกสารต้องผ่านการอบรมก่อน มีเจ้าหน้าที่ฝ่ายทะเบียนบางคนได้รับมอบหมายให้ตรวจเอกสาร ข้อใดสรุปได้แน่นอน  
+Choices: เจ้าหน้าที่ฝ่ายทะเบียนทุกคนผ่านการอบรม / เจ้าหน้าที่ฝ่ายทะเบียนบางคนผ่านการอบรม / ไม่มีเจ้าหน้าที่ฝ่ายทะเบียนผ่านการอบรม / ผู้ผ่านการอบรมทุกคนได้รับมอบหมายให้ตรวจเอกสาร  
+Answer: 1 (เจ้าหน้าที่ฝ่ายทะเบียนบางคนผ่านการอบรม)  
+Explanation: เจ้าหน้าที่ฝ่ายทะเบียนกลุ่มที่ได้รับมอบหมายให้ตรวจเอกสารย่อมอยู่ในกลุ่มที่ต้องผ่านการอบรม จึงสรุปได้ว่ามีบางคนผ่านการอบรม  
+Difficulty: medium
+
+### kpor-t08 — ประโยคสนทนาภาษาไทย (5 questions)
+
+**GAP-NEW-011**  
+ประชาชน: “ขอสอบถามว่าต้องยื่นคำร้องขอหนังสือรับรองที่จุดใดครับ”  
+เจ้าหน้าที่ควรตอบอย่างไรจึงเหมาะสมที่สุด  
+Choices: “ไม่ทราบครับ ลองถามคนอื่นดู” / “กรุณาติดต่อประชาสัมพันธ์เพื่อรับคำแนะนำและตรวจสอบเอกสารก่อนยื่นคำร้องครับ” / “ต้องอ่านป้ายเองครับ” / “วันนี้ไม่สะดวกตอบคำถาม”  
+Answer: 1  
+Explanation: เป็นคำตอบสุภาพ ชัดเจน และแนะนำช่องทางที่เหมาะสม  
+Difficulty: easy
+
+**GAP-NEW-012**  
+เพื่อนร่วมงาน: “ขอโทษครับ ผมอาจส่งรายงานช้ากว่ากำหนดเล็กน้อย”  
+ควรตอบอย่างไรเพื่อแก้ปัญหาและรักษาความร่วมมือ  
+Choices: “คุณทำงานช้าเสมอ” / “ไม่ต้องส่งแล้ว” / “ขอบคุณที่แจ้งครับ ขอทราบเวลาที่คาดว่าจะส่งได้ เพื่อปรับแผนงานร่วมกัน” / “เป็นเรื่องของคุณ”  
+Answer: 2  
+Explanation: รับทราบข้อมูลและขอเวลาที่ชัดเจนเพื่อวางแผนร่วมกัน โดยไม่กล่าวโทษ  
+Difficulty: easy
+
+**GAP-NEW-013**  
+ผู้มาติดต่อ: “ผมเตรียมเอกสารมาไม่ครบ จะดำเนินการต่อได้หรือไม่ครับ”  
+เจ้าหน้าที่ควรตอบอย่างไร  
+Choices: “กลับไปก่อน ไม่ต้องถาม” / “กรุณาตรวจรายการเอกสารที่ขาดตามแบบตรวจสอบนี้ หากมีข้อสงสัยผมยินดีอธิบายครับ” / “นำเอกสารอะไรก็ได้มาแทน” / “ให้ผู้อื่นมาติดต่อแทนเท่านั้น”  
+Answer: 1  
+Explanation: ชี้แจงรายการที่ขาดและเปิดโอกาสให้สอบถามตามขั้นตอน  
+Difficulty: easy
+
+**GAP-NEW-014**  
+ผู้รับบริการ: “ผมไม่เข้าใจขั้นตอนในแบบฟอร์มข้อ 3 ครับ”  
+คำตอบใดเหมาะสมที่สุด  
+Choices: “อ่านใหม่ให้ละเอียด” / “ข้ามไปได้เลยทุกกรณี” / “ผมอธิบายขั้นตอนข้อ 3 ให้ครับ หากข้อมูลส่วนใดไม่ตรงกับกรณีของท่าน แจ้งได้เลย” / “กรอกตามที่คิดเอง”  
+Answer: 2  
+Explanation: ให้คำอธิบายอย่างสุภาพและตรวจสอบความเข้าใจของผู้รับบริการ  
+Difficulty: easy
+
+**GAP-NEW-015**  
+หัวหน้างาน: “ช่วยจัดทำสรุปผลการประชุมให้ด้วย” แต่ไม่ได้กำหนดเวลาส่ง  
+ควรตอบอย่างไร  
+Choices: “จะทำเมื่อมีเวลาว่าง” / “ขอทราบกำหนดส่งและรูปแบบสรุปที่ต้องการ เพื่อจัดทำให้ตรงตามความประสงค์ครับ” / “ไม่ใช่หน้าที่ของผม” / “ส่งเมื่อไรก็ได้”  
+Answer: 1  
+Explanation: สอบถามกำหนดเวลาและรูปแบบงานให้ชัดเจนก่อนดำเนินการ  
+Difficulty: easy
+
+### kpor-t09 — บทความสั้น (3 new questions)
+
+**GAP-NEW-016**  
+Passage: “เทศบาลเปิดจุดรับคืนวัสดุรีไซเคิลทุกวันเสาร์ ประชาชนสามารถนำกระดาษ พลาสติก และกระป๋องที่คัดแยกแล้วมาส่งได้ วัสดุที่รวบรวมจะถูกส่งต่อให้ผู้รับซื้อที่ผ่านการคัดเลือก รายได้หลังหักค่าใช้จ่ายนำเข้ากองทุนกิจกรรมสิ่งแวดล้อมของชุมชน”  
+จุดประสงค์หลักของข้อความคืออะไร  
+Choices: แจ้งการปิดตลาดทุกวันเสาร์ / ประชาสัมพันธ์จุดรับคืนวัสดุรีไซเคิลและการนำรายได้ไปใช้ / เชิญชวนให้ซื้อวัสดุใหม่ / แจ้งเพิ่มค่าธรรมเนียมขยะ  
+Answer: 1  
+Explanation: ข้อความกล่าวถึงวัน เวลา ประเภทวัสดุ และการใช้รายได้จากจุดรับคืนวัสดุ  
+Difficulty: easy
+
+**GAP-NEW-017**  
+จากข้อความ GAP-NEW-016 วัสดุที่นำมาส่งควรมีลักษณะอย่างไร  
+Choices: คละรวมกันทั้งหมด / ยังมีเศษอาหารติดอยู่ / คัดแยกประเภทแล้ว / ต้องเป็นวัสดุใหม่เท่านั้น  
+Answer: 2  
+Explanation: ข้อความระบุว่าประชาชนต้องนำวัสดุที่คัดแยกแล้วมาส่ง  
+Difficulty: easy
+
+**GAP-NEW-018**  
+จากข้อความ GAP-NEW-016 รายได้หลังหักค่าใช้จ่ายนำไปใช้เพื่ออะไร  
+Choices: จ่ายเงินปันผลแก่ผู้รับซื้อ / สนับสนุนกิจกรรมสิ่งแวดล้อมของชุมชน / ซื้ออุปกรณ์สำนักงานของเทศบาลเท่านั้น / จัดงานกีฬา  
+Answer: 1  
+Explanation: ระบุชัดว่ารายได้หลังหักค่าใช้จ่ายเข้ากองทุนกิจกรรมสิ่งแวดล้อมของชุมชน  
+Difficulty: easy
+
+### kpor-t10 — บทความยาว (5 questions)
+
+**Passage A — GAP-NEW-PASSAGE-001**  
+“หน่วยงานแห่งหนึ่งเริ่มโครงการปรับปรุงการให้บริการประชาชน โดยสำรวจปัญหาที่ผู้มาติดต่อพบก่อนกำหนดแนวทางแก้ไข ผลสำรวจพบว่าประชาชนจำนวนมากต้องเดินทางมาหลายครั้งเพราะไม่ทราบรายการเอกสารที่ต้องใช้ หน่วยงานจึงจัดทำรายการเอกสารแยกตามประเภทคำขอ เผยแพร่ผ่านเว็บไซต์และติดประกาศ ณ จุดบริการ พร้อมจัดเจ้าหน้าที่ให้คำแนะนำเบื้องต้นในช่วงเวลาที่มีผู้มาติดต่อจำนวนมาก หลังดำเนินโครงการสามเดือน หน่วยงานเปรียบเทียบจำนวนการมาติดต่อซ้ำและรวบรวมข้อเสนอแนะจากประชาชน พบว่าการมาติดต่อซ้ำลดลง แต่ยังมีผู้ใช้บริการบางกลุ่มที่ไม่สะดวกเข้าถึงข้อมูลออนไลน์ หน่วยงานจึงวางแผนเพิ่มช่องทางสอบถามทางโทรศัพท์และจัดทำเอกสารตัวอย่างให้ดู ณ จุดบริการ โดยกำหนดให้มีการประเมินผลต่อเนื่องทุกไตรมาส”
+
+**GAP-NEW-019**  
+เหตุใดหน่วยงานจึงเริ่มจากการสำรวจปัญหาของผู้มาติดต่อ  
+Choices: เพื่อเพิ่มจำนวนเอกสาร / เพื่อกำหนดแนวทางแก้ไขจากปัญหาที่เกิดขึ้นจริง / เพื่อยกเลิกบริการเดิมทั้งหมด / เพื่อจำกัดจำนวนผู้มาติดต่อ  
+Answer: 1  
+Explanation: ผลสำรวจช่วยให้หน่วยงานทราบสาเหตุของการมาติดต่อซ้ำและออกแบบมาตรการให้ตรงปัญหา  
+Difficulty: medium
+
+**GAP-NEW-020**  
+มาตรการใดเป็นการแก้ปัญหาที่ประชาชนไม่ทราบรายการเอกสาร  
+Choices: เพิ่มวันหยุดของหน่วยงาน / จัดทำรายการเอกสารแยกตามประเภทคำขอและเผยแพร่ / ลดเวลารับคำร้องโดยไม่แจ้งขั้นตอน / ให้ประชาชนสอบถามกันเอง  
+Answer: 1  
+Explanation: รายการเอกสารที่แยกตามประเภทคำขอช่วยให้เตรียมเอกสารได้ถูกต้องก่อนเดินทาง  
+Difficulty: medium
+
+**GAP-NEW-021**  
+เหตุใดหน่วยงานจึงเพิ่มช่องทางโทรศัพท์และเอกสารตัวอย่าง ณ จุดบริการ  
+Choices: เพราะต้องการยกเลิกเว็บไซต์ / เพราะประชาชนบางกลุ่มเข้าถึงข้อมูลออนไลน์ไม่สะดวก / เพราะผลประเมินพบว่าการมาติดต่อซ้ำเพิ่มขึ้น / เพราะไม่ต้องการรับข้อเสนอแนะ  
+Answer: 1  
+Explanation: เป็นการเพิ่มช่องทางให้ประชาชนที่ไม่สะดวกใช้อินเทอร์เน็ตเข้าถึงข้อมูลได้  
+Difficulty: medium
+
+**Passage B — GAP-NEW-PASSAGE-002**  
+“สำนักงานแห่งหนึ่งกำหนดมาตรการประหยัดพลังงานหลังพบว่าค่าไฟฟ้าเพิ่มขึ้นต่อเนื่อง มาตรการประกอบด้วยการตรวจสอบเครื่องปรับอากาศตามรอบบำรุงรักษา การตั้งอุณหภูมิในช่วงที่เหมาะสม การปิดไฟและอุปกรณ์เมื่อไม่ใช้งาน และการใช้แสงธรรมชาติในพื้นที่ที่ทำได้ สำนักงานไม่ได้กำหนดให้ลดการใช้พลังงานโดยกระทบต่อความปลอดภัยหรือการให้บริการ แต่ให้แต่ละฝ่ายบันทึกการใช้พลังงานรายเดือนและรายงานปัญหาที่พบ หลังครบหกเดือน คณะทำงานจะเปรียบเทียบข้อมูลก่อนและหลังดำเนินมาตรการ พร้อมรับฟังข้อเสนอแนะจากเจ้าหน้าที่ เพื่อปรับแนวทางให้เหมาะกับลักษณะงานของแต่ละฝ่าย”
+
+**GAP-NEW-022**  
+ข้อใดสะท้อนหลักการสำคัญของมาตรการประหยัดพลังงานในข้อความ  
+Choices: ลดพลังงานโดยไม่คำนึงถึงผลกระทบ / ปรับการใช้พลังงานอย่างมีข้อมูลและไม่กระทบความปลอดภัยหรือบริการ / ให้ทุกฝ่ายใช้พลังงานเท่ากันทุกกรณี / งดบันทึกข้อมูลเพื่อประหยัดเวลา  
+Answer: 1  
+Explanation: ข้อความเน้นการประหยัดอย่างเหมาะสม มีการบันทึกและประเมินผล โดยไม่ลดทอนความปลอดภัยหรือบริการ  
+Difficulty: medium
+
+**GAP-NEW-023**  
+สำนักงานจะใช้ข้อมูลใดประเมินผลหลังครบหกเดือน  
+Choices: จำนวนผู้มาติดต่อเพียงอย่างเดียว / ข้อมูลการใช้พลังงานก่อนและหลัง พร้อมข้อเสนอแนะของเจ้าหน้าที่ / จำนวนวันลาของเจ้าหน้าที่ / ราคาวัสดุสำนักงาน  
+Answer: 1  
+Explanation: ระบุให้เปรียบเทียบข้อมูลการใช้พลังงานและรับฟังข้อเสนอแนะ  
+Difficulty: easy
+
+### kpor-t11 — ประโยคสนทนาภาษาอังกฤษ (5 questions)
+
+**GAP-NEW-024**  
+A: “Excuse me, how can I get to the meeting room?”  
+B: “______”  
+Choices: “I am meeting yesterday.” / “Go straight and turn left at the reception desk.” / “The meeting was delicious.” / “I don't have a room.”  
+Answer: 1  
+Explanation: The response gives clear directions to the meeting room.  
+Difficulty: easy
+
+**GAP-NEW-025**  
+A: “I'm sorry, I didn't catch what you said.”  
+B: “______”  
+Choices: “Could you say that again, please?” / “I never speak.” / “That's my lunch.” / “You are too late.”  
+Answer: 0  
+Explanation: This is a polite request to repeat the information.  
+Difficulty: easy
+
+**GAP-NEW-026**  
+A: “Would you be available for a meeting at 10 a.m.?”  
+B: “I'm busy then. ______”  
+Choices: “Would 2 p.m. work instead?” / “I don't like meetings yesterday.” / “The office is blue.” / “No one can talk.”  
+Answer: 0  
+Explanation: The speaker politely proposes an alternative time.  
+Difficulty: easy
+
+**GAP-NEW-027**  
+A: “These files look heavy. Do you need any help?”  
+B: “______”  
+Choices: “Yes, please. That would be very helpful.” / “I am a file yesterday.” / “No, the files are speaking.” / “At seven o'clock.”  
+Answer: 0  
+Explanation: The response appropriately accepts an offer of assistance.  
+Difficulty: easy
+
+**GAP-NEW-028**  
+A: “Good morning. May I speak to Ms. Lee?”  
+B: “She's away from her desk at the moment. ______”  
+Choices: “May I take a message?” / “She is a desk.” / “Please call yesterday.” / “I don't know your name yesterday.”  
+Answer: 0  
+Explanation: This is a standard and polite way to offer to take a message.  
+Difficulty: easy
+
+### kpor-t19 — มาตรฐานทางจริยธรรม (1 new question)
+
+**GAP-NEW-029**  
+เจ้าหน้าที่ได้รับมอบหมายให้พิจารณาคำขอจากประชาชนสองรายที่มีคุณสมบัติและข้อเท็จจริงเหมือนกัน เจ้าหน้าที่ควรปฏิบัติอย่างไรให้สอดคล้องกับมาตรฐานทางจริยธรรม  
+Choices: ให้สิทธิแก่ผู้ที่รู้จักเป็นการส่วนตัว / พิจารณาตามหลักเกณฑ์เดียวกันโดยไม่เลือกปฏิบัติ / เร่งรัดเฉพาะผู้ที่ให้ประโยชน์แก่ตน / ปฏิเสธทั้งสองคำขอโดยไม่ตรวจสอบ  
+Answer: 1  
+Explanation: การปฏิบัติหน้าที่ต้องเป็นธรรมและไม่เลือกปฏิบัติโดยไม่เป็นธรรม ทั้งนี้ต้องตรวจถ้อยคำและการอ้างอิงมาตรฐานทางจริยธรรมฉบับที่ใช้บังคับก่อนอนุมัติ  
+Difficulty: medium  
+Legal review: verify against the Ethical Standards Act B.E. 2562, section 5 and applicable agency code.
+
+### kpor-t20 — ประมวลกฎหมายอาญา (ความผิดต่อตำแหน่งหน้าที่) (1 new question)
+
+**GAP-NEW-030**  
+ข้อใดกล่าวได้ถูกต้องที่สุดเกี่ยวกับการพิจารณาความผิดตามประมวลกฎหมายอาญา มาตรา 157  
+Choices: ความผิดพลาดในการทำงานทุกกรณีเป็นความผิดตามมาตรานี้ทันที / ต้องพิจารณาการปฏิบัติหรือละเว้นหน้าที่โดยมิชอบเพื่อให้เกิดความเสียหาย หรือการปฏิบัติหรือละเว้นโดยทุจริตตามองค์ประกอบกฎหมาย / ใช้กับประชาชนทั่วไปทุกคนโดยไม่จำกัดสถานะ / ไม่จำเป็นต้องพิจารณาหน้าที่ของผู้กระทำ  
+Answer: 1  
+Explanation: ต้องพิจารณาสถานะเจ้าพนักงาน หน้าที่ และลักษณะการกระทำตามองค์ประกอบของมาตรา 157 ไม่ใช่ถือว่าความผิดพลาดทุกกรณีเป็นความผิดอาญา  
+Difficulty: medium  
+Legal review: verify the current consolidated Penal Code text and ensure the stem does not overstate the elements.
+
+## 4. Target reconciliation after all 57 pass review and are imported
+
+| Topic | Existing eligible | Legacy candidates | New drafts | Target |
+|---|---:|---:|---:|---:|
+| kpor-t01 | 5 | 0 | 0 | 5 |
+| kpor-t02 | 3 | 1 | 0 | 4 |
+| kpor-t03 | 1 | 0 | 0 | 1 |
+| kpor-t04 | 0 | 0 | 5 | 5 |
+| kpor-t05 | 2 | 3 | 0 | 5 |
+| kpor-t06 | 10 | 0 | 0 | 10 |
+| kpor-t07 | 0 | 0 | 5 | 5 |
+| kpor-t08 | 0 | 0 | 5 | 5 |
+| kpor-t09 | 0 | 2 | 3 | 5 |
+| kpor-t10 | 0 | 0 | 5 | 5 |
+| kpor-t11 | 0 | 0 | 5 | 5 |
+| kpor-t12 | 2 | 3 | 0 | 5 |
+| kpor-t13 | 5 | 0 | 0 | 5 |
+| kpor-t14 | 10 | 0 | 0 | 10 |
+| kpor-t15 | 2 | 4 | 0 | 6 |
+| kpor-t16 | 1 | 5 | 0 | 6 |
+| kpor-t17 | 1 | 5 | 0 | 6 |
+| kpor-t18 | 0 | 2 | 0 | 2 |
+| kpor-t19 | 0 | 2 | 1 | 3 |
+| kpor-t20 | 1 | 0 | 1 | 2 |
+| **Total** | **43** | **27** | **30** | **100** |
+
+## 5. Required gates before Staging import
+
+1. Recalculate every legacy candidate answer and review duplicates against all 52 current practice rows and the rest of the legacy bank.
+2. Verify every law question against the latest consolidated official legal text; do not accept a legacy `approved` mapping as proof that its legal content is current.
+3. Review all 30 new drafts for one unambiguous answer, distractor quality, Thai/English language accuracy, and correct passage association.
+4. Store long passages once per passage group and associate the corresponding questions; do not repeat or fragment a shared passage.
+5. Produce a final manifest with source references, target topic, answer index, explanation, difficulty, duplicate-check result, legal reference, and review status.
+6. Request separate approval before any D1 import or mapping write.
+7. Keep Blueprint and Practice Set in `draft`; keep Feature Flag disabled until the deployed-Staging end-to-end tests pass.
+8. No merge, production change, or deployment is included in this proposal.
