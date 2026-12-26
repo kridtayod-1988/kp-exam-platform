@@ -554,7 +554,7 @@ Review status: draft; verify the wording against the latest official text and pe
 ### kpor-t20 — Penal Code, offences relating to official duties (replacement for excluded GAP-NEW-030)
 
 **GAP-NEW-032**  
-เจ้าพนักงานเรียกหรือรับทรัพย์สินหรือประโยชน์อื่นใดโดยมิชอบ เพื่อแลกกับการกระทำหรือไม่กระทำการอย่างหนึ่งในตำแหน่งหน้าที่ แม้การกระทำนั้นจะชอบด้วยหน้าที่หรือไม่ก็ตาม พฤติการณ์นี้ตรงกับประมวลกฎหมายอาญามาตราใด  
+เจ้าพนักงานเรียกหรือรับทรัพย์สินหรือประโยชน์อื่นใดสำหรับตนเองหรือผู้อื่นโดยมิชอบ เพื่อแลกกับการกระทำหรือไม่กระทำการอย่างหนึ่งในตำแหน่งหน้าที่ แม้การกระทำนั้นจะชอบด้วยหน้าที่หรือไม่ก็ตาม พฤติการณ์นี้ตรงกับประมวลกฎหมายอาญามาตราใด  
 Choices: มาตรา 147 / มาตรา 148 / มาตรา 149 / มาตรา 157  
 Answer: 2  
 Explanation: มาตรา 149 ครอบคลุมการเรียก รับ หรือยอมจะรับทรัพย์สินหรือประโยชน์อื่นใดโดยมิชอบ เพื่อกระทำการหรือไม่กระทำการในตำแหน่ง ไม่ว่าการนั้นจะชอบหรือมิชอบด้วยหน้าที่ ส่วน ADD-027 ทดสอบองค์ประกอบของมาตรา 157 จึงเป็นคนละบทบัญญัติและคนละประเด็นการเรียนรู้  
@@ -566,11 +566,20 @@ Review status: draft; confirm the actor scope in the statutory wording, review t
 - Excluded `LEGACY-990094` (duplicate of legacy `990137`) and `GAP-NEW-030` (duplicate learning objective of `ADD-027`).
 - Added two draft replacements: `GAP-NEW-031` for section 5 of the Tort Liability Act and `GAP-NEW-032` for section 149 of the Penal Code.
 - The provisional pool returns to a maximum of 100 distinct items: 43 currently eligible + 26 legacy candidates after exclusion + 31 new drafts including the two replacements, with `GAP-NEW-030` excluded.
-- This is a planning count only. The new replacements require duplicate scans against all 147 active legacy questions and all 52 current Practice Bank rows, answer/legal review, and final mapping review. No item is counted as ready solely because it restores the arithmetic total.
+- This is a planning count only. A targeted keyword screen of all 147 active legacy questions found only the already-known Tort Liability section 9 items `990094` and `990137` for the terms used in the GAP-NEW-031 check; no legacy row matched the section 149 phrase search for GAP-NEW-032. The same targeted keyword screen returned no matching row among the 52 current Practice Bank questions. This reduces obvious overlap risk but is not a complete semantic duplicate clearance; the two new drafts still require manual full-bank comparison, answer/legal review, and final mapping review. No item is counted as ready solely because it restores the arithmetic total.
 
 Sources:
 - Tort Liability Act section 5: https://lawplayer.com/th/article/ocs-%E0%B8%840068-1B-0001/m-5
-- Penal Code section 149: https://lawplayer.com/th/article/ocs-%E0%B8%9B0006-1D-0003/m-149
+- Penal Code section 149 (source sync shown as 23 September 2569): https://lawplayer.com/th/article/ocs-%E0%B8%9B0006-1D-0003/m-149
 
 ### 9.2 No-write gate
 This section is a document-only proposal. Staging D1, question rows, mappings, Blueprint status, Practice Set status, and Feature Flag remain unchanged. No PR, merge, deployment, or Production modification is included.
+
+
+### 9.3 Targeted duplicate-screen result
+On 27 December 2569, read-only keyword screening was run against all 147 active legacy `questions` rows and all 52 current `practice_questions` rows for the new replacement concepts:
+- The legacy-bank screen returned the already-known section 9 recourse-period items `990094` and `990137` for the Tort Liability query. These do not test section 5's direct-liability rule in `GAP-NEW-031`; `990136` separately tests the section 8 threshold for recourse.
+- The Penal Code search for the section 149/“เรียก รับ” terms returned no legacy-bank match.
+- The equivalent query against all 52 current Practice Bank rows returned no matches.
+
+This is a targeted keyword screen only. It does not establish that every semantic duplicate has been found; keep both replacements in draft pending a manual content-level duplicate review. Read-only queries only; rows written = 0.
