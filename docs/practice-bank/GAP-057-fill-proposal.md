@@ -126,7 +126,7 @@ Difficulty: medium
 **GAP-NEW-011**  
 ประชาชน: “ขอสอบถามว่าต้องยื่นคำร้องขอหนังสือรับรองที่จุดใดครับ”  
 เจ้าหน้าที่ควรตอบอย่างไรจึงเหมาะสมที่สุด  
-Choices: “ไม่ทราบครับ ลองถามคนอื่นดู” / “กรุณาติดต่อประชาสัมพันธ์เพื่อรับคำแนะนำและตรวจสอบเอกสารก่อนยื่นคำร้องครับ” / “ต้องอ่านป้ายเองครับ” / “วันนี้ไม่สะดวกตอบคำถาม”  
+Choices: “กรุณาติดต่อฝ่ายการเงินเพื่อชำระค่าธรรมเนียมก่อนครับ” / “กรุณาติดต่อประชาสัมพันธ์เพื่อรับคำแนะนำและตรวจสอบเอกสารก่อนยื่นคำร้องครับ” / “สามารถส่งคำร้องไปยังหน่วยงานใดก็ได้โดยไม่ต้องตรวจสอบครับ” / “ให้รอจนกว่าจะมีเจ้าหน้าที่เรียก โดยไม่ต้องสอบถามจุดบริการครับ”  
 Answer: 1  
 Explanation: เป็นคำตอบสุภาพ ชัดเจน และแนะนำช่องทางที่เหมาะสม  
 Difficulty: easy
@@ -134,7 +134,7 @@ Difficulty: easy
 **GAP-NEW-012**  
 เพื่อนร่วมงาน: “ขอโทษครับ ผมอาจส่งรายงานช้ากว่ากำหนดเล็กน้อย”  
 ควรตอบอย่างไรเพื่อแก้ปัญหาและรักษาความร่วมมือ  
-Choices: “คุณทำงานช้าเสมอ” / “ไม่ต้องส่งแล้ว” / “ขอบคุณที่แจ้งครับ ขอทราบเวลาที่คาดว่าจะส่งได้ เพื่อปรับแผนงานร่วมกัน” / “เป็นเรื่องของคุณ”  
+Choices: “ขอบคุณที่แจ้งครับ ขอทราบเวลาที่คาดว่าจะส่งได้ และมีส่วนใดที่ต้องประสานงานเพื่อให้งานเสร็จตามแผนหรือไม่” / “กรุณาส่งรายงานฉบับสมบูรณ์ตามกำหนดเดิม โดยไม่ต้องแจ้งความคืบหน้าเพิ่มเติม” / “หากส่งไม่ทัน ให้ยกเลิกงานส่วนนี้ไปก่อนโดยไม่ต้องหารือกัน” / “ขอให้ส่งรายงานเมื่อสะดวก แล้วค่อยแจ้งกำหนดการใหม่ภายหลัง”  
 Answer: 2  
 Explanation: รับทราบข้อมูลและขอเวลาที่ชัดเจนเพื่อวางแผนร่วมกัน โดยไม่กล่าวโทษ  
 Difficulty: easy
@@ -142,7 +142,7 @@ Difficulty: easy
 **GAP-NEW-013**  
 ผู้มาติดต่อ: “ผมเตรียมเอกสารมาไม่ครบ จะดำเนินการต่อได้หรือไม่ครับ”  
 เจ้าหน้าที่ควรตอบอย่างไร  
-Choices: “กลับไปก่อน ไม่ต้องถาม” / “กรุณาตรวจรายการเอกสารที่ขาดตามแบบตรวจสอบนี้ หากมีข้อสงสัยผมยินดีอธิบายครับ” / “นำเอกสารอะไรก็ได้มาแทน” / “ให้ผู้อื่นมาติดต่อแทนเท่านั้น”  
+Choices: “สามารถรับคำร้องไว้ก่อนได้ทุกกรณี แม้เอกสารสำคัญยังไม่ครบ” / “กรุณาตรวจรายการเอกสารที่ขาดตามแบบตรวจสอบนี้ ผมจะแจ้งด้วยว่าสามารถยื่นส่วนที่เหลือเพิ่มเติมได้ตามขั้นตอนหรือไม่” / “ให้นำเอกสารชนิดใดก็ได้ที่มีชื่อใกล้เคียงมาแทน โดยไม่ต้องตรวจสอบ” / “ขอให้ยื่นคำร้องใหม่ทั้งหมด แต่ไม่จำเป็นต้องแจ้งว่าเอกสารใดขาด”  
 Answer: 1  
 Explanation: ชี้แจงรายการที่ขาดและเปิดโอกาสให้สอบถามตามขั้นตอน  
 Difficulty: easy
@@ -150,7 +150,7 @@ Difficulty: easy
 **GAP-NEW-014**  
 ผู้รับบริการ: “ผมไม่เข้าใจขั้นตอนในแบบฟอร์มข้อ 3 ครับ”  
 คำตอบใดเหมาะสมที่สุด  
-Choices: “อ่านใหม่ให้ละเอียด” / “ข้ามไปได้เลยทุกกรณี” / “ผมอธิบายขั้นตอนข้อ 3 ให้ครับ หากข้อมูลส่วนใดไม่ตรงกับกรณีของท่าน แจ้งได้เลย” / “กรอกตามที่คิดเอง”  
+Choices: “ขั้นตอนนี้ใช้เหมือนกันทุกกรณี จึงไม่จำเป็นต้องตรวจสอบรายละเอียดเพิ่มเติม” / “ผมอธิบายขั้นตอนข้อ 3 พร้อมยกตัวอย่างให้ครับ หากยังไม่ชัดเจนแจ้งได้เลย” / “กรุณาสอบถามผู้ยื่นคำร้องรายอื่นเพื่อเปรียบเทียบวิธีกรอก” / “หากไม่เข้าใจ ให้เว้นข้อนี้ไว้โดยไม่ต้องแจ้งเจ้าหน้าที่”  
 Answer: 2  
 Explanation: ให้คำอธิบายอย่างสุภาพและตรวจสอบความเข้าใจของผู้รับบริการ  
 Difficulty: easy
@@ -158,7 +158,7 @@ Difficulty: easy
 **GAP-NEW-015**  
 หัวหน้างาน: “ช่วยจัดทำสรุปผลการประชุมให้ด้วย” แต่ไม่ได้กำหนดเวลาส่ง  
 ควรตอบอย่างไร  
-Choices: “จะทำเมื่อมีเวลาว่าง” / “ขอทราบกำหนดส่งและรูปแบบสรุปที่ต้องการ เพื่อจัดทำให้ตรงตามความประสงค์ครับ” / “ไม่ใช่หน้าที่ของผม” / “ส่งเมื่อไรก็ได้”  
+Choices: “รับทราบครับ ผมจะจัดทำตามรูปแบบที่เคยใช้ โดยไม่ต้องกำหนดวันส่ง” / “ขอทราบกำหนดส่ง รูปแบบ และประเด็นสำคัญที่ต้องการให้เน้น เพื่อจัดทำสรุปให้ตรงตามความประสงค์ครับ” / “ผมจะส่งภายในวันนี้ แม้ยังไม่ทราบขอบเขตงาน” / “ขอให้เพื่อนร่วมงานกำหนดรายละเอียดแทนก่อน แล้วผมจะพิจารณาอีกครั้ง”  
 Answer: 1  
 Explanation: สอบถามกำหนดเวลาและรูปแบบงานให้ชัดเจนก่อนดำเนินการ  
 Difficulty: easy
@@ -235,7 +235,7 @@ Difficulty: easy
 **GAP-NEW-024**  
 A: “Excuse me, how can I get to the meeting room?”  
 B: “______”  
-Choices: “I am meeting yesterday.” / “Go straight and turn left at the reception desk.” / “The meeting was delicious.” / “I don't have a room.”  
+Choices: “The meeting is scheduled for tomorrow morning.” / “Take the elevator to the second floor; the meeting room is opposite the reception area.” / “I have already sent the meeting notes to everyone.” / “You can ask the meeting organizer whether the room is available.”  
 Answer: 1  
 Explanation: The response gives clear directions to the meeting room.  
 Difficulty: easy
@@ -243,7 +243,7 @@ Difficulty: easy
 **GAP-NEW-025**  
 A: “I'm sorry, I didn't catch what you said.”  
 B: “______”  
-Choices: “Could you say that again, please?” / “I never speak.” / “That's my lunch.” / “You are too late.”  
+Choices: “Certainly. I was explaining the updated filing procedure; I can repeat it more slowly.” / “I think you should already know what I said.” / “Let's move on to the next topic without clarifying it.” / “I'll send you an unrelated document after the meeting.”  
 Answer: 0  
 Explanation: This is a polite request to repeat the information.  
 Difficulty: easy
@@ -251,7 +251,7 @@ Difficulty: easy
 **GAP-NEW-026**  
 A: “Would you be available for a meeting at 10 a.m.?”  
 B: “I'm busy then. ______”  
-Choices: “Would 2 p.m. work instead?” / “I don't like meetings yesterday.” / “The office is blue.” / “No one can talk.”  
+Choices: “Would 2 p.m. work instead? I am available then.” / “I will send the meeting minutes after the discussion.” / “Let's keep 10 a.m.; I can attend after all.” / “We should cancel the meeting without checking anyone else's availability.”  
 Answer: 0  
 Explanation: The speaker politely proposes an alternative time.  
 Difficulty: easy
@@ -259,15 +259,15 @@ Difficulty: easy
 **GAP-NEW-027**  
 A: “These files look heavy. Do you need any help?”  
 B: “______”  
-Choices: “Yes, please. That would be very helpful.” / “I am a file yesterday.” / “No, the files are speaking.” / “At seven o'clock.”  
+Choices: “Thanks. Could you carry the folder on the left while I take these?” / “No, thank you. I have already arranged for someone to help.” / “The files need to be submitted by Friday afternoon.” / “I usually organize documents alphabetically.”  
 Answer: 0  
 Explanation: The response appropriately accepts an offer of assistance.  
 Difficulty: easy
 
 **GAP-NEW-028**  
 A: “Good morning. May I speak to Ms. Lee?”  
-B: “She's away from her desk at the moment. ______”  
-Choices: “May I take a message?” / “She is a desk.” / “Please call yesterday.” / “I don't know your name yesterday.”  
+B: “She's away from her desk at the moment. Which sentence best offers to take a message?”  
+Choices: “Would you like me to ask her to call you back?” / “She is expected to return next week, so please do not call again.” / “I can transfer you to another department without taking your details.” / “Please send the same request to every staff member.”  
 Answer: 0  
 Explanation: This is a standard and polite way to offer to take a message.  
 Difficulty: easy
@@ -352,7 +352,7 @@ Key checks:
 
 **1 requires correction before acceptance**
 
-- `990134`: the seven-day answer is correct, but the stem omits the statutory condition that the request must be made with reasonable cause. Amend the stem and explanation to state that the recipient may request written confirmation, with reasonable cause, within seven days of the oral order. Do not import the uncorrected wording.
+- `990134`: corrected proposal wording: “เมื่อเจ้าหน้าที่มีคำสั่งทางปกครองด้วยวาจา ผู้รับคำสั่งประสงค์ให้ยืนยันคำสั่งเป็นหนังสือ หากมีเหตุอันสมควร ต้องร้องขอภายในระยะเวลาใดนับแต่วันที่เจ้าหน้าที่มีคำสั่ง” Answer: 7 วัน. Explanation: ตามมาตรา 35 ผู้รับคำสั่งอาจร้องขอให้ยืนยันเป็นหนังสือได้เมื่อมีเหตุอันสมควร ภายใน 7 วันนับแต่วันที่เจ้าหน้าที่มีคำสั่ง; เมื่อร้องขอตามเงื่อนไข เจ้าหน้าที่ผู้ให้คำสั่งต้องยืนยันคำสั่งเป็นหนังสือ. The corrected wording is a proposal pending source-row comparison and final legal sign-off; do not import the original wording.
 
 **6 remain on hold for legal-source verification**
 
@@ -374,9 +374,10 @@ Keep shared content grouped during import:
 - `GAP-NEW-019`–`GAP-NEW-021`: `GAP-NEW-PASSAGE-001).
 - `GAP-NEW-022`–`GAP-NEW-023`: `GAP-NEW-PASSAGE-002).
 
-**10 require distractor revision**
+**10 distractor revisions applied in review pass 2**
 
-- `GAP-NEW-011`–`GAP-NEW-015` and `GAP-NEW-024`–`GAP-NEW-028`: the keyed responses are appropriate, but most distractors are implausible or nonsensical. Replace them with realistic, grammatically valid alternatives that test the intended communication skill without creating a second defensible answer.
+- `GAP-NEW-011`–`GAP-NEW-015`: replaced implausible distractors with contextually plausible, polite administrative responses. The intended best answer remains uniquely keyed; conduct a final Thai-language editorial pass before import.
+- `GAP-NEW-024`–`GAP-NEW-028`: replaced nonsensical distractors with grammatical, workplace-appropriate alternatives. For `GAP-NEW-028`, the prompt now explicitly asks which response offers to take a message, reducing ambiguity. The intended answer indices are unchanged; conduct a final English-language editorial pass before import.
 
 **2 remain on hold**
 
@@ -410,3 +411,39 @@ The 38 passing candidates are review outcomes only; they have not been copied, i
 - Feature Flag: remains disabled.
 - PRs: no PR created, merged, or deployed by this review.
 - Production: unchanged.
+
+
+## 7. Review pass 2 — 2026-12-27 (document-only)
+
+This pass revises the proposal text only. No database read/write, question copy, mapping update, import, feature-flag change, PR creation, merge, or deployment was performed in this pass.
+
+### 7.1 Communication distractors revised
+
+The choices for `GAP-NEW-011`–`GAP-NEW-015` and `GAP-NEW-024`–`GAP-NEW-028` were rewritten to use grammatical, context-relevant alternatives rather than obviously incorrect or nonsensical options. The intended answer indices remain unchanged. The English telephone item `GAP-NEW-028` was narrowed to explicitly test offering to take a message. These ten items are **revised drafts**, not yet marked ready; a final editorial check and duplicate scan remain required.
+
+### 7.2 Legacy item 990134 correction
+
+The proposal now explicitly includes the “มีเหตุอันสมควร” condition and the seven-day period counted from the date the official gives the oral order. The Office of the Council of State's explanatory material states that a recipient may request written confirmation with reasonable cause within seven days from the date of the oral order (Administrative Procedure Act, section 35). The revised text is therefore aligned with the official explanation, subject to final comparison with the source row and legal sign-off. [Official Council of State explanation](https://www.ocs.go.th/ocs_website/file/reader/MDM4MDdlMDQ5MDZjMDdhMDdkMDRjMDY5MDM2MDZiMDYzMDY2MDNkMDdlMDM0MDU0MDMzMDUzMDZjMDU0#page=26).
+
+### 7.3 Legal-source gate remains open
+
+- `990088`, `990090`, `990117`, `990141`: remain on hold. This pass did not obtain the full source stems/options and a provision-by-provision comparison against an authoritative current consolidated State Administration Act text. The Office of the Council of State search portal is the authoritative discovery source, but a search-result mention is not sufficient to approve these four items.
+- `990131`, `990132`, and `GAP-NEW-029`: remain on hold. The Council of State's law record confirms the Ethical Standards Act B.E. 2562, but the record exposes an image PDF and this pass did not verify the exact text and item-level legal basis. Do not infer that section 5 alone proves the specific answer without checking the actual provision and applicable agency ethical code.
+- `GAP-NEW-030`: remains excluded from the count because it duplicates the learning objective of `ADD-027` on Penal Code section 157. No replacement item is approved in this pass.
+
+### 7.4 Duplicate-check limitation
+
+The prior comparison covered the 27 legacy candidates against the 52 current Practice Bank rows and found no direct duplicate in that subset. A full-bank duplicate scan across all legacy `questions` rows has not been evidenced in this pass. Therefore no claim of complete legacy-bank duplicate clearance is made; all candidates remain subject to that gate.
+
+### 7.5 Current disposition
+
+- Communication drafts: 10 revised; awaiting final editorial and duplicate review.
+- Legacy `990134`: corrected proposal text; awaiting source-row comparison and final legal sign-off.
+- State Administration Act candidates: 4 hold.
+- Ethical Standards Act candidates: 2 legacy holds + 1 new-draft hold.
+- `GAP-NEW-030`: excluded as duplicate; replacement not yet drafted or approved.
+- No Import Manifest is declared final, and the target count remains provisional until all remaining holds and the duplicate-scan gap are resolved.
+
+### 7.6 Approval and environment gates
+
+Staging D1 remains unchanged by this pass. Blueprint and Practice Set remain `draft`; Feature Flag remains disabled. No PR was created, no merge or deployment occurred, and Production remains unchanged. A separate explicit approval is still required before any Staging import or mapping write.
