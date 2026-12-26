@@ -298,7 +298,7 @@ function makeEndToEndDb() {
       return [];
     }
   };
-  return { DB, get attempt() { return attempt; }, get items() { return items; }, answers };
+  return { DB, bank, get attempt() { return attempt; }, get items() { return items; }, answers };
 }
 
 function e2eRequest(path, { method = "GET", body } = {}) {
@@ -334,12 +334,16 @@ test("end-to-end practice attempt snapshots questions, hides answers, saves answ
   ]);
   assert.equal(started.data.questions.some(q => "correct_index" in q || "explanation" in q), false);
 
-  // Simulate later edits to the source bank: the attempt continues to use its original snapshots.
-  state.items[0].question_text_snapshot = "Immutable snapshot question";
+  // Edit the source bank after attempt creation; the stored attempt snapshot must remain unchanged.
+  state.bank[0].question_text = "Edited source bank question";
+  state.bank[0].choices = '["Edited A","Edited B","Edited C","Edited D"]';
+  state.bank[0].correct_index = 3;
+  state.bank[0].explanation = "Edited source bank explanation";
   const readReq = e2eRequest(`/api/practice/attempts/${attemptId}`);
   const readResponse = await handlePracticeEngine(readReq, env, new URL(readReq.url));
   const readBody = await readResponse.json();
-  assert.equal(readBody.data.questions[0].question_text, "Immutable snapshot question");
+  assert.equal(readBody.data.questions[0].question_text, "Bank question 1-1");
+  assert.deepEqual(readBody.data.questions[0].choices, ["A","B","C","D"]);
   assert.equal(readBody.data.questions.some(q => "correct_index" in q || "explanation" in q), false);
 
   const answerRows = state.items.map((item, index) => ({
