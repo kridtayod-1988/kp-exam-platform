@@ -319,7 +319,7 @@ Legal review: verify the current consolidated Penal Code text and ensure the ste
 | kpor-t20 | 1 | 0 | 1 | 2 |
 | **Total** | **43** | **27** | **30** | **100** |
 
-**Count caveat:** this table is the original planning model, not a verified final manifest. `GAP-NEW-030` is now excluded as a duplicate of `ADD-027`; until a distinct replacement question is drafted and reviewed, the proposed pool contains at most 99 distinct items even if every other candidate passes. Legal holds and the incomplete full-bank duplicate scan may reduce the usable count further. Do not treat the 100-question total below as approved or available.
+**Count caveat:** this table is the original planning model, not a verified final manifest. `GAP-NEW-030` is excluded as a duplicate of `ADD-027`, and legacy candidate `990094` is excluded as a duplicate of active legacy question `990137`. Since `990137` has no approved legacy Blueprint mapping, it cannot currently replace `990094` under the API's selection rules. Until distinct replacements for both excluded items are drafted/reviewed or an eligible mapped alternative is separately approved, the proposed pool contains at most 98 distinct items even if every other candidate passes. Legal holds and remaining duplicate checks may reduce the usable count further. Do not treat the 100-question total below as approved or available.
 
 ## 5. Required gates before Staging import
 
@@ -450,3 +450,19 @@ The prior comparison covered the 27 legacy candidates against the 52 current Pra
 ### 7.6 Approval and environment gates
 
 Staging D1 remains unchanged by this pass. Blueprint and Practice Set remain `draft`; Feature Flag remains disabled. No PR was created, no merge or deployment occurred, and Production remains unchanged. A separate explicit approval is still required before any Staging import or mapping write.
+
+### 7.7 Full legacy-bank duplicate screen — 2026-12-27 (read-only)
+
+A read-only screen compared the 27 proposed legacy candidates against all 147 active rows in the Staging legacy `questions` table. Character n-gram similarity was used only to surface likely overlaps; top candidates were then inspected manually. This is a screening pass, not a formal proof that every semantically similar item has been detected.
+
+**Confirmed duplicate; exclude from this proposal:**
+- `990094` and `990137` both test the one-year period for the State's recourse claim after it has paid compensation under the Tort Liability Act, section 9. Their wording and choices differ slightly, but they assess the same legal rule and answer. `990094` is currently mapped `approved` to `kpor-t18`; `990137` has no mapping row, so it is not eligible for the API's approved-mapping selection path. Do not import `990094` as a distinct question and do not substitute `990137` without separate mapping review/approval.
+
+**High-similarity candidates manually distinguished, not marked duplicates:**
+- `990054` (“rapid”) and `990102` (“smart”) both ask for an English synonym but test different target vocabulary; keep distinct subject to normal quality review.
+- `990090` (legal form required to establish Bueng Kan province) and `990118` (legal form required to change the governor's powers) both key to an Act but ask about different legal actions; keep distinct subject to legal verification.
+- `990088`, `990117`, and `990127` concern different aspects of provincial/departmental administration (provincial committee membership, district legal-person status, and department legal-person status). Their statutory accuracy remains on hold; the similarity screen does not clear the legal gate.
+
+**Updated count impact:** `990094` is removed from the 27-candidate pool, leaving at most 26 legacy candidates. With `GAP-NEW-030` also excluded, the proposal has at most 98 distinct additions before legal holds, editorial review, and the remaining new-draft-vs-full-legacy duplicate check. Topic `kpor-t18` is now short by one question against its provisional target unless a distinct, eligible item is sourced and reviewed.
+
+The screen used all 147 active legacy questions but did not yet compare all 30 new drafts against the full legacy bank. That remains an explicit open gate. No D1 records or mappings were changed.
