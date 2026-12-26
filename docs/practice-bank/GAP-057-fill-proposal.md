@@ -370,7 +370,7 @@ The 27 legacy candidates were compared with the 52 current Practice Bank rows. N
 
 Keep shared content grouped during import:
 - `GAP-NEW-001`–`GAP-NEW-005`: one shared table.
-- `GAP-NEW-016`–`GAP-NEW-018`: `GAP-NEW-PASSAGE-003).
+- `GAP-NEW-016`–`GAP-NEW-018`: the recycling passage currently embedded in `GAP-NEW-016`; assign one shared passage-group record in the final manifest (do not reuse the unrelated rainwater passage ID).
 - `GAP-NEW-019`–`GAP-NEW-021`: `GAP-NEW-PASSAGE-001).
 - `GAP-NEW-022`–`GAP-NEW-023`: `GAP-NEW-PASSAGE-002).
 
