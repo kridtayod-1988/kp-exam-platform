@@ -328,3 +328,85 @@ Legal review: verify the current consolidated Penal Code text and ensure the ste
 6. Request separate approval before any D1 import or mapping write.
 7. Keep Blueprint and Practice Set in `draft`; keep Feature Flag disabled until the deployed-Staging end-to-end tests pass.
 8. No merge, production change, or deployment is included in this proposal.
+
+
+## 6. Review pass 1 — 2026-12-26 (read-only)
+
+This review was performed against the 27 source rows and their legacy mappings in Staging D1, the 52 current `practice_questions` rows, the question-import editorial notes, and the complete 30-question draft in this proposal. No database records were inserted or changed.
+
+### 6.1 Legacy candidate dispositions
+
+**20 pass content/answer review**
+
+- Mathematics and analogy: `990077`, `990081`, `990083`, `990114`.
+- Short reading and vocabulary: `990020`, `990032`, `990054`, `990057`, `990060`.
+- Good Governance Decree: `990086`, `990096`, `990121`, `990123`, `990124`.
+- Administrative Procedure Act: `990093`, `990126`, `990133`, `990138`.
+- Tort Liability Act: `990094`, `990136`.
+
+Key checks:
+- `990083` is already corrected in the source bank from the mismatched pair “อ่อน : เหลว” to “อ่อน : แข็ง”; its current answer and explanation agree.
+- `990086` matches section 21 (15-day no-objection period); `990096` matches section 22 (social benefits/harms not measurable in money); `990121` matches section 27 (delegation of decision-making); `990123` matches section 16 when the five-year plan in paragraph one and annual action plan in paragraph two are read together; `990124` matches section 8 (public consultation or explanation where a task affects the public).
+- `990093` matches the statutory definition of a dispute-resolution committee; `990126` is outside the Act's scope where it concerns criminal justice; `990133` matches the right to bring a lawyer or adviser; `990138` matches section 63/1, which generally excludes administrative enforcement between state agencies unless another law provides otherwise.
+- `990094` matches the one-year period in section 9 after compensation is paid; `990136` matches section 8's intentional or gross-negligence threshold.
+
+**1 requires correction before acceptance**
+
+- `990134`: the seven-day answer is correct, but the stem omits the statutory condition that the request must be made with reasonable cause. Amend the stem and explanation to state that the recipient may request written confirmation, with reasonable cause, within seven days of the oral order. Do not import the uncorrected wording.
+
+**6 remain on hold for legal-source verification**
+
+- `990088`, `990090`, `990117`, `990141`: State Administration Act questions. The current official consolidated text and exact statutory provisions for each item were not all verified in this pass.
+- `990131`, `990132`: Ethical Standards Act questions. The official law record was located, but the available PDF is image-based; the precise statutory wording and item-level references still need manual confirmation.
+
+The 27 legacy candidates were compared with the 52 current Practice Bank rows. No direct duplicate was identified in that comparison. This is not a substitute for the required final duplicate scan across the entire legacy bank.
+
+### 6.2 New draft dispositions
+
+**18 pass answer/logic and passage-evidence review**
+
+- `GAP-NEW-001`–`GAP-NEW-010`: calculations and ordering/logic conditions checked; each has one supported answer.
+- `GAP-NEW-016`–`GAP-NEW-023`: answers are supported by their passages and the proposed passage associations are coherent.
+
+Keep shared content grouped during import:
+- `GAP-NEW-001`–`GAP-NEW-005`: one shared table.
+- `GAP-NEW-016`–`GAP-NEW-018`: `GAP-NEW-PASSAGE-003).
+- `GAP-NEW-019`–`GAP-NEW-021`: `GAP-NEW-PASSAGE-001).
+- `GAP-NEW-022`–`GAP-NEW-023`: `GAP-NEW-PASSAGE-002).
+
+**10 require distractor revision**
+
+- `GAP-NEW-011`–`GAP-NEW-015` and `GAP-NEW-024`–`GAP-NEW-028`: the keyed responses are appropriate, but most distractors are implausible or nonsensical. Replace them with realistic, grammatically valid alternatives that test the intended communication skill without creating a second defensible answer.
+
+**2 remain on hold**
+
+- `GAP-NEW-029`: keep pending until the exact Ethical Standards Act provision and the explanation's legal claim are verified.
+- `GAP-NEW-030`: duplicate in substance of existing `ADD-027` on Penal Code section 157. Replace with a genuinely different learning objective or remove it; do not count it as a distinct question.
+
+No exact duplicate was identified among the other new drafts and the 52 current Practice Bank rows in this pass. The final manifest must still include a complete duplicate-check result.
+
+### 6.3 Reconciled status after this review pass
+
+| Group | Pass | Correction/revision required | Hold | Total |
+|---|---:|---:|---:|---:|
+| Legacy candidates | 20 | 1 | 6 | 27 |
+| New drafts | 18 | 10 | 2 | 30 |
+| **GAP-057 total** | **38** | **11** | **8** | **57** |
+
+The 38 passing candidates are review outcomes only; they have not been copied, imported, mapped, or activated. The 11 revision items and 8 hold items must be resolved before a final Import Manifest can claim 57 approved additions.
+
+### 6.4 Official legal references consulted
+
+- Office of the Council of State, Good Governance Decree B.E. 2546 and its official law record: https://www.ocs.go.th/searchlaw/law-index/item/18446
+- Office of the Council of State, consolidated Administrative Procedure Act compilation (February 2024), including sections 4(8), 5, 23, 35 and 63/1: https://www.ocs.go.th/ocs_website/file/reader/MDcyMDQ1MDZjMDNhMDRjMDQ4MDY5MDNlMDZmMDQwMDVhMDNkMDdlMDM2MDU1MDM1MDUzMDZjMDU0
+- Office of the Council of State, consolidated Tort Liability Act compilation (February 2024), including sections 8 and 9: https://www.ocs.go.th/ocs_website/file/reader/MDM4MDdlMDQ5MDZjMDdhMDdkMDRjMDY5MDRiMDZiMDU0MDY4MDNkMDdlMDRiMDU2MDM1MDUzMDZjMDU0
+- Office of the Council of State, Ethical Standards Act B.E. 2562 law record: https://www.ocs.go.th/searchlaw/law-index/item/569
+
+### 6.5 Gate status
+
+- Staging D1: read-only review only; no rows or mappings changed.
+- Blueprint `kpor-gpa3-100-v1`: remains `draft`.
+- Practice Set `kpor-practice-blueprint-100-v1`: remains `draft`.
+- Feature Flag: remains disabled.
+- PRs: no PR created, merged, or deployed by this review.
+- Production: unchanged.
