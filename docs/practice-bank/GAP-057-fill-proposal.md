@@ -126,7 +126,7 @@ Difficulty: medium
 **GAP-NEW-011**  
 ประชาชน: “ขอสอบถามว่าต้องยื่นคำร้องขอหนังสือรับรองที่จุดใดครับ”  
 เจ้าหน้าที่ควรตอบอย่างไรจึงเหมาะสมที่สุด  
-Choices: “กรุณาติดต่อฝ่ายการเงินเพื่อชำระค่าธรรมเนียมก่อนครับ” / “กรุณาติดต่อประชาสัมพันธ์เพื่อรับคำแนะนำและตรวจสอบเอกสารก่อนยื่นคำร้องครับ” / “สามารถส่งคำร้องไปยังหน่วยงานใดก็ได้โดยไม่ต้องตรวจสอบครับ” / “ให้รอจนกว่าจะมีเจ้าหน้าที่เรียก โดยไม่ต้องสอบถามจุดบริการครับ”  
+Choices: “กรุณาติดต่อฝ่ายการเงินเพื่อสอบถามอัตราค่าธรรมเนียมก่อนครับ” / “กรุณาติดต่อเคาน์เตอร์ประชาสัมพันธ์เพื่อสอบถามจุดรับคำร้องและตรวจสอบรายการเอกสารครับ” / “สามารถยื่นคำร้องที่ฝ่ายสารบรรณได้ทุกประเภท โดยไม่ต้องตรวจสอบหน่วยงานผู้รับผิดชอบครับ” / “กรุณาติดต่อฝ่ายที่ออกหนังสือรับรองโดยตรง แม้ยังไม่ทราบว่าหน่วยงานใดรับผิดชอบครับ”  
 Answer: 1  
 Explanation: เป็นคำตอบสุภาพ ชัดเจน และแนะนำช่องทางที่เหมาะสม  
 Difficulty: easy
@@ -134,15 +134,15 @@ Difficulty: easy
 **GAP-NEW-012**  
 เพื่อนร่วมงาน: “ขอโทษครับ ผมอาจส่งรายงานช้ากว่ากำหนดเล็กน้อย”  
 ควรตอบอย่างไรเพื่อแก้ปัญหาและรักษาความร่วมมือ  
-Choices: “ขอบคุณที่แจ้งครับ ขอทราบเวลาที่คาดว่าจะส่งได้ และมีส่วนใดที่ต้องประสานงานเพื่อให้งานเสร็จตามแผนหรือไม่” / “กรุณาส่งรายงานฉบับสมบูรณ์ตามกำหนดเดิม โดยไม่ต้องแจ้งความคืบหน้าเพิ่มเติม” / “หากส่งไม่ทัน ให้ยกเลิกงานส่วนนี้ไปก่อนโดยไม่ต้องหารือกัน” / “ขอให้ส่งรายงานเมื่อสะดวก แล้วค่อยแจ้งกำหนดการใหม่ภายหลัง”  
-Answer: 2  
+Choices: “ขอบคุณที่แจ้งครับ ขอทราบเวลาที่คาดว่าจะส่งได้ และมีส่วนใดที่ต้องประสานงานเพื่อให้งานเสร็จตามแผนหรือไม่” / “กรุณาส่งรายงานฉบับสมบูรณ์ตามกำหนดเดิม หากมีอุปสรรคให้แจ้งหัวหน้างานตามขั้นตอน” / “หากส่งไม่ทัน ให้ส่งเฉพาะส่วนที่เสร็จแล้วโดยไม่ต้องแจ้งกำหนดส่งส่วนที่เหลือ” / “ขอให้เลื่อนกำหนดส่งไปก่อน แล้วค่อยแจ้งวันที่สะดวกภายหลัง”  
+Answer: 0  
 Explanation: รับทราบข้อมูลและขอเวลาที่ชัดเจนเพื่อวางแผนร่วมกัน โดยไม่กล่าวโทษ  
 Difficulty: easy
 
 **GAP-NEW-013**  
 ผู้มาติดต่อ: “ผมเตรียมเอกสารมาไม่ครบ จะดำเนินการต่อได้หรือไม่ครับ”  
 เจ้าหน้าที่ควรตอบอย่างไร  
-Choices: “สามารถรับคำร้องไว้ก่อนได้ทุกกรณี แม้เอกสารสำคัญยังไม่ครบ” / “กรุณาตรวจรายการเอกสารที่ขาดตามแบบตรวจสอบนี้ ผมจะแจ้งด้วยว่าสามารถยื่นส่วนที่เหลือเพิ่มเติมได้ตามขั้นตอนหรือไม่” / “ให้นำเอกสารชนิดใดก็ได้ที่มีชื่อใกล้เคียงมาแทน โดยไม่ต้องตรวจสอบ” / “ขอให้ยื่นคำร้องใหม่ทั้งหมด แต่ไม่จำเป็นต้องแจ้งว่าเอกสารใดขาด”  
+Choices: “ยื่นคำร้องไว้ก่อน แล้วรอให้หน่วยงานแจ้งภายหลังว่าต้องส่งเอกสารใดเพิ่ม” / “ตรวจรายการเอกสารที่ขาดจากแบบตรวจสอบ และสอบถามเจ้าหน้าที่ว่าสามารถส่งเพิ่มเติมภายหลังได้หรือไม่” / “ใช้เอกสารประเภทใกล้เคียงแทนไปก่อน แล้วค่อยเปลี่ยนเมื่อมีการทักท้วง” / “กลับไปจัดเตรียมเอกสารทั้งหมดใหม่ โดยไม่ต้องตรวจสอบว่าขาดรายการใด”  
 Answer: 1  
 Explanation: ชี้แจงรายการที่ขาดและเปิดโอกาสให้สอบถามตามขั้นตอน  
 Difficulty: easy
@@ -150,15 +150,15 @@ Difficulty: easy
 **GAP-NEW-014**  
 ผู้รับบริการ: “ผมไม่เข้าใจขั้นตอนในแบบฟอร์มข้อ 3 ครับ”  
 คำตอบใดเหมาะสมที่สุด  
-Choices: “ขั้นตอนนี้ใช้เหมือนกันทุกกรณี จึงไม่จำเป็นต้องตรวจสอบรายละเอียดเพิ่มเติม” / “ผมอธิบายขั้นตอนข้อ 3 พร้อมยกตัวอย่างให้ครับ หากยังไม่ชัดเจนแจ้งได้เลย” / “กรุณาสอบถามผู้ยื่นคำร้องรายอื่นเพื่อเปรียบเทียบวิธีกรอก” / “หากไม่เข้าใจ ให้เว้นข้อนี้ไว้โดยไม่ต้องแจ้งเจ้าหน้าที่”  
-Answer: 2  
+Choices: “ลองอ่านคำแนะนำท้ายแบบฟอร์มก่อน หากยังมีข้อสงสัยค่อยสอบถามเพิ่มเติม” / “ผมอธิบายขั้นตอนข้อ 3 พร้อมยกตัวอย่างให้ครับ แล้วสอบถามว่าต้องการให้ชี้แจงส่วนใดเพิ่มเติมหรือไม่” / “สอบถามผู้ยื่นคำร้องรายอื่นเพื่อใช้วิธีกรอกแบบเดียวกัน” / “เว้นข้อ 3 ไว้ก่อน แล้วส่งแบบฟอร์มโดยไม่ต้องแจ้งเจ้าหน้าที่”  
+Answer: 1  
 Explanation: ให้คำอธิบายอย่างสุภาพและตรวจสอบความเข้าใจของผู้รับบริการ  
 Difficulty: easy
 
 **GAP-NEW-015**  
 หัวหน้างาน: “ช่วยจัดทำสรุปผลการประชุมให้ด้วย” แต่ไม่ได้กำหนดเวลาส่ง  
 ควรตอบอย่างไร  
-Choices: “รับทราบครับ ผมจะจัดทำตามรูปแบบที่เคยใช้ โดยไม่ต้องกำหนดวันส่ง” / “ขอทราบกำหนดส่ง รูปแบบ และประเด็นสำคัญที่ต้องการให้เน้น เพื่อจัดทำสรุปให้ตรงตามความประสงค์ครับ” / “ผมจะส่งภายในวันนี้ แม้ยังไม่ทราบขอบเขตงาน” / “ขอให้เพื่อนร่วมงานกำหนดรายละเอียดแทนก่อน แล้วผมจะพิจารณาอีกครั้ง”  
+Choices: “รับทราบครับ ผมจะเริ่มจากบันทึกการประชุมเดิม แล้วส่งเมื่อจัดทำเสร็จ” / “ขอทราบกำหนดส่ง รูปแบบ และประเด็นสำคัญที่ต้องการให้เน้น เพื่อจัดทำสรุปให้ตรงตามความประสงค์ครับ” / “ผมจะกำหนดวันส่งเองและใช้รูปแบบรายงานมาตรฐานโดยไม่ต้องหารือเพิ่มเติม” / “ขอให้เลขานุการประชุมจัดทำร่างทั้งหมดก่อน แล้วผมจะตรวจทานเฉพาะส่วนที่เกี่ยวข้อง”  
 Answer: 1  
 Explanation: สอบถามกำหนดเวลาและรูปแบบงานให้ชัดเจนก่อนดำเนินการ  
 Difficulty: easy
@@ -235,7 +235,7 @@ Difficulty: easy
 **GAP-NEW-024**  
 A: “Excuse me, how can I get to the meeting room?”  
 B: “______”  
-Choices: “The meeting is scheduled for tomorrow morning.” / “Take the elevator to the second floor; the meeting room is opposite the reception area.” / “I have already sent the meeting notes to everyone.” / “You can ask the meeting organizer whether the room is available.”  
+Choices: “The meeting is scheduled for tomorrow morning, so you may come back then.” / “Take the elevator to the second floor; the meeting room is opposite the reception area.” / “The organizer is still confirming the list of attendees.” / “Please check the calendar invitation for the meeting time.”  
 Answer: 1  
 Explanation: The response gives clear directions to the meeting room.  
 Difficulty: easy
@@ -243,7 +243,7 @@ Difficulty: easy
 **GAP-NEW-025**  
 A: “I'm sorry, I didn't catch what you said.”  
 B: “______”  
-Choices: “Certainly. I was explaining the updated filing procedure; I can repeat it more slowly.” / “I think you should already know what I said.” / “Let's move on to the next topic without clarifying it.” / “I'll send you an unrelated document after the meeting.”  
+Choices: “Certainly. I was explaining the updated filing procedure; I can repeat it more slowly.” / “The procedure is available in the staff handbook; please refer to that section.” / “Let's discuss the next item first and return to this point if time allows.” / “I can send you the meeting agenda, which lists the topics we will cover.”  
 Answer: 0  
 Explanation: This is a polite request to repeat the information.  
 Difficulty: easy
@@ -251,7 +251,7 @@ Difficulty: easy
 **GAP-NEW-026**  
 A: “Would you be available for a meeting at 10 a.m.?”  
 B: “I'm busy then. ______”  
-Choices: “Would 2 p.m. work instead? I am available then.” / “I will send the meeting minutes after the discussion.” / “Let's keep 10 a.m.; I can attend after all.” / “We should cancel the meeting without checking anyone else's availability.”  
+Choices: “Would 2 p.m. work instead? I am available then.” / “I can send the documents before the meeting, even if I cannot attend.” / “Could we keep 10 a.m. and ask another colleague to attend on my behalf?” / “Let's postpone the meeting until next week without checking your schedule.”  
 Answer: 0  
 Explanation: The speaker politely proposes an alternative time.  
 Difficulty: easy
@@ -260,7 +260,7 @@ Difficulty: easy
 A: “These files look heavy. Do you need any help?”  
 B: “______”  
 Which response accepts the offer and asks for assistance?  
-Choices: “Thanks. Could you carry the folder on the left while I take these?” / “No, thank you. I have already arranged for someone to help.” / “The files need to be submitted by Friday afternoon.” / “I usually organize documents alphabetically.”  
+Choices: “Thanks. Could you carry the folder on the left while I take these?” / “Thank you, but I can manage them if you hold the door for me.” / “Could you help me check whether all these files are included in the list?” / “I appreciate it. Please put the files on the desk while I get a trolley.”  
 Answer: 0  
 Explanation: The response appropriately accepts an offer of assistance.  
 Difficulty: easy
@@ -268,7 +268,7 @@ Difficulty: easy
 **GAP-NEW-028**  
 A: “Good morning. May I speak to Ms. Lee?”  
 B: “She's away from her desk at the moment. Which sentence best offers to take a message?”  
-Choices: “Would you like to leave a message for her?” / “She is expected to return next week, so please do not call again.” / “I can transfer you to another department without taking your details.” / “Please send the same request to every staff member.”  
+Choices: “Would you like to leave a message for her?” / “You may call back later when she is available.” / “I can check her calendar and tell you when she is expected back.” / “Please contact her by email if your matter is not urgent.”  
 Answer: 0  
 Explanation: This is a standard and polite way to offer to take a message.  
 Difficulty: easy
@@ -485,3 +485,44 @@ All 30 `GAP-NEW` draft stems were screened against all 147 active legacy `questi
 | **GAP-057** | **37** | **11** | **7** | **2** | **57** |
 
 “Content/logic pass” does not mean legal clearance, final editorial sign-off, import approval, or Blueprint mapping approval. The 10 revised communication questions still need final language review; `990134` needs source-row comparison and final legal sign-off. Six State Administration/Ethical Standards legacy items and `GAP-NEW-029` remain on legal hold. Two duplicates are excluded. The total pool therefore remains short of 100 and is not ready for import or activation.
+
+
+## 8. Review pass 3 — 2026-12-27 (read-only source review + document correction)
+
+### 8.1 Answer-key and language audit
+A direct reread of the current proposal found two answer-index mismatches that had not been caught in review pass 2:
+- `GAP-NEW-012`: the first choice is the keyed best response; corrected zero-based answer index from 2 to 0.
+- `GAP-NEW-014`: the second choice is the keyed best response; corrected zero-based answer index from 2 to 1.
+
+The distractors for `GAP-NEW-011`–`GAP-NEW-015` and `GAP-NEW-024`–`GAP-NEW-028` were also revised in this pass to be grammatical and more contextually plausible. These remain draft questions and still require an independent final language/editorial review; no item is marked ready solely by this edit.
+
+### 8.2 Read-only source-row retrieval and statutory cross-check
+The seven source rows `990088`, `990090`, `990117`, `990131`, `990132`, `990134`, and `990141` were re-read from Staging D1. This was a SELECT-only query; no database rows were written.
+
+The State Administration Act candidates can be tied to the following provisions in the available Council of State-derived text:
+- `990088`: section 53, composition of the provincial committee. The listed members include the governor, one deputy governor, provincial clerk, provincial public prosecutor, provincial police commander, heads of provincial departments, and provincial office head; a provincial chief judge is not listed. The item should retain the exact wording “ผู้พิพากษาหัวหน้าศาลจังหวัด” and answer index 3.
+- `990090`: section 52, establishing, abolishing, or changing a province requires an Act. Answer index 3 is supported.
+- `990117`: section 52 gives a province juristic-person status; section 7 lists central-government entities with that status. The district is not included in either list and is not a juristic person under this Act. Answer index 2 is supported.
+- `990141`: section 18 should be checked against the exact current wording before final acceptance. The source row's proposed structure (สำนักงานรัฐมนตรี, สำนักงานปลัดกระทรวง, and departments) is consistent with the Act's ministry structure, but the item remains pending a final line-level citation and wording check.
+
+The Ethical Standards Act source record and an official public-sector agency's reproduction of section 5 support these points:
+- `990131`: refusal of a bribe is associated with honesty/integrity under section 5(2). The current answer choice combines honesty with “ความถูกต้องชอบธรรม”; revise it to quote the specific section 5(2) wording to avoid merging multiple standards. Keep as editorial correction pending.
+- `990132`: section 5 says the standards are used as the principal basis for preparing each state agency's code of ethics. The keyed answer (first choice) is supported.
+- `GAP-NEW-029`: the answer “พิจารณาตามหลักเกณฑ์เดียวกันโดยไม่เลือกปฏิบัติ” is supported by section 5(6), which requires fair performance of duties without discrimination. Legal basis identified; keep a final editorial/source citation check before import.
+
+### 8.3 Source references and limitations
+- State Administration Act, sections 7, 52 and 53, Council of State-derived text (data sync shown as 11 October 2569): https://lawplayer.com/th/act/ocs-%E0%B8%A30038-1B-0001
+- Ethical Standards Act, section 5(2) and 5(6), official GISTDA public-sector agency page: https://www.gistda.or.th/th/about/มาตรา-5-กำหนดให้มีมาตรฐานทางจริยธรรม/
+- Ethical Standards Act official Council of State law record: https://www.ocs.go.th/searchlaw/law-index/item/569
+
+The State Administration Act page identifies its underlying consolidated text as updated 8 December 2553 and warns that later amendments may not be included. The provision-level content is useful for checking the legacy items but is not sufficient by itself to declare the current consolidated Act fully verified. Obtain the latest official consolidated text or compare all relevant amendments before final legal sign-off. The source page supports sections 7, 52 and 53 but section 18 for `990141` still needs a precise check. The Ethics agency page is an official government agency reproduction, but the original OCS law record is image-based; retain the official law record in the manifest and verify the exact wording against the Gazette or a text-readable official copy at the final gate.
+
+### 8.4 Updated gate
+- Answer-key corrections and distractor edits: document-only, saved on this proposal branch.
+- `990088`, `990090`, `990117`: provision-level check supported; still subject to latest-consolidated-text sign-off.
+- `990141`: remains pending section 18 exact-text check.
+- `990131`: remains pending answer-choice correction to section 5(2) wording.
+- `990132` and `GAP-NEW-029`: provision-level basis identified; final citation/editorial check remains.
+- `990134`: corrected wording remains pending comparison with exact source row and final section 35 sign-off.
+- Duplicate exclusions `990094` and `GAP-NEW-030` remain in force. No replacement questions have yet been approved.
+- No D1 insert/update, mapping change, Blueprint/Practice Set activation, Feature Flag change, PR, merge, deployment, or Production change was performed.
