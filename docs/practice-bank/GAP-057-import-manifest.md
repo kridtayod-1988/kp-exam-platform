@@ -255,3 +255,34 @@ Do not request import approval until every item below is checked and attached to
 ### 11.7 Final gate decision
 
 **BLOCKED — NOT FINAL / NOT APPROVED FOR IMPORT.** The current document is the final review snapshot, not a final import authorization. The 100-item arithmetic ceiling has not been proven import-ready; the 80-item non-held subtotal is arithmetic only, not an independently verified import-ready count. No Staging write, migration, source-row correction, mapping change, activation, Feature Flag change, merge, deployment, or Production change was performed.
+
+
+## 12. Read-only source-row and legal verification — 2026-12-27
+
+A direct read-only inspection of the confirmed Staging D1 database retrieved the complete source fields for legacy legal rows 990088, 990090, 990117, 990131, 990132, 990134, and 990141. All seven rows exist in `questions`; all seven have approved legacy Blueprint mappings:
+- 990088, 990090, 990117, 990141 → `kpor-t15`
+- 990131, 990132 → `kpor-t19`
+- 990134 → `kpor-t17`
+
+The read-back confirms the following dispositions:
+- **990088:** answer index 3 is supported by the membership list in State Administration Act section 53; retain key and clarify explanation.
+- **990090:** answer index 3 (Act) is supported by section 52 for establishing a province; retain key.
+- **990117:** answer index 2 (district) is supported by sections 7 and 52; district is not included in the juristic-person lists; retain key and clarify explanation.
+- **990141:** answer index 0 is the best available choice under section 18; refine the choice to “สำนักงานรัฐมนตรี สำนักงานปลัดกระทรวง และกรมหรือส่วนราชการที่เรียกชื่ออย่างอื่น”.
+- **990131:** current stem and choice 0 combine the distinct section 5(2) and 5(3) standards. Revise the stem to focus on truthful reporting/non-concealment, replace choice 0 with the exact section 5(2) wording, and retain answer index 0.
+- **990132:** retain answer index 0 but refine it to “ใช้เป็นหลักสำคัญในการจัดทำประมวลจริยธรรมของหน่วยงานของรัฐ”.
+- **990134:** retain answer index 0 (7 days), but revise the stem and explanation to include “โดยมีเหตุอันสมควร” as required by section 35.
+- **GAP-NEW-029:** answer index 1 is consistent with Ethical Standards Act section 5(6), “ปฏิบัติหน้าที่อย่างเป็นธรรมและไม่เลือกปฏิบัติ”; retain independent copyedit and citation review.
+
+The State Administration Act provisions were checked against the available government legal implementation source and legal text mirrors; the official consolidated copy located in this pass is through Amendment No. 8, B.E. 2553. This verifies the provision-level rationale but does not establish that no later amendment exists. Keep a current official version check or independent legal sign-off as an import gate.
+
+Source references:
+- State Administration Act s.53: https://laws.md.go.th/laws-implement/home/detail/8/?sID=8
+- State Administration Act ss.7, 52: https://deka.in.th/laws/พ0038-1b-0001/7 and https://deka.in.th/laws/พ0038-1b-0001/52
+- State Administration Act s.18: https://lawplayer.com/th/article/ocs-%E0%B8%A30038-1B-0001/m-18
+- Ethical Standards Act s.5: https://www.gistda.or.th/th/about/มาตรา-5-กำหนดให้มีมาตรฐานทางจริยธรรม/ and https://www.ocs.go.th/searchlaw/law-index/item/569
+- Administrative Procedure Act s.35: https://www.dla.go.th/work/kpinow/9law/law/law-cover-2539.pdf#page=11
+
+All seven legacy mappings were already approved; this is not authorization to copy or import the legacy rows. No source row, mapping, Practice Bank row, Blueprint/Practice Set status, Feature Flag, Migration, deployment, or Production data was changed. D1 read-only query metadata reported zero rows written.
+
+**Gate impact:** the initial source-row retrieval gap is closed for these seven legacy items. Their proposed wording corrections, independent legal/editorial review, full audit of the remaining legacy candidates, and current-law-version sign-off remain open. The 100-item manifest remains **BLOCKED — NOT FINAL — NOT APPROVED FOR IMPORT**.
