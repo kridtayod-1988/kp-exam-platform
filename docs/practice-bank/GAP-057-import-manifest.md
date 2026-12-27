@@ -169,3 +169,89 @@ The source proposal was updated in commit 065f9b8b0c77cdd7262c43431aa7b849b1a044
 
 ### 10.4 Updated gate decision
 The seven legal holds remain open. The 11 revised items remain pending final review. GAP-NEW-031 and GAP-NEW-032 remain unaccepted replacement drafts. The manifest remains **BLOCKED — NOT FINAL — NOT APPROVED FOR IMPORT**. No legacy source row, Staging D1 row, mapping, Blueprint/Practice Set state, Feature Flag, PR merge, deployment, or Production data was changed.
+
+
+## 11. Final review snapshot and pre-import checklist — 2026-12-27
+
+This section is the latest consolidated review snapshot and supersedes older checkpoints only where explicitly stated. It is **not** import approval. All checks against Staging were read-only.
+
+### 11.1 Scope and count reconciliation
+
+| Component | Count | Status |
+|---|---:|---|
+| Existing eligible Practice Bank rows | 43 | Eligible under the current API selection rule |
+| Active rows in target Practice Bank | 52 | Includes 6 reserved and 3 pending-mapping rows |
+| Legacy candidates after excluding duplicate 990094 | 26 | Candidate pool; 7 held pending legal/source-row review |
+| New drafts after excluding duplicate GAP-NEW-030 and adding GAP-NEW-031/032 | 31 | Candidate pool; 10 revised items pending independent review, GAP-NEW-029 held, 031/032 still draft |
+| Arithmetic ceiling | 100 | Planning only; not an approved import set |
+| Currently cleared planning ceiling | 80 | 43 + 19 legacy not held + 18 new drafts not in the pending/held/replacement groups |
+
+The 52 active Practice Bank rows reconcile to 43 eligible, 6 reserved, and 3 not eligible because their only mapping is pending: ADD-006, ADD-007, and ADD-010. The six reserved rows are GAP-READ-002, GAP-READ-003, GAP-READ-005, GAP-READ-006, GAP-READ-007, and GAP-READ-009.
+
+### 11.2 Revised 11-item review set
+
+Ten new draft items: GAP-NEW-011–015 and GAP-NEW-024–028; plus legacy source row 990134.
+
+- GAP-NEW-011 revised to ask for the certificate type and verify the responsible unit/submission point; answer 1 retained.
+- GAP-NEW-012–015: answer keys 0, 1, 1, 1 retained; content is appropriate subject to independent Thai copyedit.
+- GAP-NEW-024–026: answer keys 1, 0, 0 retained; content is appropriate subject to independent English copyedit.
+- GAP-NEW-027 revised because the previous choices 2 and 3 also implied accepting help. The revised choice set makes answer 0 the only response that accepts the offer and asks for one specific task.
+- GAP-NEW-028 separates B's spoken statement from the instruction; answer 0 retained.
+- 990134 answer 0 (7 days) is correct, but the item must include the statutory condition “โดยมีเหตุอันสมควร”; the proposed full stem/explanation is recorded in the proposal document. The source D1 row remains unchanged.
+
+All ten new drafts remain pending independent copyedit and duplicate sign-off. No answer-key changes are proposed in this review pass.
+
+### 11.3 Eight held items
+
+| ID | Provision | Disposition |
+|---|---|---|
+| 990088 | State Administration Act s.53 | Keyed choice provision-level plausible; hold for latest official consolidation and full source-row check |
+| 990090 | State Administration Act s.52 | Act as legal form is provision-level supported; hold for latest official consolidation and source-row check |
+| 990117 | State Administration Act ss.7, 52 | District is not listed as a juristic person in the cited provisions; hold for latest official consolidation and explanation check |
+| 990141 | State Administration Act s.18 | Keyed ministry structure is provision-level plausible; hold for latest official consolidation and exact wording |
+| 990131 | Ethical Standards Act s.5(2) | Current answer choice conflates separate standards; proposed exact replacement is in the proposal; no DB row edit |
+| 990132 | Ethical Standards Act s.5, paragraph two | Keyed concept is correct; proposed statutory wording refinement is in the proposal; source row remains unchanged |
+| GAP-NEW-029 | Ethical Standards Act s.5(6) | Intended principle is supported; final wording/citation and item review remain open |
+| 990134 | Administrative Procedure Act s.35 | 7-day key is correct, but reasonable-cause condition is missing; revise proposal/source row only after separate approval |
+
+The six legacy legal questions are 990088, 990090, 990117, 990141, 990131, and 990132. GAP-NEW-029 and 990134 are the additional two holds.
+
+### 11.4 Duplicate exclusions and replacement drafts
+
+- 990094 excluded as a semantic duplicate of 990137 (section 9 recourse period). 990137 has no approved legacy Blueprint mapping and cannot be counted as an eligible replacement.
+- GAP-NEW-030 excluded as a duplicate learning objective of ADD-027 (Penal Code section 157).
+- GAP-NEW-031 remains a draft replacement for the section 5 Tort Liability Act direct-defendant issue; distinct from 990136 (section 8 recourse threshold) and 990094/990137 (section 9 recourse period).
+- GAP-NEW-032 remains a draft replacement on Penal Code section 149; distinct from ADD-027 on section 157.
+- Both replacement drafts require independent legal/editorial approval and are not import-ready.
+
+### 11.5 Staging verification — read-only
+
+- Confirmed Staging database: kp_exam_platform_staging, ID 1c5fd65b-88d5-45da-90c0-543421f90576, matching the repository's Staging Wrangler config.
+- The database contains 34 tables, including practice_questions, practice_question_blueprint_mappings, practice_exam_sets, questions, and the Blueprint tables.
+- practice_questions and its mapping table have the expected fields/foreign-key relationships for the planned import path; no schema migration is needed merely to create these existing tables.
+- Migration ledger is present through 0015_practice_question_selection_status.
+- Target Blueprint and Practice Set remain draft.
+- The earlier D1 ID for Production was not used for this inspection.
+- Read-only query metadata reported zero rows written.
+
+### 11.6 Pre-import checklist
+
+Do not request import approval until every item below is checked and attached to the exact manifest revision:
+
+1. [ ] Close all eight holds with exact source-row and legal-version evidence, or explicitly remove those items from the 100-item target and recalculate the Blueprint gap.
+2. [ ] Complete independent copyedit and semantic duplicate review for all ten revised new drafts.
+3. [ ] Approve or reject GAP-NEW-031 and GAP-NEW-032 individually; do not count either while still draft.
+4. [ ] Reconfirm all 26 non-duplicate legacy candidates' stems, choices, answer indices, explanations, source references, and approved mappings.
+5. [ ] Confirm exact target topic IDs and counts against every Blueprint topic; no topic may exceed its planned question count.
+6. [ ] Reconcile exactly 100 distinct items (or explicitly revise the Blueprint target and approval record); exclude 990094 and GAP-NEW-030.
+7. [ ] Verify the destination Practice Set ID, Blueprint ID, schema, unique constraints, foreign keys, and applied migration ledger immediately before import.
+8. [ ] Create and verify a Staging snapshot/backup; record its identifier and restore test/rollback procedure.
+9. [ ] Generate a deterministic import manifest with stable source refs, content hashes, correct indexes, topic mappings, and an idempotent write set.
+10. [ ] Review SQL for INSERT-only behavior and explicit duplicate protection; ensure it cannot update/delete existing unrelated rows or touch legacy questions.
+11. [ ] Run preflight duplicate, JSON choices, answer-index, FK, topic-count, and expected-row-count checks.
+12. [ ] Obtain a separate explicit approval for the Staging import write. Mapping changes, Blueprint/Practice Set activation, Feature Flag changes, merge, and deployment each require their own approval.
+13. [ ] After an approved import only, perform read-back counts, mapping/status checks, snapshot integrity checks, API selection tests, and rollback verification before considering activation.
+
+### 11.7 Final gate decision
+
+**BLOCKED — NOT FINAL / NOT APPROVED FOR IMPORT.** The current document is the final review snapshot, not a final import authorization. The 100-item arithmetic ceiling has not been proven import-ready. No Staging write, migration, source-row correction, mapping change, activation, Feature Flag change, merge, deployment, or Production change was performed.
