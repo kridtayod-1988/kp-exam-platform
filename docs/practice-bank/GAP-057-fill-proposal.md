@@ -697,7 +697,7 @@ These are proposal-only edits. No legacy source row was changed.
 - Exclude GAP-NEW-030 because it duplicates the learning objective of ADD-027 (Penal Code section 157).
 - GAP-NEW-031 is a distinct section 5 Tort Liability Act draft about the injured party's direct defendant; it is not the section 8 recourse threshold in 990136 or the section 9 recourse period in 990094/990137.
 - GAP-NEW-032 is a section 149 Penal Code draft about demanding/receiving a benefit; ADD-027 tests section 157. They are different provisions and learning objectives.
-- The arithmetic planning ceiling remains 43 eligible + 26 non-duplicate legacy candidates + 31 new drafts = 100. It is not an import-ready count: seven of the legacy candidates are among the eight holds, one new draft is held, ten revised items await independent review, and GAP-NEW-031/032 remain draft replacements. The currently cleared planning ceiling before resolving those gates is 80, not 100.
+- The arithmetic planning ceiling remains 43 eligible + 26 non-duplicate legacy candidates + 31 new drafts = 100. It is not an import-ready count: seven of the legacy candidates are among the eight holds, one new draft is held, ten revised items await independent review, and GAP-NEW-031/032 remain draft replacements. The arithmetic subtotal outside the listed holds, pending revised items, and draft replacements is 80, but it is not a verified or import-ready count because the remaining legacy candidates and new drafts still require full content, answer-key, duplicate, and mapping sign-off.
 
 ### 11.6 Current decision
 
