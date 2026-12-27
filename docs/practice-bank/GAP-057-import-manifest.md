@@ -1,0 +1,97 @@
+# GAP-057 Import Manifest — Preflight / Blocked
+
+Status: **NOT FINAL — NOT APPROVED FOR IMPORT**  
+Prepared: 2026-12-27  
+Repository: `kridtayod-1988/kp-exam-platform`  
+Branch: `feat/practice-bank-gap-fill-proposal`  
+Source proposal: `docs/practice-bank/GAP-057-fill-proposal.md`  
+Blueprint target: `kpor-gpa3-100-v1`  
+Practice Set target: `kpor-practice-blueprint-100-v1`
+
+> This file is a review manifest only. It does not authorize or perform D1 writes, mapping writes, migrations, activation, PR merge, deployment, or Production changes.
+
+## 1. Reconciled candidate set
+
+The source proposal initially classified 57 items as 38 content/logic pass, 11 revision pending, and 8 holds. Later review passes updated that disposition: the full-bank duplicate screen excluded two items, a legal/source review identified seven legal holds (six legacy items plus one new draft), and two replacement drafts were added. The current candidate pool is therefore 57 distinct proposed additions, but it is **not import-ready**.
+
+| Disposition | Count | IDs |
+|---|---:|---|
+| Content/logic pass; still requires final manifest and mapping gate | 37 | Legacy: 990077, 990081, 990083, 990114, 990020, 990032, 990054, 990057, 990060, 990086, 990096, 990121, 990123, 990124, 990093, 990126, 990133, 990138, 990136; New: GAP-NEW-001–010, GAP-NEW-016–023 |
+| Corrected/revised; final editorial/source comparison pending | 11 | GAP-NEW-011–015, GAP-NEW-024–028, 990134 |
+| Legal hold; do not import | 7 | 990088, 990090, 990117, 990141, 990131, 990132, GAP-NEW-029 |
+| Replacement drafts; not yet accepted | 2 | GAP-NEW-031, GAP-NEW-032 |
+| Excluded duplicates; never import from this proposal | 2 | 990094, GAP-NEW-030 |
+
+The 57 proposed additions above are 26 eligible legacy candidates after excluding 990094, plus 31 new drafts (GAP-NEW-001–029 excluding GAP-NEW-030, and GAP-NEW-031–032). The two excluded items are not part of the 57-item candidate pool.
+
+## 2. Required disposition for the 11 revised items
+
+- `GAP-NEW-011`–`GAP-NEW-015`: answer-index and distractor revision recorded in the proposal; require independent final Thai language/editorial review.
+- `GAP-NEW-024`–`GAP-NEW-028`: distractor revision recorded; require independent final language/editorial review.
+- `990134`: proposal now includes the “มีเหตุอันสมควร” condition and seven-day period under Administrative Procedure Act section 35; require exact comparison with the source row and final legal sign-off.
+
+Do not set these rows to `ready` or include them in an executable import batch until the above checks are recorded item by item.
+
+## 3. Legal hold register
+
+| ID | Topic / provision to verify | Current disposition |
+|---|---|---|
+| 990088 | State Administration Act section 53; provincial committee composition | Hold pending latest consolidated official text and exact source-row review |
+| 990090 | State Administration Act section 52; establishment/change of province | Hold pending latest consolidated official text and exact source-row review |
+| 990117 | State Administration Act sections 7 and 52; juristic-person status | Hold pending latest consolidated official text and exact source-row review |
+| 990141 | State Administration Act section 18; ministry structure | Provision checked in an older consolidated text; hold pending latest-version confirmation |
+| 990131 | Ethical Standards Act section 5(2) | Correct answer wording to the exact clause; independently verify source row and official text |
+| 990132 | Ethical Standards Act section 5; basis for agency codes of ethics | Hold pending exact provision/source citation check |
+| GAP-NEW-029 | Ethical Standards Act section 5(6); fair treatment without discrimination | Legal basis identified; hold pending exact official citation and editorial check |
+
+The latest proposal therefore records **seven** legal holds, not six: six legacy rows plus GAP-NEW-029. The earlier “8 holds” count predates the later full-bank duplicate and legal-review reconciliation. Do not silently collapse the old and new counts.
+
+## 4. Duplicate exclusions and replacement drafts
+
+- Exclude `990094`: duplicate learning objective and answer with legacy `990137` under Tort Liability Act section 9. Do not substitute 990137; it has no approved mapping.
+- Exclude `GAP-NEW-030`: duplicates the learning objective of `ADD-027` (Penal Code section 157).
+- `GAP-NEW-031`: proposed replacement on Tort Liability Act section 5 (injured party's direct defendant). Draft only; verify current official wording, actor/scope, answer, distractors, and manual full-bank similarity before acceptance.
+- `GAP-NEW-032`: proposed replacement on Penal Code section 149. Draft only; verify actor/scope, exact statutory elements, answer, distractors, and manual full-bank similarity before acceptance.
+
+Target arithmetic of 100 (43 existing eligible + 57 proposed candidates) is planning arithmetic only. It is not proof that all 57 proposed candidates are approved, mapped, or importable.
+
+## 5. Duplicate-screen evidence and limitations
+
+The proposal records:
+- 27 legacy candidates screened against all 147 active legacy question rows; 990094/990137 was confirmed as a duplicate.
+- All 30 original GAP-NEW drafts screened against all 147 active legacy rows; no direct duplicate was identified for GAP-NEW-001–029, while GAP-NEW-030 remains excluded for duplication with ADD-027.
+- Targeted keyword checks for GAP-NEW-031 and GAP-NEW-032 against the 147 legacy rows and 52 Practice Bank rows found no new direct match.
+
+These are risk screens, not proof that no semantic duplicate exists. GAP-NEW-031 and GAP-NEW-032 still need manual full-bank review.
+
+## 6. Mapping and data-integrity gates
+
+Before any import can be proposed for approval:
+1. Confirm the exact Staging D1 database ID and schema; verify the Practice Bank tables and required columns exist in that database.
+2. Re-read the 43 currently eligible Practice Bank rows and reconcile their IDs, topic mapping, quality status, selection status, and active status.
+3. Verify every candidate's complete stem, passage, four choices, zero-based answer index, explanation, difficulty, source provenance, and target topic.
+4. Verify source provenance for legacy copies (stable references such as `LEGACY-990077`); do not invent an exam year.
+5. Re-run full-bank duplicate review for the replacement drafts and any changed item text.
+6. Check per-topic Blueprint quotas and the overall total; do not force a topic to quota with an unreviewed or unmapped item.
+7. Confirm uniqueness/idempotency keys, foreign keys, required fields, and selection constraints.
+8. Produce a dry-run count and row-level diff; confirm the planned write set is exactly the approved manifest.
+9. Prepare a tested rollback plan and verify it cannot remove pre-existing or unrelated rows.
+10. Obtain separate explicit approval for Staging import and, separately, for mapping/activation changes.
+
+## 7. Environment and approval gates
+
+| Surface | Required state until separate approval |
+|---|---|
+| Staging D1 | No INSERT / UPDATE / DELETE / DDL / migration |
+| Question mappings | Unchanged |
+| Blueprint `kpor-gpa3-100-v1` | `draft` |
+| Practice Set `kpor-practice-blueprint-100-v1` | `draft` |
+| Feature Flag | Disabled |
+| PR / merge / deploy | No merge or deployment |
+| Production | Unchanged |
+
+## 8. Final decision
+
+**BLOCKED — do not import.** The 11 revised items have not completed independent final review; seven items remain on legal hold; two replacement drafts are not accepted; and current Staging schema/table readiness has not been re-confirmed for the Practice Bank import path. This manifest becomes “Final / Ready for approval” only after every gate above is closed and the exact executable write set is regenerated from the approved rows.
+
+No Staging database operation was performed in preparing this manifest.
