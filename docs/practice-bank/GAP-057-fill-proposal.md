@@ -259,10 +259,10 @@ Difficulty: easy
 **GAP-NEW-027**  
 A: “These files look heavy. Do you need any help?”  
 B: “______”  
-Which response accepts the offer and asks for assistance?  
-Choices: “Thanks. Could you carry the folder on the left while I take these?” / “Thank you, but I can manage them if you hold the door for me.” / “Could you help me check whether all these files are included in the list?” / “I appreciate it. Please put the files on the desk while I get a trolley.”  
+Which response accepts the offer and asks for one specific task?  
+Choices: “Thanks. Could you carry the folder on the left while I take these?” / “No, thank you. I can manage them on my own.” / “The files are stored in the cabinet near the door.” / “I will finish sorting the list before moving the files.”  
 Answer: 0  
-Explanation: The response appropriately accepts an offer of assistance.  
+Explanation: Choice 0 clearly accepts the offer and asks the speaker to carry a specific folder. The other choices decline help, provide unrelated information, or describe a separate action without accepting the offer.  
 Difficulty: easy
 
 **GAP-NEW-028**  
@@ -626,3 +626,81 @@ Sources:
 ### 10.4 Status
 
 No legacy database row was edited. The 11 revised items are not yet ready; 990131 remains held pending source-row access and approved correction; the seven legal holds remain in place pending item-level verification and current-source confirmation. No Staging D1 writes, mapping changes, migrations, activation, merge, deployment, or Production changes were performed.
+
+
+## 11. Final editorial and Staging preflight checkpoint — 2026-12-27 (document-only)
+
+This checkpoint supersedes earlier editorial notes only where the exact item text or Staging inventory below differs. It does not approve import or authorize any D1 write.
+
+### 11.1 Review of the 11 revised items
+
+The 11-item review set consists of ten new drafts (GAP-NEW-011–015 and GAP-NEW-024–028) and legacy row 990134.
+
+| Item | Current review disposition | Required before import |
+|---|---|---|
+| GAP-NEW-011 | Revised to ask the visitor for the certificate type and verify the responsible unit and submission point. Answer 1 remains defensible. | Independent Thai copyedit and duplicate sign-off. |
+| GAP-NEW-012 | Answer 0 is the best response because it acknowledges possible delay, asks for a realistic delivery time, and offers coordination. | Independent Thai copyedit. |
+| GAP-NEW-013 | Answer 1 is the best response because it checks the missing documents and confirms whether later submission is permitted. | Independent Thai copyedit; retain the cautious wording. |
+| GAP-NEW-014 | Answer 1 directly explains the form step and checks understanding. | Independent Thai copyedit. |
+| GAP-NEW-015 | Answer 1 appropriately clarifies deadline, format, and emphasis before starting. | Independent Thai copyedit. |
+| GAP-NEW-024 | Answer 1 gives direct, usable directions to the meeting room. | Independent English copyedit. |
+| GAP-NEW-025 | Answer 0 politely offers to repeat the explanation more slowly. | Independent English copyedit. |
+| GAP-NEW-026 | Answer 0 proposes a specific alternative meeting time. | Independent English copyedit. |
+| GAP-NEW-027 | Revised to make only answer 0 both accept the offer and request one specific task; prior choices 2 and 3 also implied acceptance and were ambiguous. | Independent English copyedit and duplicate sign-off on the revised text. |
+| GAP-NEW-028 | B's spoken statement is separate from the instruction; answer 0 offers to take a message. | Independent English copyedit. |
+| 990134 | Existing answer 0 (7 days) is correct but the stem and explanation omit the statutory condition of a request made with reasonable cause. | Revise the source row only after approval; exact proposed wording is in section 11.3 below. |
+
+No answer-key change is proposed for these eleven items. The ten new drafts remain proposed content, not rows in D1.
+
+### 11.2 Eight held items — explicit disposition
+
+| ID | Legal basis | Review finding | Hold reason |
+|---|---|---|---|
+| 990088 | State Administration Act, section 53 | The keyed choice (provincial chief judge) is provision-level plausible as a person not listed among provincial committee members. | Verify the exact consolidated official text and compare the full source row/options. |
+| 990090 | State Administration Act, section 52 | The keyed choice (Act) is provision-level supported for establishing a province. | Verify current consolidated official text and the source-row context. |
+| 990117 | State Administration Act, sections 7 and 52 | The district is not included in the statutory juristic-person lists cited by the explanation. | Verify current consolidated official text and ensure the explanation distinguishes central agencies from provinces. |
+| 990141 | State Administration Act, section 18 | The keyed choice reflects the ministry's internal structure. | Verify current consolidated official text and exact statutory terminology. |
+| 990131 | Ethical Standards Act, section 5(2) | Current choice 0 combines the wording of separate standards and is not the exact section 5(2) clause. | Proposed correction below; source row has not been edited. |
+| 990132 | Ethical Standards Act, section 5, paragraph two | Current choice 0 expresses the right concept but should use the statutory formulation more closely. | Proposed correction below; source row/options still require final comparison. |
+| GAP-NEW-029 | Ethical Standards Act, section 5(6) | The intended answer (apply the same criteria fairly without discrimination) is supported. | Confirm final wording and citation, including whether the relevant agency code adds a more specific rule. |
+| 990134 | Administrative Procedure Act, section 35 | Answer 0 (7 days) is correct, but the statutory condition of reasonable cause is missing from the item. | Revise the source row after separate approval and recheck the complete stem, choices, and explanation. |
+
+The six legacy legal questions requested for focused review are 990088, 990090, 990117, 990141, 990131, and 990132. The additional two held items are GAP-NEW-029 and 990134. All eight remain excluded from the import-ready set.
+
+### 11.3 Exact correction proposals — no database edits
+
+**990131 — proposed choice 0:** “ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”  
+Keep “กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม” as the separate section 5(3) standard, not merged into choice 0. Proposed explanation: “การปฏิเสธสินบนสะท้อนความซื่อสัตย์สุจริตและความรับผิดชอบต่อหน้าที่ ตามมาตรา 5(2) แห่งพระราชบัญญัติมาตรฐานทางจริยธรรม พ.ศ. 2562”
+
+**990132 — proposed choice 0:** “ใช้เป็นหลักสำคัญในการจัดทำประมวลจริยธรรมของหน่วยงานของรัฐ”  
+Proposed explanation: “มาตรา 5 วรรคสองกำหนดให้มาตรฐานทางจริยธรรมตามวรรคหนึ่งเป็นหลักสำคัญในการจัดทำประมวลจริยธรรมของหน่วยงานของรัฐ”
+
+**990134 — proposed stem:** “กรณีคำสั่งทางปกครองเป็นคำสั่งด้วยวาจา หากผู้รับคำสั่งร้องขอโดยมีเหตุอันสมควร เจ้าหน้าที่ผู้ออกคำสั่งต้องยืนยันคำสั่งเป็นหนังสือเมื่อร้องขอภายในระยะเวลาใดนับแต่วันที่มีคำสั่ง”  
+Choices remain 7 วัน / 15 วัน / 30 วัน / 45 วัน; answer index remains 0.  
+Proposed explanation: “ตามมาตรา 35 ผู้รับคำสั่งต้องร้องขอโดยมีเหตุอันสมควรภายในเจ็ดวันนับแต่วันที่มีคำสั่งด้วยวาจา แล้วเจ้าหน้าที่ผู้ออกคำสั่งจึงมีหน้าที่ยืนยันคำสั่งเป็นหนังสือ”
+
+These are proposal-only edits. No legacy source row was changed.
+
+### 11.4 Verified Staging inventory — read-only
+
+- Confirmed database: kp_exam_platform_staging, D1 ID 1c5fd65b-88d5-45da-90c0-543421f90576, matching workers/api/wrangler.staging.jsonc.
+- D1 catalogue contains 34 tables, including practice_questions, practice_question_blueprint_mappings, practice_exam_sets, questions, and the relevant blueprint tables.
+- The schema supports the intended import path: practice_questions stores the practice-bank item; practice_question_blueprint_mappings stores its topic mapping and review status. The table has source_question_ref, quality_status, selection_status, and answer/explanation fields. This is not a request to create or alter tables.
+- Migration ledger is present through 0015_practice_question_selection_status.
+- Target Blueprint kpor-gpa3-100-v1 and Practice Set kpor-practice-blueprint-100-v1 both remain draft.
+- Current target Practice Bank: 52 active rows; 43 meet the API eligibility rules (active, ready/corrected, available, and at least one approved mapping); 6 are reserved; 3 are currently ineligible because their only mapping is pending (ADD-006, ADD-007, ADD-010). No non-ready quality rows were found in the active target set.
+- All queries were read-only; reported rows written = 0.
+
+### 11.5 Duplicate decisions and remaining count
+
+- Exclude legacy 990094 because it duplicates 990137 on the section 9 recourse period. 990137 currently has no approved legacy Blueprint mapping and is not a substitute under the current selection rules.
+- Exclude GAP-NEW-030 because it duplicates the learning objective of ADD-027 (Penal Code section 157).
+- GAP-NEW-031 is a distinct section 5 Tort Liability Act draft about the injured party's direct defendant; it is not the section 8 recourse threshold in 990136 or the section 9 recourse period in 990094/990137.
+- GAP-NEW-032 is a section 149 Penal Code draft about demanding/receiving a benefit; ADD-027 tests section 157. They are different provisions and learning objectives.
+- The arithmetic planning ceiling remains 43 eligible + 26 non-duplicate legacy candidates + 31 new drafts = 100. It is not an import-ready count: seven of the legacy candidates are among the eight holds, one new draft is held, ten revised items await independent review, and GAP-NEW-031/032 remain draft replacements. The currently cleared planning ceiling before resolving those gates is 80, not 100.
+
+### 11.6 Current decision
+
+**BLOCKED — NOT FINAL / NOT APPROVED FOR IMPORT.** The six State Administration Act/Ethical Standards legacy legal items, GAP-NEW-029, and 990134 remain held; ten revised new drafts still need independent copyedit/duplicate sign-off; and both replacement drafts remain unapproved. Do not generate or execute an import write set until these gates close and the exact 100-item list is independently reconciled.
+
+No D1 writes, source-row updates, mapping changes, activation, Feature Flag changes, merge, deployment, or Production changes were performed in this checkpoint.
