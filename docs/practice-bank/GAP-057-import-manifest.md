@@ -142,3 +142,30 @@ The legal-source review improves the provision-level evidence but does **not** c
 - 990094 and GAP-NEW-030 remain excluded duplicates.
 - The D1 table inventory previously inspected was not confirmed as the actual Staging database. Confirm the exact Staging database ID and schema before producing executable import SQL.
 - No D1 writes, mappings, migrations, Blueprint/Practice Set activation, Feature Flag changes, PR merge, deployment, or Production changes were performed.
+
+
+## 10. Follow-up checkpoint — revised drafts and legal-source currency (2026-12-27)
+
+The source proposal was updated in commit 065f9b8b0c77cdd7262c43431aa7b849b1a044e2. This manifest checkpoint records the same changes and the remaining gates.
+
+### 10.1 Revised draft text
+- GAP-NEW-011 now asks about a visitor who does not know the responsible agency. The best response asks what type of certificate is needed and says the officer will check the responsible unit and submission point. Answer index remains 1 (zero-based).
+- GAP-NEW-028 now separates B's spoken line (“She's away from her desk at the moment.”) from the question instruction. The instruction asks which response offers to take a message. Answer index remains 0 (zero-based).
+- Both changed drafts require independent language review and a fresh duplicate screen before acceptance.
+
+### 10.2 Legal wording findings
+- 990131: the exact section 5(2) wording is “ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”. Section 5(3), “กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม”, is a separate standard and must not be merged into the same answer choice. The proposal does not contain the complete legacy source row and the connected D1 database has not been confirmed as the actual Staging database. Therefore the correction is specified but the source row has not been changed; retain the legal hold.
+- 990132: section 5 paragraph two supports using the seven standards as the principal basis for agency codes of ethics. Retain the hold until the exact source stem/options/explanation are checked.
+- GAP-NEW-029: section 5(6) supports fair performance of duties without discrimination. Retain the hold until the exact item wording and citation are checked.
+- 990088, 990090, 990117, 990141: the available government consolidated copy of the State Administration Act is through Amendment No. 8, B.E. 2553. A later authoritative consolidated version was not established in this pass. Keep all four on hold; do not treat a secondary mirror or an older consolidation as final current-law clearance.
+- 990134: section 35 wording is confirmed: reasonable cause, request within seven days from the date of the oral order, and written confirmation by the issuing official. The exact legacy source row and answer/explanation still require item-level comparison and sign-off.
+
+### 10.3 Source references
+- State Administration Act and amendments, Government Public Relations Department: https://law.prd.go.th/th/content/page/index/id/234588
+- Ethical Standards Act official Council of State law record: https://www.ocs.go.th/searchlaw/law-index/item/569
+- Readable section 5 text, Council-of-State-synced legal text: https://lawplayer.com/th/act/ocs-%E0%B8%A10047-1B-0001/section/chapter-1
+- GISTDA reproduction of Ethical Standards Act section 5: https://www.gistda.or.th/th/about/มาตรา-5-กำหนดให้มีมาตรฐานทางจริยธรรม/
+- Administrative Procedure Act section 35: https://www.dla.go.th/work/kpinow/9law/law/law-cover-2539.pdf#page=11
+
+### 10.4 Updated gate decision
+The seven legal holds remain open. The 11 revised items remain pending final review. GAP-NEW-031 and GAP-NEW-032 remain unaccepted replacement drafts. The manifest remains **BLOCKED — NOT FINAL — NOT APPROVED FOR IMPORT**. No legacy source row, Staging D1 row, mapping, Blueprint/Practice Set state, Feature Flag, PR merge, deployment, or Production data was changed.
