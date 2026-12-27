@@ -99,3 +99,46 @@ A read-only table-catalog lookup against the connected D1 database named `kp_exa
 **BLOCKED — do not import.** The 11 revised items have not completed independent final review; seven items remain on legal hold; two replacement drafts are not accepted; and current Staging schema/table readiness has not been re-confirmed for the Practice Bank import path. This manifest becomes “Final / Ready for approval” only after every gate above is closed and the exact executable write set is regenerated from the approved rows.
 
 No Staging database operation was performed in preparing this manifest.
+
+
+## 9. Follow-up review checkpoint — 2026-12-27 (document-only)
+
+This checkpoint records a read-only editorial and legal-source review after the preflight manifest was created. It does not authorize or perform a database write, mapping change, migration, activation, merge, deployment, or Production change.
+
+### 9.1 Editorial review of the 11 revised items
+
+| ID | Review result | Remaining action |
+|---|---|---|
+| GAP-NEW-011 | Intended answer index 1 is defensible, but the reply directs the visitor to an information counter rather than naming the actual submission point. | Keep pending; clarify that the counter will verify the responsible receiving unit, or revise the prompt so it asks where to obtain guidance. |
+| GAP-NEW-012 | Answer index 0 is the strongest response; it confirms a revised delivery time and asks what coordination is needed. | No answer-key change; final Thai copyedit. |
+| GAP-NEW-013 | Answer index 1 is appropriate; it avoids promising that an incomplete application can proceed. | No answer-key change; final Thai copyedit. |
+| GAP-NEW-014 | Answer index 1 is appropriate and directly offers an explanation and checks understanding. | No answer-key change; final Thai copyedit. |
+| GAP-NEW-015 | Answer index 1 is appropriate because the deadline, format, and emphasis are unspecified. | No answer-key change; final Thai copyedit. |
+| GAP-NEW-024 | Answer index 1 gives the requested directions. | Final English copyedit. |
+| GAP-NEW-025 | Answer index 0 directly offers to repeat the explanation more slowly. | Final English copyedit. |
+| GAP-NEW-026 | Answer index 0 politely proposes an alternative time. | Final English copyedit. |
+| GAP-NEW-027 | Answer index 0 accepts help and specifies a concrete task. | Final English copyedit. |
+| GAP-NEW-028 | Answer index 0 is correct, but the stem currently embeds the test instruction inside B's quoted dialogue. | Keep pending; separate B's statement from the instruction asking which next sentence offers to take a message. |
+
+No answer-key mismatch was found in this focused reread of the current revised text. The above is an editorial checkpoint, not final approval. The 10 communication items remain outside the import-ready set until their listed edits and independent copyedit are complete.
+
+### 9.2 Legal-source checkpoint
+
+- **990088 — section 53:** the provision covers the provincial committee and its membership. The source-derived text supports the proposed distinction that a provincial chief judge is not among the listed members. Keep held until the exact source row/options and latest official consolidated text are compared.
+- **990090 — section 52:** the provision states that establishing, abolishing, or changing a province is to be done by an Act. The keyed answer is supported at provision level. Keep held until source-row comparison and current official-version confirmation.
+- **990117 — sections 7 and 52:** section 7 lists central-government entities having juristic-person status; section 52 gives a province juristic-person status. The district is not included in those statutory lists. Keep held until source-row comparison and current official-version confirmation.
+- **990141 — section 18:** the ministry structure is the Office of the Minister, Office of the Permanent Secretary, and departments/equivalent named units. The proposed first-choice answer is supported. Keep held pending source-row comparison and current official-version confirmation.
+- **990131 — section 5(2):** revise the answer choice to the exact clause wording: “ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”. Do not combine this with the separate “กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม” standard in section 5(3). Keep held until the source row is updated and rechecked.
+- **990132 — section 5:** the provision says the standards in paragraph one are an important basis for preparing state agencies' codes of ethics. The intended first-choice concept is supported. Keep held pending exact source-row/options and citation review.
+- **GAP-NEW-029 — section 5(6):** the intended answer about applying the same criteria without unfair discrimination is supported by the statutory principle of fair performance of duties without discrimination. Keep held pending final wording/citation review.
+
+The legal-source review improves the provision-level evidence but does **not** close the seven holds. The accessible State Administration Act consolidation used in the earlier pass identifies an older consolidation date; the newest official consolidated version must still be confirmed before legal sign-off. The Ethical Standards Act section 5 wording is supported by the Council of State-synced law record and a government-agency reproduction, but item-level source-row verification remains required.
+
+### 9.3 Current disposition and no-write gates
+
+- The 11 revised items remain pending; GAP-NEW-011 and GAP-NEW-028 have specific wording/format edits outstanding.
+- All seven legal holds remain held pending the item-level and latest-version checks above.
+- GAP-NEW-031 and GAP-NEW-032 remain replacement drafts, not accepted or import-ready.
+- 990094 and GAP-NEW-030 remain excluded duplicates.
+- The D1 table inventory previously inspected was not confirmed as the actual Staging database. Confirm the exact Staging database ID and schema before producing executable import SQL.
+- No D1 writes, mappings, migrations, Blueprint/Practice Set activation, Feature Flag changes, PR merge, deployment, or Production changes were performed.
