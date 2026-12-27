@@ -78,6 +78,10 @@ Before any import can be proposed for approval:
 9. Prepare a tested rollback plan and verify it cannot remove pre-existing or unrelated rows.
 10. Obtain separate explicit approval for Staging import and, separately, for mapping/activation changes.
 
+
+### Read-only database inventory note — 2026-12-27
+A read-only table-catalog lookup against the connected D1 database named `kp_exam_platform_db` returned 23 tables; `practice_questions` was not among the returned table names. The connector result did not identify this database as Staging, so this observation must not be treated as proof that the actual Staging database lacks the table. Confirm the exact Staging database ID and inspect its schema before generating executable SQL. The catalog query reported zero rows written.
+
 ## 7. Environment and approval gates
 
 | Surface | Required state until separate approval |
