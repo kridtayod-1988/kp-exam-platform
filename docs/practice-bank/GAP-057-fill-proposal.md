@@ -704,3 +704,50 @@ These are proposal-only edits. No legacy source row was changed.
 **BLOCKED — NOT FINAL / NOT APPROVED FOR IMPORT.** The six State Administration Act/Ethical Standards legacy legal items, GAP-NEW-029, and 990134 remain held; ten revised new drafts still need independent copyedit/duplicate sign-off; and both replacement drafts remain unapproved. Do not generate or execute an import write set until these gates close and the exact 100-item list is independently reconciled.
 
 No D1 writes, source-row updates, mapping changes, activation, Feature Flag changes, merge, deployment, or Production changes were performed in this checkpoint.
+
+
+## 12. Legal/source-row verification pass — 2026-12-27 (read-only)
+
+This pass retrieved the seven legacy legal source rows directly from the confirmed Staging D1 database and compared their stems, choices, answer indexes, explanations, and approved legacy topic mappings with the cited statutory provisions. The queries were read-only; rows written = 0.
+
+### 12.1 Source-row and mapping read-back
+
+| Legacy ID | Source ref | Topic mapping | Mapping status | Source-row finding |
+|---|---|---|---|---|
+| 990088 | 26 | kpor-t15 | approved | Stem asks for a person who is not a provincial committee member; answer index 3 (provincial chief judge) is supported by section 53's membership list. |
+| 990090 | 28 | kpor-t15 | approved | Establishment of Bueng Kan as a province falls under section 52; answer index 3 (Act) is supported. |
+| 990117 | 15B | kpor-t15 | approved | Under sections 7 and 52, central agencies listed in section 7 and provinces have juristic-person status; district is not included. Answer index 2 is supported. |
+| 990141 | 39B | kpor-t15 | approved | Section 18 lists the Office of the Minister, Office of the Permanent Secretary, and departments or other named parts. Answer index 0 is the best available choice but should be expanded to the exact statutory wording. |
+| 990131 | 29B | kpor-t19 | approved | Current stem about refusing a bribe can reasonably engage both integrity (s.5(2)) and courage to do what is right (s.5(3)); current choice 0 also combines those separate standards. Revise stem and choice to isolate s.5(2). |
+| 990132 | 30B | kpor-t19 | approved | Answer index 0 expresses the correct purpose, but should use the statutory phrase “หลักสำคัญในการจัดทำประมวลจริยธรรมของหน่วยงานของรัฐ”. |
+| 990134 | 32B | kpor-t17 | approved | Answer index 0 (7 days) is correct, but the stem and explanation omit the statutory “มีเหตุอันสมควร” condition in section 35. |
+
+All seven rows already have approved legacy mappings to the topic IDs shown above. This confirms mapping state only; it does not authorize copying these legacy rows into the separate Practice Bank.
+
+### 12.2 Proposed editorial dispositions — no source-row edits
+
+- **990088:** retain answer index 3. Expand the explanation to identify the statutory members listed in section 53 and state that a provincial chief judge is not among them.
+- **990090:** retain answer index 3. Explain that section 52 requires an Act for the establishment, abolition, or alteration of provincial boundaries.
+- **990117:** retain answer index 2. Explain the juristic-person lists in sections 7 and 52 and avoid implying that section 7 itself lists provincial administration.
+- **990141:** retain answer index 0, but revise that choice to “สำนักงานรัฐมนตรี สำนักงานปลัดกระทรวง และกรมหรือส่วนราชการที่เรียกชื่ออย่างอื่น” and align the explanation with section 18.
+- **990131:** revise the stem to focus on truthful reporting and not concealing material facts in official work, rather than the broader act of refusing a bribe. Replace choice 0 with “ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”; retain answer index 0. Keep section 5(3) as a separate distractor.
+- **990132:** replace choice 0 with “ใช้เป็นหลักสำคัญในการจัดทำประมวลจริยธรรมของหน่วยงานของรัฐ”; retain answer index 0 and align the explanation with section 5, paragraph two.
+- **990134:** use the revised stem and explanation in section 11.3; retain answer index 0 and explicitly include the reasonable-cause condition.
+
+**GAP-NEW-029:** its current answer index 1 (“พิจารณาตามหลักเกณฑ์เดียวกันโดยไม่เลือกปฏิบัติ”) is consistent with section 5(6), “ปฏิบัติหน้าที่อย่างเป็นธรรมและไม่เลือกปฏิบัติ”. Keep the answer key; retain independent editorial review and exact citation check before import.
+
+### 12.3 Legal source references and confidence boundary
+
+- State Administration Act, section 53: Department of Marine legal implementation page: https://laws.md.go.th/laws-implement/home/detail/8/?sID=8 ; section text also available at https://deka.in.th/laws/พ0038-1b-0001/53
+- State Administration Act, sections 7 and 52: https://deka.in.th/laws/พ0038-1b-0001/7 and https://deka.in.th/laws/พ0038-1b-0001/52
+- State Administration Act, section 18: https://lawplayer.com/th/article/ocs-%E0%B8%A30038-1B-0001/m-18
+- Ethical Standards Act, section 5: Government agency reproduction (GISTDA): https://www.gistda.or.th/th/about/มาตรา-5-กำหนดให้มีมาตรฐานทางจริยธรรม/ ; Council of State law record: https://www.ocs.go.th/searchlaw/law-index/item/569
+- Administrative Procedure Act, section 35: Department of Local Administration PDF: https://www.dla.go.th/work/kpinow/9law/law/law-cover-2539.pdf#page=11
+
+The State Administration Act source set confirms the cited provision wording for this item-level review, but the official consolidated copy located in this pass is through Amendment No. 8, B.E. 2553. Do not describe this as proof that no later amendment exists. Before import, retain a final legal-version check against the current official consolidated text or obtain independent legal reviewer sign-off.
+
+### 12.4 Updated disposition
+
+The seven source rows and their mappings are now verified as present and readable in the confirmed Staging database. Four State Administration Act answer keys are supported at provision level; 990141 needs a wording refinement. 990131 requires a stem/choice rewrite to remove overlap between statutory standards. 990132 and 990134 require wording refinements. GAP-NEW-029 is supported by section 5(6).
+
+These findings close the initial source-row-access gap but do not close the independent review, full legacy-candidate audit, duplicate audit, or current-law-version sign-off gates. No source row, mapping, Practice Bank row, Blueprint/Practice Set status, Feature Flag, Migration, deployment, or Production data was changed. Status remains **BLOCKED — NOT APPROVED FOR IMPORT**.
