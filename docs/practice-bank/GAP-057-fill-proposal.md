@@ -124,11 +124,11 @@ Difficulty: medium
 ### kpor-t08 — ประโยคสนทนาภาษาไทย (5 questions)
 
 **GAP-NEW-011**  
-ประชาชน: “ขอสอบถามว่าต้องยื่นคำร้องขอหนังสือรับรองที่จุดใดครับ”  
+ประชาชน: “ผมต้องการยื่นคำร้องขอหนังสือรับรอง แต่ยังไม่ทราบว่าหน่วยงานใดรับผิดชอบครับ”  
 เจ้าหน้าที่ควรตอบอย่างไรจึงเหมาะสมที่สุด  
-Choices: “กรุณาติดต่อฝ่ายการเงินเพื่อสอบถามอัตราค่าธรรมเนียมก่อนครับ” / “กรุณาติดต่อเคาน์เตอร์ประชาสัมพันธ์เพื่อสอบถามจุดรับคำร้องและตรวจสอบรายการเอกสารครับ” / “สามารถยื่นคำร้องที่ฝ่ายสารบรรณได้ทุกประเภท โดยไม่ต้องตรวจสอบหน่วยงานผู้รับผิดชอบครับ” / “กรุณาติดต่อฝ่ายที่ออกหนังสือรับรองโดยตรง แม้ยังไม่ทราบว่าหน่วยงานใดรับผิดชอบครับ”  
+Choices: “กรุณาติดต่อฝ่ายการเงินเพื่อสอบถามอัตราค่าธรรมเนียมก่อนครับ” / “ขอทราบประเภทหนังสือรับรองก่อนครับ ผมจะตรวจสอบหน่วยงานผู้รับผิดชอบและจุดรับคำร้องให้ครับ” / “สามารถยื่นคำร้องที่ฝ่ายสารบรรณได้ทุกประเภท โดยไม่ต้องตรวจสอบหน่วยงานผู้รับผิดชอบครับ” / “กรุณาติดต่อหน่วยงานที่ออกหนังสือรับรองโดยตรง แม้ยังไม่ทราบว่าหน่วยงานใดรับผิดชอบครับ”  
 Answer: 1  
-Explanation: เป็นคำตอบสุภาพ ชัดเจน และแนะนำช่องทางที่เหมาะสม  
+Explanation: เมื่อยังไม่ทราบประเภทหนังสือรับรองและหน่วยงานเจ้าของเรื่อง เจ้าหน้าที่ควรสอบถามข้อมูลที่จำเป็นและตรวจสอบช่องทางรับคำร้องก่อนแนะนำ ไม่ควรส่งต่อโดยคาดเดา  
 Difficulty: easy
 
 **GAP-NEW-012**  
@@ -267,10 +267,11 @@ Difficulty: easy
 
 **GAP-NEW-028**  
 A: “Good morning. May I speak to Ms. Lee?”  
-B: “She's away from her desk at the moment. Which sentence best offers to take a message?”  
+B: “She's away from her desk at the moment.”  
+Which response best offers to take a message?  
 Choices: “Would you like to leave a message for her?” / “You may call back later when she is available.” / “I can check her calendar and tell you when she is expected back.” / “Please contact her by email if your matter is not urgent.”  
 Answer: 0  
-Explanation: This is a standard and polite way to offer to take a message.  
+Explanation: The question instruction is now separate from B's spoken dialogue. Choice 0 directly offers to take a message; the other choices offer different forms of assistance.  
 Difficulty: easy
 
 ### kpor-t19 — มาตรฐานทางจริยธรรม (1 new question)
@@ -583,3 +584,45 @@ On 27 December 2569, read-only keyword screening was run against all 147 active 
 - The equivalent query against all 52 current Practice Bank rows returned no matches.
 
 This is a targeted keyword screen only. It does not establish that every semantic duplicate has been found; keep both replacements in draft pending a manual content-level duplicate review. Read-only queries only; rows written = 0.
+
+
+## 10. Follow-up editorial and legal-source pass — 2026-12-27
+
+### 10.1 Revised communication drafts
+
+**GAP-NEW-011 — revised wording**
+- The prompt now states that the visitor does not yet know which agency is responsible.
+- The keyed response asks for the type of certificate and commits to checking the responsible unit and submission point before directing the visitor.
+- Answer index remains 1 (zero-based). This resolves the prior mismatch between a question asking for the exact submission point and an answer that merely referred the visitor to an information counter.
+
+**GAP-NEW-028 — revised wording**
+- The test instruction has been moved outside B's quoted dialogue.
+- B's spoken line is now only “She's away from her desk at the moment.”
+- The separate question asks which response offers to take a message. Answer index remains 0 (zero-based).
+
+Both remain drafts pending independent language review and a final duplicate scan after text changes.
+
+### 10.2 Legacy question 990131 — proposed answer wording
+
+For 990131, use the exact Ethical Standards Act B.E. 2562 section 5(2) wording in the relevant answer choice:
+
+“ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่”
+
+Do not combine this with section 5(3), “กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม”, because those are separate statutory standards. The repository proposal does not contain the complete source-row stem and all choices for legacy item 990131, and the connected D1 inventory has not been confirmed as the actual Staging database. Therefore this is a proposed editorial correction only; do not claim the legacy source row has been changed. Keep 990131 on legal hold until the exact source row is retrieved from the confirmed Staging environment, the choice is revised there through a separately approved workflow, and the answer/explanation are independently rechecked.
+
+### 10.3 Official-source currency check
+
+- The Office of the Council of State law record identifies the Ethical Standards Act B.E. 2562. The readable section 5 text in the Council-of-State-synced legal text shows section 5(2), (3), (6), and the paragraph on using the standards as a principal basis for agency codes of ethics. A government agency reproduction (GISTDA) independently displays the seven principles. This supports the wording distinction for 990131 and the legal concepts behind 990132 and GAP-NEW-029, but item-level source-row review remains open.
+- The Government Public Relations Department's law page publishes the State Administration Act B.E. 2534 and amendments, while the available consolidated copy is expressly through Amendment No. 8, B.E. 2553. A current official consolidated text beyond that copy was not established in this pass. Accordingly, 990088, 990090, 990117, and 990141 remain on hold; do not represent the older consolidation or a secondary legal-text mirror as conclusive proof of current law.
+- Administrative Procedure Act section 35 wording is confirmed: oral administrative order, request by recipient, reasonable cause, within seven days from the date of the order, and written confirmation by the issuing official. 990134 still requires comparison against its exact legacy source row and item-level legal sign-off.
+
+Sources:
+- Council of State law search record — Ethical Standards Act B.E. 2562: https://www.ocs.go.th/searchlaw/law-index/item/569
+- Council-of-State-synced readable text — Ethical Standards Act section 5: https://lawplayer.com/th/act/ocs-%E0%B8%A10047-1B-0001/section/chapter-1
+- GISTDA — Ethical Standards Act section 5: https://www.gistda.or.th/th/about/มาตรา-5-กำหนดให้มีมาตรฐานทางจริยธรรม/
+- Government Public Relations Department — State Administration Act and amendments: https://law.prd.go.th/th/content/page/index/id/234588
+- Administrative Procedure Act section 35 text: https://www.dla.go.th/work/kpinow/9law/law/law-cover-2539.pdf#page=11
+
+### 10.4 Status
+
+No legacy database row was edited. The 11 revised items are not yet ready; 990131 remains held pending source-row access and approved correction; the seven legal holds remain in place pending item-level verification and current-source confirmation. No Staging D1 writes, mapping changes, migrations, activation, merge, deployment, or Production changes were performed.
