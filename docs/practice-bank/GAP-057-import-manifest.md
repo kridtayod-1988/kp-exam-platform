@@ -184,7 +184,7 @@ This section is the latest consolidated review snapshot and supersedes older che
 | Legacy candidates after excluding duplicate 990094 | 26 | Candidate pool; 7 held pending legal/source-row review |
 | New drafts after excluding duplicate GAP-NEW-030 and adding GAP-NEW-031/032 | 31 | Candidate pool; 10 revised items pending independent review, GAP-NEW-029 held, 031/032 still draft |
 | Arithmetic ceiling | 100 | Planning only; not an approved import set |
-| Currently cleared planning ceiling | 80 | 43 + 19 legacy not held + 18 new drafts not in the pending/held/replacement groups |
+| Non-held planning subtotal (not verified) | 80 | Arithmetic only; remaining legacy candidates and new drafts still require full content, answer-key, duplicate, and mapping sign-off |
 
 The 52 active Practice Bank rows reconcile to 43 eligible, 6 reserved, and 3 not eligible because their only mapping is pending: ADD-006, ADD-007, and ADD-010. The six reserved rows are GAP-READ-002, GAP-READ-003, GAP-READ-005, GAP-READ-006, GAP-READ-007, and GAP-READ-009.
 
@@ -254,4 +254,4 @@ Do not request import approval until every item below is checked and attached to
 
 ### 11.7 Final gate decision
 
-**BLOCKED — NOT FINAL / NOT APPROVED FOR IMPORT.** The current document is the final review snapshot, not a final import authorization. The 100-item arithmetic ceiling has not been proven import-ready. No Staging write, migration, source-row correction, mapping change, activation, Feature Flag change, merge, deployment, or Production change was performed.
+**BLOCKED — NOT FINAL / NOT APPROVED FOR IMPORT.** The current document is the final review snapshot, not a final import authorization. The 100-item arithmetic ceiling has not been proven import-ready; the 80-item non-held subtotal is arithmetic only, not an independently verified import-ready count. No Staging write, migration, source-row correction, mapping change, activation, Feature Flag change, merge, deployment, or Production change was performed.
