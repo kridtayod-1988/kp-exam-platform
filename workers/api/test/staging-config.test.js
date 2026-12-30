@@ -1,13 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
-const config = JSON.parse(
-  readFileSync(new URL("../wrangler.staging.jsonc", import.meta.url), "utf8")
+const configUrl = new URL("../wrangler.staging.jsonc", import.meta.url);
+const config = JSON.parse(readFileSync(configUrl, "utf8"));
+const workerEntry = readFileSync(new URL(config.main, configUrl), "utf8");
+const deployWorkflow = readFileSync(
+  new URL("../../../.github/workflows/deploy-ai-simulation-staging.yml", import.meta.url),
+  "utf8"
 );
 
 test("Staging API targets the isolated Staging Worker", () => {
   assert.equal(config.name, "kp-exam-api-staging");
+  assert.equal(config.main, "./src/index.js");
+  assert.equal(existsSync(new URL(config.main, configUrl)), true);
+  assert.match(workerEntry, /export default\s*\{[\s\S]*?async fetch\s*\(/);
   assert.equal(config.vars?.APP_ENV, "preview");
   assert.equal(config.vars?.AUTH_ENABLED, "true");
   assert.equal(config.vars?.EXAM_ENGINE_ENABLED, "true");
@@ -34,9 +41,25 @@ test("Staging API binds only the approved Staging D1 database", () => {
   );
 });
 
-test("Staging API serves its bundled assets while routing API/Auth through the Worker", () => {
+test("Staging API serves assets through the Worker for API and Auth routes", () => {
   assert.equal(config.assets?.directory, "./public");
   assert.equal(config.assets?.binding, "ASSETS");
   assert.ok(config.assets?.run_worker_first?.includes("/api/*"));
   assert.ok(config.assets?.run_worker_first?.includes("/auth/*"));
+});
+
+test("Staging API workflow deploys with the explicit API config", () => {
+  assert.match(
+    deployWorkflow,
+    /npx wrangler deploy --config workers\/api\/wrangler\.staging\.jsonc/
+  );
+  assert.match(
+    deployWorkflow,
+    /npx wrangler deploy --config wrangler\.jsonc --env staging/
+  );
+  assert.doesNotMatch(
+    deployWorkflow,
+    /^\s*run:\s*npx wrangler deploy\s*$/m,
+    "A deploy step must never rely on Wrangler's implicit config discovery"
+  );
 });
