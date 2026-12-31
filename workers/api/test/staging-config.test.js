@@ -6,7 +6,7 @@ const configUrl = new URL("../wrangler.staging.jsonc", import.meta.url);
 const config = JSON.parse(readFileSync(configUrl, "utf8"));
 const workerEntry = readFileSync(new URL(config.main, configUrl), "utf8");
 const deployWorkflow = readFileSync(
-  new URL("../../.github/workflows/deploy-ai-simulation-staging.yml", import.meta.url),
+  new URL("../../../.github/workflows/deploy-ai-simulation-staging.yml", import.meta.url),
   "utf8"
 );
 
