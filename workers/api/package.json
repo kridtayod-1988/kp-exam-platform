@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node --test",
     "test:integration": "node --test test/*integration.test.js",
-    "deploy": "wrangler deploy",
+    "deploy:production": "wrangler deploy --config wrangler.jsonc",
+    "deploy:staging": "wrangler deploy --config wrangler.staging.jsonc",
     "preview": "wrangler preview"
   },
   "devDependencies": {
