@@ -1,4 +1,4 @@
-import { handleAuth } from "./auth.js";
+import { handleAuth, getSession } from "./auth.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -242,6 +242,32 @@ export default {
       if (url.pathname === "/api/catalog") {
         const catalog = await getCatalog(env);
         return json({ data: catalog }, 200, headers);
+      }
+
+      if (url.pathname === "/api/results") {
+        const session = await getSession(request, env);
+        if (!session) return error("UNAUTHENTICATED", "กรุณาเข้าสู่ระบบเพื่อดูผลการสอบ", 401, headers);
+        const rows = await env.DB.prepare(
+          `SELECT a.id, a.question_count, a.mode, a.score, a.started_at, a.submitted_at, y.label AS exam_year_label
+             FROM user_attempts a
+             LEFT JOIN exam_years y ON y.id = a.exam_year_id
+            WHERE a.user_id = ? AND a.status = 'submitted'
+            ORDER BY a.submitted_at DESC LIMIT 20`
+        ).bind(String(session.profile_id)).all();
+        const attempts = (rows.results || []).map(r => ({
+          id: r.id,
+          exam_year_label: r.exam_year_label || "ไม่ระบุปี",
+          mode: r.mode,
+          score: Number(r.score || 0),
+          question_count: Number(r.question_count || 0),
+          percent: r.question_count ? Math.round((Number(r.score || 0) / Number(r.question_count)) * 100) : 0,
+          submitted_at: r.submitted_at || r.started_at
+        }));
+        const total = attempts.length;
+        const avgPercent = total ? Math.round(attempts.reduce((s, a) => s + a.percent, 0) / total) : null;
+        const bestPercent = total ? Math.max(...attempts.map(a => a.percent)) : null;
+        const totalQuestions = attempts.reduce((s, a) => s + a.question_count, 0);
+        return json({ data: { total_attempts: total, avg_percent: avgPercent, best_percent: bestPercent, total_questions: totalQuestions, attempts } }, 200, headers);
       }
 
       const match = url.pathname.match(/^\/api\/exam-years\/(\d+)\/questions$/);

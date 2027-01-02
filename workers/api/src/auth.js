@@ -86,7 +86,7 @@ function adminEmails(env) {
   return String(env.ADMIN_EMAILS || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
 }
 
-async function getSession(request, env) {
+export async function getSession(request, env) {
   const token = cookieValue(request, SESSION_COOKIE);
   if (!token) return null;
   const tokenHash = await sha256(token);
@@ -316,6 +316,128 @@ export async function handleAuth(request, env, url) {
     const headers = new Headers();
     for (const value of clearCookieHeaders()) headers.append("set-cookie", value);
     return json({ ok: true }, 200, headers);
+  }
+  if (url.pathname === "/api/auth/register" && request.method === "POST") {
+    if (!allowedOrigin(request, env)) return json({ error: "ORIGIN_NOT_ALLOWED" }, 403);
+    const body = await request.json().catch(() => ({}));
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    const displayName = String(body.display_name || "").trim() || email.split("@")[0];
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "INVALID_EMAIL", message: "รูปแบบอีเมลไม่ถูกต้อง" }, 400);
+    if (password.length < 8) return json({ error: "WEAK_PASSWORD", message: "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร" }, 400);
+
+    const existing = await env.DB.prepare("SELECT id FROM profiles WHERE email = ? LIMIT 1").bind(email).first();
+    if (existing) return json({ error: "EMAIL_EXISTS", message: "อีเมลนี้ถูกใช้งานแล้ว" }, 409);
+
+    const salt = await randomToken(16);
+    const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const derived = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 100000, hash: "SHA-256" }, keyMaterial, 256);
+    const passwordHash = base64url(derived);
+    const role = adminEmails(env).includes(email) ? "admin" : "user";
+
+    await env.DB.prepare(
+      "INSERT INTO profiles (email, display_name, role, password_hash, password_salt, last_login_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)"
+    ).bind(email, displayName, role, passwordHash, salt).run();
+
+    const profile = await env.DB.prepare("SELECT id, email, display_name, picture_url, role FROM profiles WHERE email = ? LIMIT 1").bind(email).first();
+    const sessionToken = await randomToken(32);
+    const csrf = await csrfForSession(sessionToken, env);
+    await env.DB.prepare(
+      "INSERT INTO auth_sessions (profile_id, session_token_hash, csrf_token_hash, expires_at) VALUES (?, ?, ?, datetime('now', '+7 days'))"
+    ).bind(profile.id, await sha256(sessionToken), await sha256(csrf)).run();
+
+    const headers = new Headers();
+    for (const value of sessionCookieHeaders(sessionToken, csrf)) headers.append("set-cookie", value);
+    return json({ authenticated: true, profile: { email: profile.email, display_name: profile.display_name, picture_url: profile.picture_url, role: profile.role }, csrf_token: csrf }, 201, headers);
+  }
+  if (url.pathname === "/api/auth/login" && request.method === "POST") {
+    if (!allowedOrigin(request, env)) return json({ error: "ORIGIN_NOT_ALLOWED" }, 403);
+    const body = await request.json().catch(() => ({}));
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+    if (!email || !password) return json({ error: "MISSING_CREDENTIALS", message: "กรุณากรอกอีเมลและรหัสผ่าน" }, 400);
+
+    const profile = await env.DB.prepare(
+      "SELECT id, email, display_name, picture_url, role, is_active, password_hash, password_salt FROM profiles WHERE email = ? LIMIT 1"
+    ).bind(email).first();
+    if (!profile || !profile.is_active || !profile.password_hash || !profile.password_salt) {
+      return json({ error: "INVALID_CREDENTIALS", message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" }, 401);
+    }
+
+    const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const derived = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(profile.password_salt), iterations: 100000, hash: "SHA-256" }, keyMaterial, 256);
+    if (base64url(derived) !== profile.password_hash) {
+      return json({ error: "INVALID_CREDENTIALS", message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" }, 401);
+    }
+
+    await env.DB.prepare("UPDATE profiles SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?").bind(profile.id).run();
+    const sessionToken = await randomToken(32);
+    const csrf = await csrfForSession(sessionToken, env);
+    await env.DB.prepare(
+      "INSERT INTO auth_sessions (profile_id, session_token_hash, csrf_token_hash, expires_at) VALUES (?, ?, ?, datetime('now', '+7 days'))"
+    ).bind(profile.id, await sha256(sessionToken), await sha256(csrf)).run();
+
+    const headers = new Headers();
+    for (const value of sessionCookieHeaders(sessionToken, csrf)) headers.append("set-cookie", value);
+    return json({ authenticated: true, profile: { email: profile.email, display_name: profile.display_name, picture_url: profile.picture_url, role: profile.role }, csrf_token: csrf }, 200, headers);
+  }
+  if (url.pathname === "/api/auth/forgot-password" && request.method === "POST") {
+    if (!allowedOrigin(request, env)) return json({ error: "ORIGIN_NOT_ALLOWED" }, 403);
+    const body = await request.json().catch(() => ({}));
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "INVALID_EMAIL", message: "รูปแบบอีเมลไม่ถูกต้อง" }, 400);
+
+    const profile = await env.DB.prepare("SELECT id, is_active FROM profiles WHERE email = ? LIMIT 1").bind(email).first();
+    let previewToken;
+    if (profile && profile.is_active) {
+      const token = await randomToken(24);
+      await env.DB.prepare(
+        "INSERT INTO auth_password_resets (profile_id, token_hash, expires_at) VALUES (?, ?, datetime('now', '+15 minutes'))"
+      ).bind(profile.id, await sha256(token)).run();
+
+      if (env.RESEND_API_KEY) {
+        const fromEmail = env.RESEND_FROM_EMAIL || "KP e-Exam <onboarding@resend.dev>";
+        await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            from: fromEmail,
+            to: [email],
+            subject: "รหัสยืนยันสำหรับตั้งรหัสผ่านใหม่ - KP e-Exam",
+            html: `<p>คุณได้ขอตั้งรหัสผ่านใหม่สำหรับบัญชี KP e-Exam</p><p>รหัสยืนยัน (Reset Token): <strong>${token}</strong></p><p>รหัสนี้มีอายุ 15 นาที</p>`
+          })
+        });
+      } else if (env.APP_ENV === "preview") {
+        previewToken = token;
+      }
+    }
+    return json({ ok: true, message: "หากอีเมลนี้มีอยู่ในระบบ คุณจะได้รับรหัสสำหรับรีเซ็ตรหัสผ่านทางอีเมล", ...(previewToken ? { reset_token: previewToken } : {}) }, 200);
+  }
+  if (url.pathname === "/api/auth/reset-password" && request.method === "POST") {
+    if (!allowedOrigin(request, env)) return json({ error: "ORIGIN_NOT_ALLOWED" }, 403);
+    const body = await request.json().catch(() => ({}));
+    const token = String(body.token || "").trim();
+    const password = String(body.password || "");
+    if (!token || password.length < 8) return json({ error: "INVALID_INPUT", message: "รหัสยืนยันไม่ถูกต้องหรือรหัสผ่านสั้นกว่า 8 ตัวอักษร" }, 400);
+
+    const tokenHash = await sha256(token);
+    const resetRow = await env.DB.prepare(
+      "SELECT id, profile_id FROM auth_password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > CURRENT_TIMESTAMP LIMIT 1"
+    ).bind(tokenHash).first();
+    if (!resetRow) return json({ error: "INVALID_OR_EXPIRED_TOKEN", message: "รหัสยืนยันไม่ถูกต้องหรือหมดอายุแล้ว" }, 400);
+
+    const salt = await randomToken(16);
+    const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const derived = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 100000, hash: "SHA-256" }, keyMaterial, 256);
+    const passwordHash = base64url(derived);
+
+    await env.DB.prepare("UPDATE profiles SET password_hash = ?, password_salt = ? WHERE id = ?").bind(passwordHash, salt, resetRow.profile_id).run();
+    await env.DB.prepare("UPDATE auth_password_resets SET used_at = CURRENT_TIMESTAMP WHERE id = ?").bind(resetRow.id).run();
+    await env.DB.prepare("UPDATE auth_sessions SET revoked_at = CURRENT_TIMESTAMP WHERE profile_id = ? AND revoked_at IS NULL").bind(resetRow.profile_id).run();
+    return json({ ok: true, message: "ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว" }, 200);
   }
   return null;
 }
