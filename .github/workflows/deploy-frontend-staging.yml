@@ -1,0 +1,48 @@
+name: Deploy Frontend to Staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kp-exam-frontend-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/feat/full-exam-simulation-180m'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Staging-only target and credentials
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test "$GITHUB_REF" = "refs/heads/feat/full-exam-simulation-180m"
+          if [ -z "$CF_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret before running this workflow."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend deployment tools
+        run: npm install
+
+      - name: Build isolated Staging assets
+        run: npm run build:staging-assets
+
+      - name: Validate frontend JavaScript
+        run: node --check js/app.js && node --check js/exam-engine.js
+
+      - name: Deploy Staging frontend only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "71bd4e7716d910284ebf6d0b0b2623c9"
+        run: npx wrangler deploy --config wrangler.jsonc --env staging
