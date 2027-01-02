@@ -41,19 +41,24 @@
       id: raw.id,
       questionText: raw.question_text,
       passage: typeof raw.passage === 'string' ? raw.passage : '',
+      passageTitle: typeof raw.passage_title === 'string' ? raw.passage_title : '',
+      groupInstruction: typeof raw.group_instruction === 'string' ? raw.group_instruction : '',
       choices: choices.map(choice => typeof choice === 'string' ? choice : String(choice?.text ?? '')),
       subject: raw.subject_name || raw.subject || '',
-      subjectGroup: raw.subject_group_name || ''
+      subjectGroup: raw.subject_group_name || '',
+      blueprintTopicTitle: raw.blueprint_topic_title || '',
+      blueprintSectionTitle: raw.blueprint_section_title || ''
     };
   }
 
-  async function startAttempt({ examYearId, examSetId = null, subcategoryId = null, questionCount, mode = 'practice' }) {
+  async function startAttempt({ examYearId, examSetId = null, subcategoryId = null, difficulty = null, questionCount, mode = 'practice' }) {
     const data = await request('/api/attempts', {
       method: 'POST',
       body: {
         exam_year_id: examYearId == null ? null : Number(examYearId),
         exam_set_id: examSetId == null ? null : Number(examSetId),
         subcategory_id: subcategoryId || null,
+        difficulty: difficulty || null,
         question_count: questionCount,
         mode
       }

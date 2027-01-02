@@ -236,37 +236,17 @@ test("attempt creation rejects unsupported question counts", async () => {
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, "INVALID_QUESTION_COUNT");
 });
-test("full simulation creates a fixed 100-question multi-year blueprint with a 180-minute server timer", async () => {
-  const groupIds = ["verbal", "numerical", "english", "civil-service"];
-  const questionRows = groupIds.flatMap((groupId, groupIndex) =>
-    Array.from({ length: 25 }, (_, index) => ({
-      ...questions(1)[0],
-      id: groupIndex * 25 + index + 1,
-      subject_group_id: groupId,
-      subject_group_name: groupId,
-      subject_name: groupId + " subject",
-      subcategory_id: groupId + "-category",
-      exam_year_id: groupIndex % 2 ? 2 : 1
-    }))
-  );
-  const DB = makeDb({ questionRows });
+test("full simulation requires an active KPOR Blueprint before selecting questions", async () => {
+  const DB = makeDb();
   const env = await makeEnv(DB);
   const request = makeRequest("/api/attempts", {
     method: "POST",
     body: { exam_year_id: null, question_count: 100, mode: "full_simulation" }
   });
   const response = await handleExamEngine(request, env, new URL(request.url));
-  const payload = await response.json();
-  assert.equal(response.status, 201);
-  assert.equal(payload.data.attempt.mode, "full_simulation");
-  assert.equal(payload.data.attempt.question_count, 100);
-  assert.equal(payload.data.attempt.time_limit_seconds, 10800);
-  assert.equal(payload.data.questions.length, 100);
-  assert.deepEqual(
-    groupIds.map(groupId => payload.data.questions.filter(question => question.subject_group_name === groupId).length),
-    [25, 25, 25, 25]
-  );
-  assert.equal(new Set(payload.data.questions.map(question => question.id)).size, 100);
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "BLUEPRINT_NOT_ACTIVE");
+  assert.equal(DB.state.queryLog.some(sql => sql.includes("FROM questions")), false);
 });
 
 test("100 questions are rejected unless the full simulation mode is selected", async () => {
@@ -691,6 +671,44 @@ test("Exam Engine can be enabled outside Preview only with both explicit flags",
   const response = await handleExamEngine(request, env, new URL(request.url));
   assert.equal(response.status, 401);
   assert.equal((await response.json()).error, "UNAUTHENTICATED");
+});
+
+test("Workshop difficulty filter is validated and applied to server-side question selection", async () => {
+  const rows = questions(10).map(row => ({ ...row, subcategory_id: "thai-analogy" }));
+  const DB = makeDb({ questionRows: rows, subcategory: { id: "thai-analogy" } });
+  const env = await makeEnv(DB);
+  const request = makeRequest("/api/attempts", {
+    method: "POST",
+    body: {
+      exam_year_id: 1,
+      subcategory_id: "thai-analogy",
+      question_count: 10,
+      difficulty: "hard",
+      mode: "practice"
+    }
+  });
+  const response = await handleExamEngine(request, env, new URL(request.url));
+  assert.equal(response.status, 201);
+  assert.ok(DB.state.queryLog.some(sql => sql.includes("q.difficulty = ?")));
+  assert.equal(JSON.stringify(await response.clone().json()).includes("correct_index"), false);
+});
+
+test("Workshop rejects unsupported difficulty values", async () => {
+  const DB = makeDb({ subcategory: { id: "thai-analogy" } });
+  const env = await makeEnv(DB);
+  const request = makeRequest("/api/attempts", {
+    method: "POST",
+    body: {
+      exam_year_id: 1,
+      subcategory_id: "thai-analogy",
+      question_count: 10,
+      difficulty: "expert",
+      mode: "practice"
+    }
+  });
+  const response = await handleExamEngine(request, env, new URL(request.url));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "INVALID_DIFFICULTY");
 });
 
 test("attempt creation can be scoped to a database exam set and subject", async () => {
